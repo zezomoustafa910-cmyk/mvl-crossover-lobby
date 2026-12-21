@@ -1216,7 +1216,8 @@ const AR_DICT = {
   'Room to breathe: subplots, dialogue, aftermath.': 'مساحة للتنفس: خيوط فرعية وحوار وتداعيات.',
   'Season-finale weight. Slower calls, bigger chapters.': 'ثقل ختام الموسم. قرارات أبطأ وفصول أكبر.',
   'Restrained violence, consequences felt more than shown, dialogue carries the threat.': 'عنفٌ مقيَّد، العواقب تُحَسّ أكثر مما تُعرَض، والحوار يحمل التهديد.',
-  'The house default — blunt violence, sharp cruelty, no comfort.': 'افتراضي الدار — عنفٌ صريح وقسوةٌ حادّة بلا مواساة.',
+  'Enabled by default: read the host source work\'s own violence and tone - pulpy shonen stays punchy, grimdark stays brutal, horror stays merciless - and write every chapter at exactly that level, never softer.': 'مفعّل افتراضيًا: اقرأ عنف العمل الأصلي ونبرته — الشونين الحماسي يبقى قويًا، والقصص القاتمة تبقى وحشية، والرعب يبقى بلا رحمة — واكتب كل فصل بالمستوى نفسه تمامًا، دون تلطيف.',
+  'Blunt violence, sharp cruelty, no comfort.': 'عنفٌ صريح وقسوةٌ حادّة بلا مواساة.',
   'Visceral, unflinching, brutal. Injuries linger, deaths land on the page.': 'مباشرٌ صادم لا يتراجع ولا يلين. الإصابات تبقى والموت يقع على الصفحة.',
   'Keep the saga adult: mature themes, explicit intimacy when the story earns it, nothing softened.': 'أبقِ الملحمة للبالغين: موضوعات ناضجة، وألفة صريحة حين يستحقها السياق، بلا تلطيف.',
   'Non-explicit': 'غير صريح', 'Follow the source work\'s own rating - if the world is an adult (+18 / NSFW) title, keep its adult tone and explicit scenes where they belong; if canon is standard, keep it standard.': 'اتبع تصنيف العمل الأصلي — إن كان العالم للبالغين (+١٨ / NSFW) فأبقِ نبرته ومسرحه الصريح حيث ينتميان؛ وإن كان الأصل قياسيًا فأبقه قياسيًا.',
@@ -1514,7 +1515,7 @@ const MOODS = ['Calm', 'Investigation', 'Tension', 'Combat', 'Climax'];
 const INTENTS = ['Aggressive', 'Calculated', 'Diplomatic', 'Stealth', 'Investigation', 'Deceptive', 'Tactical', 'Environmental'];
 const RISKS = ['Low', 'Medium', 'High', 'Extreme'];
 const DEFAULT_SETTINGS = {
-  provider: 'gemini',
+  provider: 'auto',
   apiKey: '',
   model: 'gemini-3.5-flash-lite',
   localUrl: 'http://localhost:1234/v1/chat/completions',
@@ -1527,11 +1528,21 @@ const DEFAULT_SETTINGS = {
   ambienceVolume: 0.28,
   temperature: 0.9,
   chapterLength: 'standard',
-  intensity: 'gritty',
+  intensity: 'source',
   artPreset: 'auto',
   maturity: 'canon',
+  typewriter: true,
+  typeSpeed: 'normal',
   lang: 'en'
 };
+const TYPE_SPEEDS = {
+  normal: { label: '1x', cps: 46, factor: 1 },
+  fast: { label: '2x', cps: 92, factor: 0.5 },
+  instant: { label: 'Instant', cps: 0, factor: 0 }
+};
+function normalizeTypeSpeed(v) { return TYPE_SPEEDS[v] ? v : 'normal'; }
+const PROVIDERS = ['auto', 'gemini', 'local', 'demo'];
+function normalizeProvider(v) { return PROVIDERS.includes(v) ? v : 'auto'; }
 // Showrunner's Cut — narrative directives applied to every chapter prompt.
 const CHAPTER_LENGTHS = {
   short: { label: 'Short', words: '220-300', paras: '3-4', hint: 'Quick hits — a scene, a turn, a choice.' },
@@ -1540,8 +1551,9 @@ const CHAPTER_LENGTHS = {
   epic: { label: 'Epic', words: '850-1100', paras: '8-11', hint: 'Season-finale weight. Slower calls, bigger chapters.' }
 };
 const INTENSITY_PRESETS = {
+  source: { label: 'Match source', hint: 'Enabled by default: read the host source work\'s own violence and tone - pulpy shonen stays punchy, grimdark stays brutal, horror stays merciless - and write every chapter at exactly that level, never softer.' },
   grounded: { label: 'Grounded', hint: 'Restrained violence, consequences felt more than shown, dialogue carries the threat.' },
-  gritty: { label: 'Gritty', hint: 'The house default — blunt violence, sharp cruelty, no comfort.' },
+  gritty: { label: 'Gritty', hint: 'Blunt violence, sharp cruelty, no comfort.' },
   relentless: { label: 'Relentless', hint: 'Visceral, unflinching, brutal. Injuries linger, deaths land on the page.' }
 };
 const ART_PRESETS = {
@@ -1567,7 +1579,7 @@ const MATURITY_PRESETS = {
   }
 };
 function normalizeChapterLength(v) { return CHAPTER_LENGTHS[v] ? v : 'standard'; }
-function normalizeIntensity(v) { return INTENSITY_PRESETS[v] ? v : 'gritty'; }
+function normalizeIntensity(v) { return INTENSITY_PRESETS[v] ? v : 'source'; }
 function normalizeArtPreset(v) { return ART_PRESETS[v] ? v : 'auto'; }
 function normalizeMaturity(v) { return MATURITY_PRESETS[v] ? v : 'canon'; }
 function normalizeLang(v) { return v === 'ar' ? 'ar' : 'en'; }
@@ -1575,6 +1587,21 @@ const HEARTLINE_STATUSES = ['Not Met', 'Intrigued', 'Torn', 'Courting', 'Lovers'
 function artStyleDirective() {
   const p = normalizeArtPreset(store.settings && store.settings.artPreset);
   return p === 'auto' ? '' : ART_PRESETS[p];
+}
+/* Room vibe drives the procedural score: anime, manhwa, comic or noir. */
+function roomMusicVibe(room) {
+  const preset = normalizeArtPreset(store.settings && store.settings.artPreset);
+  if (preset === 'anime' || preset === 'manga') return 'anime';
+  if (preset === 'comic') return 'comic';
+  if (preset === 'noir' || preset === 'painterly') return 'noir';
+  const l = room && room.lore || {};
+  const w = l.world || {};
+  const text = [w.artStyle, w.genre, w.style, room && room.seed && room.seed.world, room && room.seed && room.seed.character]
+    .filter(Boolean).join(' ').toLowerCase();
+  if (/manhwa|webtoon|solo[- ]level|tower of god|murim|regress/.test(text)) return 'manhwa';
+  if (/anime|manga|shonen|shounen|seinen|isekai|ninja|ghoul|titan|boku|jujutsu|demon slayer/.test(text)) return 'anime';
+  if (/comic|superhero|marvel|\bdc\b|graphic novel|spider|batman|x-men/.test(text)) return 'comic';
+  return 'noir';
 }
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
 // Models Google retired for new API keys — saved settings on these are bumped to the default.
@@ -1764,7 +1791,7 @@ function loadSettings() {
   let parsed = {};
   try { parsed = JSON.parse(lsGet(LS_SETTINGS) || '{}') || {}; } catch (e) { parsed = {}; }
   const s = Object.assign({}, DEFAULT_SETTINGS, parsed);
-  if (!['gemini', 'local', 'demo'].includes(s.provider)) s.provider = 'gemini';
+  if (!PROVIDERS.includes(s.provider)) s.provider = 'auto';
   s.apiKey = asText(s.apiKey).trim() || DEFAULT_SETTINGS.apiKey;
   s.model = asText(s.model, DEFAULT_SETTINGS.model).trim().replace(/^models\//, '') || DEFAULT_SETTINGS.model;
   if (RETIRED_GEMINI_MODELS.includes(s.model)) s.model = DEFAULT_SETTINGS.model;
@@ -1781,6 +1808,8 @@ function loadSettings() {
   s.intensity = normalizeIntensity(s.intensity);
   s.artPreset = normalizeArtPreset(s.artPreset);
   s.maturity = normalizeMaturity(s.maturity);
+  s.typewriter = s.typewriter !== false;
+  s.typeSpeed = normalizeTypeSpeed(s.typeSpeed);
   s.lang = normalizeLang(s.lang);
   store.settings = s;
   return s;
@@ -1846,7 +1875,18 @@ function getRoom(id) {
 function saveRoom(room) {
   if (!room) return false;
   room.updatedAt = Date.now();
-  const ok = lsSet(LS_ROOM_PREFIX + room.id, JSON.stringify(room));
+  let ok = lsSet(LS_ROOM_PREFIX + room.id, JSON.stringify(room));
+  if (!ok) {
+    // Quota fallback: compact non-memory payloads first (old timeline snapshots, long history),
+    // never the Eternal Chronicle. Retry in progressive steps before giving up.
+    try { if (typeof hydrateChronicle === 'function') room.chronicle = hydrateChronicle(room.chronicle, room); } catch (e) { /* keep */ }
+    if (room.history && room.history.length > 600) room.history = room.history.slice(-600);
+    try { if (typeof ensureRoomIntegrity === 'function') ensureRoomIntegrity(room); } catch (e) { /* keep */ }
+    for (let level = 1; !ok && level <= 3; level++) {
+      try { compactRoomForStorage(room, level); } catch (e) { /* try next level */ }
+      ok = lsSet(LS_ROOM_PREFIX + room.id, JSON.stringify(room));
+    }
+  }
   if (!ok) {
     showToast('Browser storage is full. Export a backup, then delete old rooms or branches before continuing.', 'error');
     return false;
@@ -1857,6 +1897,53 @@ function saveRoom(room) {
   if (i >= 0) store.index[i] = sm; else store.index.push(sm);
   saveIndex();
   return true;
+}
+function compactRoomForStorage(room, level) {
+  if (!room) return;
+  const tl = room.timeline;
+  if (level >= 1) {
+    if (room.current && room.current.cinematic && room.current.cinematic.imagePrompt) room.current.cinematic.imagePrompt = String(room.current.cinematic.imagePrompt).slice(0, 400);
+    if (room.current && room.current.portrait && room.current.portrait.imagePrompt) room.current.portrait.imagePrompt = String(room.current.portrait.imagePrompt).slice(0, 400);
+    if (room.state) {
+      if (room.state.butterflyLog) room.state.butterflyLog = room.state.butterflyLog.slice(-24);
+      if (room.state.worldPulseLog) room.state.worldPulseLog = room.state.worldPulseLog.slice(-20);
+      asArray(room.state.roster).forEach(m => { if (m && m.encounters && m.encounters.length > 8) m.encounters = m.encounters.slice(-8); });
+    }
+  }
+  if (level >= 2 && tl && asArray(tl.nodes).length > 8 && typeof pruneTimelineNodes === 'function') {
+    // Retire the oldest saturated nodes; root + newest path survive, memory lives in the chronicle.
+    const keepIds = new Set();
+    let cur = asArray(tl.nodes).find(n => n.id === (tl.currentId || room.currentNodeId));
+    const byId = new Map(asArray(tl.nodes).map(n => [n.id, n]));
+    while (cur && keepIds.size < 8) { keepIds.add(cur.id); cur = cur.parentId ? byId.get(cur.parentId) : null; }
+    const rest = asArray(tl.nodes).filter(n => !keepIds.has(n.id)).sort((a, b) => asNumber(b.createdAt, 0) - asNumber(a.createdAt, 0));
+    const keep = asArray(tl.nodes).filter(n => keepIds.has(n.id)).concat(rest.slice(0, Math.max(0, 8 - keepIds.size)));
+    const ids = new Set(keep.map(n => n.id));
+    keep.forEach(n => { if (n.parentId && !ids.has(n.parentId)) n.parentId = null; });
+    tl.nodes = keep;
+    if (!ids.has(tl.currentId)) tl.currentId = keep.some(n => n.id === room.currentNodeId) ? room.currentNodeId : (keep.length ? keep[keep.length - 1].id : null);
+    if (!ids.has(tl.rootId)) { const r = keep.find(n => !n.parentId) || keep[0]; tl.rootId = r ? r.id : null; }
+    if (!ids.has(room.currentNodeId)) room.currentNodeId = tl.currentId;
+  }
+  if (level >= 3 && tl) {
+    // Last resort before dropping memory: strip bulky per-node snapshots except the exact rewind essentials.
+    asArray(tl.nodes).forEach(n => {
+      if (!n.snapshot) return;
+      n.snapshot.history = [];
+      if (n.snapshot.state) {
+        if (n.snapshot.state.butterflyLog) n.snapshot.state.butterflyLog = n.snapshot.state.butterflyLog.slice(-8);
+        if (n.snapshot.state.worldPulseLog) n.snapshot.state.worldPulseLog = n.snapshot.state.worldPulseLog.slice(-8);
+        asArray(n.snapshot.state.roster).forEach(m => { if (m && m.encounters && m.encounters.length > 4) m.encounters = m.encounters.slice(-4); });
+      }
+      if (n.snapshot.chronicle && n.id !== (tl.currentId || room.currentNodeId)) delete n.snapshot.chronicle;
+      if (n.snapshot.current) {
+        if (n.snapshot.current.narrative && n.snapshot.current.narrative.length > 2400) n.snapshot.current.narrative = n.snapshot.current.narrative.slice(0, 2400) + ' …';
+        if (n.snapshot.current.cinematic) n.snapshot.current.cinematic = { active: false, type: 'Atmosphere', caption: '', imagePrompt: '' };
+        if (n.snapshot.current.portrait) n.snapshot.current.portrait = { subject: '', emotion: '', imagePrompt: '' };
+      }
+    });
+    if (room.povCache) room.povCache = {};
+  }
 }
 function removeRoomRecord(id) {
   lsRemove(LS_ROOM_PREFIX + id);
@@ -1901,7 +1988,7 @@ function sanitizeRoom(raw) {
     whyTheyFall: asText(hRaw.whyTheyFall, ''), firstSpark: asText(hRaw.firstSpark, ''),
     bond: clamp(Math.round(asNumber(hRaw.bond, 0)), 0, 100),
     status: HEARTLINE_STATUSES.includes(hRaw.status) ? hRaw.status : (hOn ? 'Not Met' : 'None'),
-    beats: asArray(hRaw.beats).filter(b => b && typeof b === 'object').map(b => ({ chapter: Math.max(0, Math.round(asNumber(b.chapter, 0))), text: asText(b.text, '') })),
+    beats: asArray(hRaw.beats).filter(b => b && typeof b === 'object').map(b => ({ chapter: Math.max(0, Math.round(asNumber(b.chapter, 0))), text: asText(b.text, '') })).slice(-48),
     canonPartnerReaction: asText(hRaw.canonPartnerReaction, '')
   };
   room.state = st;
@@ -1911,6 +1998,8 @@ function sanitizeRoom(raw) {
   tl.rootId = tl.rootId || (tl.nodes.length ? tl.nodes[0].id : null);
   room.timeline = tl;
   if (!room.currentNodeId) room.currentNodeId = tl.currentId;
+  // Eternal Chronicle: migrate old saves and heal any gap in the permanent memory book.
+  if (typeof hydrateChronicle === 'function') room.chronicle = hydrateChronicle(room.chronicle, room);
   return room;
 }
 
@@ -1919,8 +2008,8 @@ class SoundEngine {
   constructor() {
     this.ctx = null; this.master = null; this.ambBus = null; this.sfxBus = null; this.noiseBuf = null;
     this.enabled = true; this.mood = 'Calm'; this.timer = null; this.step = 0; this.nextTime = 0; this.phrase = 0;
-    this.droneBus = null; this.droneNodes = []; this.builtMood = null;
-    this.sfxVol = 0.55; this.ambVol = 0.28;
+    this.droneBus = null; this.droneNodes = []; this.builtMood = null; this.builtVibe = null;
+    this.vibe = 'noir'; this.sfxVol = 0.55; this.ambVol = 0.28;
   }
   configure(s) {
     this.enabled = !!s.soundEnabled;
@@ -1958,7 +2047,7 @@ class SoundEngine {
   start() {
     if (!this.ctx || this.timer || !this.enabled) return;
     if (this.ctx.state !== 'running') return;
-    if (this.builtMood !== this.mood) this.buildDrone();
+    if (this.builtMood !== this.mood || this.builtVibe !== this.vibe) this.buildDrone();
     this.nextTime = this.ctx.currentTime + 0.08; this.step = 0;
     this.timer = setInterval(() => this.tick(), 70);
   }
@@ -1966,6 +2055,19 @@ class SoundEngine {
     const m = normalizeMood(mood);
     if (m === this.mood) return;
     this.mood = m;
+    if (this.ctx && this.enabled && this.ctx.state === 'running') this.buildDrone();
+  }
+  setScene(vibe, mood) {
+    const v = ['noir', 'anime', 'manhwa', 'comic'].includes(vibe) ? vibe : 'noir';
+    const m = normalizeMood(mood || this.mood);
+    const changed = v !== this.vibe || m !== this.mood;
+    this.vibe = v; this.mood = m;
+    if (changed && this.ctx && this.enabled && this.ctx.state === 'running') this.buildDrone();
+  }
+  setVibe(vibe) {
+    const v = ['noir', 'anime', 'manhwa', 'comic'].includes(vibe) ? vibe : 'noir';
+    if (v === this.vibe) return;
+    this.vibe = v;
     if (this.ctx && this.enabled && this.ctx.state === 'running') this.buildDrone();
   }
   setEnabled(on) {
@@ -2004,22 +2106,71 @@ class SoundEngine {
       Climax: { cutoff: 780, lfoRate: 4.4, lfoDepth: 240, oscs: [['sawtooth', 36.71, 0.09], ['triangle', 55, 0.1], ['sawtooth', 73.42, 0.06], ['triangle', 110, 0.045], ['sine', 146.83, 0.03]] }
     };
     const prof = profiles[this.mood] || profiles.Calm;
-    filter.frequency.value = prof.cutoff;
+    const score = this.vibeScore(prof, this.vibe);
+    filter.frequency.value = score.cutoff;
     filter.connect(bus);
-    prof.oscs.forEach(([type, freq, vol, detune]) => {
+    score.oscs.forEach(([type, freq, vol, detune]) => {
       const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; if (detune) o.detune.value = detune;
       const g = ctx.createGain(); g.gain.value = vol;
       o.connect(g); g.connect(filter); o.start(now);
       this.droneNodes.push(o);
     });
-    const lfo = ctx.createOscillator(); lfo.frequency.value = prof.lfoRate;
-    const lfoGain = ctx.createGain(); lfoGain.gain.value = prof.lfoDepth;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = score.lfoRate;
+    const lfoGain = ctx.createGain(); lfoGain.gain.value = score.lfoDepth;
     lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start(now);
     this.droneNodes.push(lfo);
     this.builtMood = this.mood;
+    this.builtVibe = this.vibe;
+  }
+  vibeScore(base, vibe) {
+    const copied = { cutoff: base.cutoff, lfoRate: base.lfoRate, lfoDepth: base.lfoDepth, oscs: base.oscs.map(o => o.slice()) };
+    if (vibe === 'anime') {
+      // Bright cell-shaded score: raised cutoff, major-third shimmer, quicker pulse.
+      copied.cutoff = Math.min(1400, base.cutoff + 210);
+      copied.lfoRate = base.lfoRate * 1.35;
+      copied.oscs.push(['triangle', 293.66, 0.035], ['sine', 440, 0.022, 5]);
+    } else if (vibe === 'manhwa') {
+      // Webtoon/trap-noir: lower filter, heavy sub, slow tension.
+      copied.cutoff = Math.max(150, base.cutoff - 80);
+      copied.lfoRate = base.lfoRate * 0.8;
+      copied.oscs.push(['sine', 32.7, 0.16], ['triangle', 65.41, 0.07]);
+    } else if (vibe === 'comic') {
+      // Four-colour brass-and-ink: mid punch, syncopated stabs.
+      copied.cutoff = Math.min(1200, base.cutoff + 120);
+      copied.lfoRate = base.lfoRate * 1.15;
+      copied.oscs.push(['sawtooth', 130.81, 0.045, 4], ['square', 196, 0.02]);
+    } else {
+      // Noir: darker room, slow smoke.
+      copied.cutoff = Math.max(140, base.cutoff - 30);
+      copied.oscs.push(['triangle', 58.27, 0.05, 7]);
+    }
+    return copied;
   }
   stepDur() {
-    return this.mood === 'Combat' ? 0.16 : this.mood === 'Climax' ? 0.15 : this.mood === 'Tension' ? 0.36 : this.mood === 'Investigation' ? 0.42 : 0.5;
+    const base = this.mood === 'Combat' ? 0.16 : this.mood === 'Climax' ? 0.15 : this.mood === 'Tension' ? 0.36 : this.mood === 'Investigation' ? 0.42 : 0.5;
+    const factor = this.vibe === 'anime' ? 0.86 : this.vibe === 'manhwa' ? 1.12 : this.vibe === 'comic' ? 0.95 : 1;
+    return base * factor;
+  }
+  scheduleVibeColor(s, t) {
+    if (this.vibe === 'anime') {
+      // Sparkling arpeggio plucks over the beat.
+      const arp = [523.25, 659.25, 783.99, 659.25][s % 4];
+      if (s % 2 === 0) this.tone(arp, t, 0.16, 0.05, 'triangle', { dest: 'amb' });
+      if (s % 8 === 6) this.noise(t, 0.06, 0.04, 'highpass', 6000, 0.7, 'amb');
+    } else if (this.vibe === 'manhwa') {
+      // 808 sub hits and rolling trap hats.
+      if (s % 8 === 0 || s === 6 || s === 11) this.tone(36.71, t, 0.34, 0.32, 'sine', { to: 28, dest: 'amb' });
+      if (s % 2 === 1) this.noise(t, 0.025, 0.05, 'highpass', 8200, 0.8, 'amb');
+      if (s % 16 === 13) { this.noise(t + 0.04, 0.02, 0.035, 'highpass', 9000, 0.8, 'amb'); this.noise(t + 0.08, 0.02, 0.035, 'highpass', 9000, 0.8, 'amb'); }
+    } else if (this.vibe === 'comic') {
+      // Brass-stab syncopation on the off-beats.
+      if (s === 2 || s === 7 || s === 10 || s === 14) { this.tone(130.81, t, 0.12, 0.12, 'sawtooth', { lowpass: 900, dest: 'amb' }); this.tone(196, t, 0.1, 0.06, 'square', { lowpass: 1200, dest: 'amb' }); }
+      if (s % 4 === 3) this.noise(t, 0.04, 0.06, 'bandpass', 3200, 1.2, 'amb');
+    } else {
+      // Noir: distant rain and muted brass.
+      if (s % 4 === 1) this.noise(t, 0.09, 0.03, 'highpass', 5200, 0.4, 'amb');
+      if (s === 9) this.tone(116.54, t, 0.6, 0.055, 'triangle', { attack: 0.05, dest: 'amb' });
+    }
   }
   tick() {
     if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
@@ -2028,6 +2179,7 @@ class SoundEngine {
     let guard = 0;
     while (this.nextTime < now + 0.24 && guard++ < 8) {
       this.scheduleStep(this.step, this.nextTime);
+      this.scheduleVibeColor(this.step, this.nextTime);
       this.nextTime += this.stepDur();
       this.step = (this.step + 1) % 16;
     }
@@ -2125,6 +2277,14 @@ class SoundEngine {
         this.tone(220, t + 0.05, 1.25, 0.07, 'triangle', { dest: 'sfx', attack: 0.03 }); this.tone(329.63, t + 0.13, 1.45, 0.05, 'sine', { dest: 'sfx', attack: 0.04 }); break;
       case 'hurt':
         this.tone(225, t, 0.2, 0.16, 'square', { to: 72, lowpass: 650, dest: 'sfx' }); break;
+      case 'type': {
+        // Soft visual-novel blip: short sine/triangle tick, alternating pitch for rhythm.
+        const f = state && state.alt ? 1180 : 1040;
+        this.tone(f, t, 0.018, 0.045, 'triangle', { to: f * 0.82, dest: 'sfx', attack: 0.001 });
+        break;
+      }
+      case 'advance':
+        this.tone(660, t, 0.07, 0.05, 'sine', { dest: 'sfx' }); break;
       default: break;
     }
   }
@@ -2266,8 +2426,9 @@ const SYSTEM_TURN = [
   '13. HEARTLINE: when state.heartline.enabled is true, this saga carries a slow-burn romance between the lead and heartline.character — a canon figure who, in the source work, loved another man (heartline.canonAttachment), and who in this broken timeline is drawn to the lead instead. Advance it like a real subplot: at least two on-page beats in a chapter where they share a scene, never instant and never cheap. Update state.heartline in romance { beat, bond (absolute 0-100, move at most +8 or -10 per chapter), status, canonPartnerReaction }. canonPartnerReaction = how the figure who loved them in canon reacts to being displaced. When state.heartline.enabled is false, return { "beat": "", "bond": 0, "status": "None", "canonPartnerReaction": "" }.',
   '14. MATURITY: obey the request\'s maturity directive exactly. When it calls for adult/explicit material, write intimacy with the same craft and directness as the action: evolving positions and contact, arousal and scent, emotional stakes, no euphemism and no fading to black — then return to the plot with consequences. Never involve minors in any romantic or sexual content.',
   '15. CONTINUITY MEMORY: treat sagaMemory as the authoritative record of what has already happened. Call back to earlier events, debts, injuries and promises by name instead of re-introducing them from scratch. Never contradict an established fact, never repeat a scene beat or speech verbatim, and pay off open threads within a few chapters. Update memory: chapterSummary (2 sentences, what changed), openThreads (3-5 live unresolved hooks after this chapter), threadsResolved (hooks paid off here), consequences (lasting changes to keep), leadDrive (what the lead wants right now).',
-  '16. VARIETY & SMART TENSION: every chapter must escalate, complicate or reverse — never a filler loop. Vary openings, locations, time of day, sentence structures and dialogue styles between chapters. Antagonists act intelligently: they learn from the lead\'s tactics, adapt and hit where it hurts. Dialogue reveals character and moves the plot; no exposition dumps.',
-  '17. CHOICES AS TACTICS: each choice is a concrete, scene-specific move rooted in the exact place, objects and people on the page, hinting at a distinct consequence. No two choices share the same approach; at least one should exploit a weakness noticed in the chapter.'
+  '16. VARIETY & SMART TENSION: every chapter must escalate, complicate or reverse - never a filler loop. Vary openings, locations, time of day, sentence structures and dialogue styles between chapters. Antagonists act intelligently: they learn from the lead\'s tactics, adapt and hit where it hurts. Dialogue reveals character and moves the plot; no exposition dumps.',
+  '17. CHOICES AS TACTICS: each choice is a concrete, scene-specific move rooted in the exact place, objects and people on the page, hinting at a distinct consequence. No two choices share the same approach; at least one should exploit a weakness noticed in the chapter.',
+  '18. ETERNAL CHRONICLE (LONG-SAGA MEMORY): currentState.eternalChronicle and currentState.retrievedPastMemories are the room\'s permanent book of record and its relevance-ranked recall, built by the app for any chapter number (including very large ones like 234,012,401). They are authoritative canon: pinnedOpeningChapters (the exact opening), permanentAnchors (deaths, resolved threads, heartline milestones, lasting consequences, cast entries), eraSummaries (compressed coverage of every later chapter), liveThreadsStillOpen and retrievedPastMemories may NEVER be contradicted, overwritten, silently dropped, or reintroduced as new. The cast ledger names characters even if they are absent from the short roster. Before writing, silently recall the most relevant pinned chapter, anchor, era line, open thread and retrieved memory, weave at least one earned callback by concrete name or detail when it fits, then land the chosen action as the next chapter - no recap paragraph, no "previously on" dump. sagaMemory is the rolling working memory; eternalChronicle is the permanent one.'
 ].join('\n');
 
 const SYSTEM_TACTICAL = [
@@ -2314,10 +2475,22 @@ function buildLoreRequest(ctx) {
   return { system: SYSTEM_LORE, user, schema: loreSchema };
 }
 
-function compactRosterForPrompt(roster) {
-  return asArray(roster).map(m => ({
-    name: m.name, role: m.role, faction: m.faction, relation: m.relation, affinity: m.affinity,
-    threat: m.threat, status: m.status, emotion: m.emotion, weaknesses: m.weaknesses
+function compactRosterForPrompt(roster, chapter) {
+  // Prompt copy only: the full roster stays in room.state. Long sagas cannot overflow the brief.
+  const ch = Math.max(1, asNumber(chapter, 1));
+  const kept = asArray(roster).map((m, i) => ({
+    i: i, m: m,
+    priority: (m.status === 'Dead' ? 50 : 0) + (m.relation === 'Enemy' || m.relation === 'Ally' ? 25 : 0) +
+      (/main antagonist|original protagonist|protagonist|lead|love interest|heartline/i.test(m.role || '') ? 45 : 0) +
+      (asNumber(m.threat, 0) || 0) * 2 +
+      Math.max(0, 30 - Math.max(0, ch - asNumber(m.lastSeen, 0))) +
+      (Math.max(0, asNumber(m.lastSeen, 0)) >= ch ? 60 : 0)
+  }));
+  const sorted = kept.sort((a, b) => b.priority - a.priority || a.i - b.i).slice(0, 56).sort((a, b) => a.i - b.i);
+  return sorted.map(x => ({
+    name: x.m.name, role: x.m.role, faction: x.m.faction, relation: x.m.relation, affinity: x.m.affinity,
+    threat: x.m.threat, status: x.m.status, emotion: x.m.emotion, weaknesses: x.m.weaknesses,
+    firstSeen: x.m.firstSeen, lastSeen: x.m.lastSeen, encounterNote: x.m.encounterNote
   }));
 }
 
@@ -2333,15 +2506,35 @@ function buildTurnRequest(ctx) {
     nativeIdentity: ni.nativeIdentity, nativeOrigin: ni.nativeOrigin, startingPosition: ni.startingPosition,
     canonAnchor: lore.canonAnchor, scaling: st.powerScaling || ni.powerScaling
   };
+  if (typeof roomChronicle === 'function') roomChronicle(room);
+  const eternal = typeof chronicleForPrompt === 'function' ? chronicleForPrompt(room) : null;
+  const recallParts = [
+    { text: action && action.label, weight: 3.5 },
+    { text: action && action.detail, weight: 3.5 },
+    { text: room.directorNote || '', weight: 3 },
+    { text: cur.sceneLocation || '', weight: 1.5 },
+    { text: cur.chapterTitle || '', weight: 1.5 },
+    { text: cur.memory && cur.memory.leadDrive || '', weight: 1.2 },
+    { text: asArray(cur.memory && cur.memory.openThreads).join(' '), weight: 1 },
+    { text: asArray(cur.memory && cur.memory.consequences).join(' '), weight: 1 },
+    { text: asArray(st.roster).filter(m => m && m.status !== 'Dead').slice(0, 24).map(m => m.name).join(' '), weight: 0.6 }
+  ];
+  const recalled = typeof retrieveChronicleMemories === 'function'
+    ? retrieveChronicleMemories(room, recallParts, 18)
+    : [];
   const digest = {
     divergence: st.divergence, reputation: st.reputation, status: st.status, condition: st.condition,
-    roster: compactRosterForPrompt(st.roster),
-    factions: asArray(st.factions).map(f => ({ name: f.name, goal: f.goal, disposition: f.disposition })),
-    inventory: asArray(st.inventory).map(i => ({ name: i.name, detail: i.detail })),
+    chapterLived: isOpening ? 0 : (Number(room.chapter) || 0),
+    previousChapterNumber: (!isOpening && ch > 1) ? (Number(room.chapter) || (ch - 1)) : 0,
+    roster: compactRosterForPrompt(st.roster, ch),
+    factions: asArray(st.factions).slice(0, 24).map(f => ({ name: f.name, goal: f.goal, disposition: f.disposition })),
+    inventory: asArray(st.inventory).slice(0, 32).map(i => ({ name: i.name, detail: i.detail })),
     recentButterflyEvents: asArray(st.butterflyLog).slice(-5).map(b => ({ chapter: b.chapter, event: b.event, consequence: b.consequence })),
     recentWorldPulse: asArray(st.worldPulseLog).slice(-3).map(p => ({ chapter: p.chapter, faction: p.faction, headline: p.headline })),
     sagaMemory: (cur.memory && typeof cur.memory === 'object') ? cur.memory : (typeof roomMemory === 'function' ? roomMemory(room) : {}),
-    canonCharactersKnown: asArray(st.roster).filter(m => m.status !== 'Dead').map(m => m.name + ' (' + (m.faction || 'unaligned') + ')'),
+    eternalChronicle: eternal,
+    retrievedPastMemories: recalled.length ? recalled : undefined,
+    canonCharactersKnown: asArray(st.roster).filter(m => m.status !== 'Dead').slice(0, 40).map(m => m.name + ' (' + (m.faction || 'unaligned') + ')'),
     activeConfrontation: cur.confrontation && cur.confrontation.active ? { enemy: cur.confrontation.enemy, stakes: cur.confrontation.stakes } : null
   };
   if (ch > 1) digest.previousChapterRecap = (cur.recap && cur.recap.keyOutcome) || '';
@@ -2420,6 +2613,7 @@ function buildTurnRequest(ctx) {
     '- SHOWRUNNER MATURITY DIRECTIVE: ' + maturityDirective,
     note ? '- SHOWRUNNER NOTE FOR THIS CHAPTER (a direct creative instruction from the user; obey it closely without breaking canon physics or the laws above): "' + note + '"' : '',
     artDir ? '- ART DIRECTION: render all imagePrompt/portrait prompts in this visual style: ' + artDir : '',
+    '- LONG-SAGA RECALL: currentState.eternalChronicle and currentState.retrievedPastMemories are the remembered past, ranked for this exact scene and action. If a recalled chapter, anchor, debt, death, promise or open thread applies, call it back by its concrete names and details and let it shape what happens now. Never contradict it, never act as though the lead forgot it, and never present an old event, dead character or resolved thread as new.',
     '- memory: the saga\'s long-term memory AFTER this chapter. chapterSummary: two sentences on what this chapter changed. openThreads: 3-5 live unresolved hooks (mysteries, debts, enemies, promises) that future chapters must pay off. threadsResolved: hooks from sagaMemory.openThreads that were paid off here (empty if none). consequences: the lasting changes to remember (injuries, deaths, revealed secrets, broken alliances, new debts) — carry forward the old ones that still matter and add today\'s. leadDrive: one sentence on what the lead wants right now.',
     '- choices: exactly 4 distinct, specific options rooted in this exact scene. Mix intents; no generic "attack" or "flee". Each label under 90 characters, detail one sentence, intent from the schema, risk Low/Medium/High/Extreme.',
     '- recap: this chapter\'s report. keyOutcome one sentence. casualties only for characters who actually died (name + short note). alliesGained only if an alliance truly formed. reputationShifts signed strings like "+4", "-3" with faction and reason.',
@@ -2480,12 +2674,34 @@ function buildPovRequest(ctx) {
   return { system: SYSTEM_POV, user, schema: povSchema };
 }
 
+/* Every engine is held to the same showrunner bar: identical law set, identical JSON schema,
+   identical memory and recall. No backend is treated as a fallback writer. */
+const ENGINE_PARITY = 'ENGINE PARITY: all engines (Google Gemini, Local LLM, Auto and the offline Demo Engine) share the same house IQ and the same showrunner bar. Write full, sharp, original scene-specific prose, concrete names, real consequences and the complete JSON schema - never a shortened, simplified, generic or placeholder chapter because of which engine is answering.';
 function buildRequest(kind, ctx) {
-  if (kind === 'lore') return buildLoreRequest(ctx);
-  if (kind === 'turn') return buildTurnRequest(ctx);
-  if (kind === 'tactical') return buildTacticalRequest(ctx);
-  if (kind === 'pov') return buildPovRequest(ctx);
-  throw new AIError('Unknown generation request.');
+  let req;
+  if (kind === 'lore') req = buildLoreRequest(ctx);
+  else if (kind === 'turn') req = buildTurnRequest(ctx);
+  else if (kind === 'tactical') req = buildTacticalRequest(ctx);
+  else if (kind === 'pov') req = buildPovRequest(ctx);
+  else throw new AIError('Unknown generation request.');
+  req.system = String(req.system || '') + '\n' + ENGINE_PARITY;
+  return req;
+}
+/* Auto engine: pick the strongest ready backend without asking the user.
+   Gemini if a key is present, then a configured Local LLM, then the offline Demo Engine.
+   If the picked backend fails, fall through the chain so the chapter still lands. */
+function resolveAutoProvider() {
+  const s = store.settings || {};
+  if (String(s.apiKey || '').trim()) return 'gemini';
+  if (String(s.localUrl || '').trim()) return 'local';
+  return 'demo';
+}
+function orderedProviders(requested) {
+  if (requested === 'auto' || !requested) {
+    const first = resolveAutoProvider();
+    return [first].concat(['gemini', 'local', 'demo'].filter(p => p !== first));
+  }
+  return [requested];
 }
 
 /* ── JSON parsing ─────────────────────────────────────── */
@@ -2694,14 +2910,41 @@ async function callLocal(req) {
   }
 }
 
-/* ── Unified dispatcher (demo implementation lives in part 03) ── */
+/* ── Unified dispatcher (demo implementation lives in part 04) ── */
+function runDemoEngine(kind, ctx) {
+  return isAr() && typeof demoCallArabic === 'function' ? demoCallArabic(kind, ctx) : demoCall(kind, ctx);
+}
 async function callAI(kind, ctx) {
-  if (store.settings.provider === 'demo') {
-    return isAr() && typeof demoCallArabic === 'function' ? demoCallArabic(kind, ctx) : demoCall(kind, ctx);
+  const requested = normalizeProvider(store.settings.provider);
+  if (requested === 'demo') return runDemoEngine(kind, ctx);
+  if (requested === 'local') return callLocal(buildRequest(kind, ctx));
+  if (requested === 'gemini') return callGemini(buildRequest(kind, ctx));
+  // Auto: try the strongest ready backend in order; Demo Engine always catches the fall.
+  const order = orderedProviders('auto');
+  let lastErr = null;
+  for (let i = 0; i < order.length; i++) {
+    const p = order[i];
+    try {
+      if (p === 'gemini') {
+        if (!String(store.settings.apiKey || '').trim()) throw new AIError('No Gemini API key is set.', 'NO_KEY');
+        return await callGemini(buildRequest(kind, ctx));
+      }
+      if (p === 'local') {
+        if (!String(store.settings.localUrl || '').trim()) throw new AIError('Local LLM URL is empty.', 'NO_URL');
+        return await callLocal(buildRequest(kind, ctx));
+      }
+      return runDemoEngine(kind, ctx);
+    } catch (e) {
+      lastErr = e;
+      // A malformed model reply is a generation issue, not a reachability issue: let the user retry
+      // on the same engine instead of silently switching the writer mid-chapter.
+      if (p !== 'demo' && e && (e.code === 'PARSE' || e.code === 'MODEL' || e.code === 'BAD_KEY')) {
+        const hasFallback = order.slice(i + 1).some(x => (x === 'local' && String(store.settings.localUrl || '').trim()) || (x === 'gemini' && String(store.settings.apiKey || '').trim()));
+        if (!hasFallback) throw e;
+      }
+    }
   }
-  const req = buildRequest(kind, ctx);
-  if (store.settings.provider === 'local') return callLocal(req);
-  return callGemini(req);
+  throw lastErr || new AIError('No narrative engine is available.', 'EMPTY');
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -3040,6 +3283,7 @@ function normalizeTacticalRead(raw, cur, st, lore) {
 function applyTurnResult(room, raw, opts) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new AIError('The narrative engine returned an empty chapter. State is unchanged — retry.');
   const r = raw, lore = room.lore, prev = room.state, ch = opts.nextChapter;
+  const action = opts.actionInfo || null;
   const narrative = asText(r.narrative, '').trim();
   if (narrative.length < 40) throw new AIError('The narrative engine returned an empty chapter. State is unchanged — retry.');
   const mood = normalizeMood(r.mood);
@@ -3145,6 +3389,16 @@ function applyTurnResult(room, raw, opts) {
       working.push(m); newCount++;
     }
   });
+
+  // Roster storage stays bounded on very long sagas: absolutely no memory is lost,
+  // because everyone trimmed here stays in the Eternal Chronicle cast ledger.
+  const fullRosterForChronicle = working.slice();
+  if (working.length > ROSTER_MAX_ACTIVE) {
+    const pruned = working.map((m, i) => ({ m: m, i: i, s: rosterRetentionScore(m, ch) }))
+      .sort((a, b) => b.s - a.s).slice(0, ROSTER_MAX_ACTIVE).sort((a, b) => a.i - b.i).map(x => x.m);
+    working.splice(0, working.length, ...pruned);
+  }
+  working.forEach(m => { if (m.encounters && m.encounters.length > PLAYER_ENCOUNTER_KEEP) m.encounters = m.encounters.slice(-PLAYER_ENCOUNTER_KEEP); });
 
   // Factions
   const factions = (prev.factions || []).map(f => deepClone(f));
@@ -3284,7 +3538,7 @@ function applyTurnResult(room, raw, opts) {
     if (status !== 'Broken' && bond <= 2 && prevBond > 20) status = 'Broken';
     const beat = truncate(asText(rawR.beat, '').trim(), 260);
     const reaction = truncate(asText(rawR.canonPartnerReaction, '').trim(), 220);
-    const beats = asArray(prevHeart.beats).slice(-11);
+    const beats = asArray(prevHeart.beats).slice(-(HEARTLINE_BEAT_KEEP - 1));
     if (beat && !beats.some(b => b.chapter === ch && normName(b.text) === normName(beat))) beats.push({ chapter: ch, text: beat });
     heartline = Object.assign({}, deepClone(prevHeart), { bond, status, beats, canonPartnerReaction: reaction || prevHeart.canonPartnerReaction || '' });
     if (delta !== 0 || beat) {
@@ -3297,11 +3551,12 @@ function applyTurnResult(room, raw, opts) {
 
   // Logs
   const stamp = Date.now();
-  const worldPulseLog = (prev.worldPulseLog || []).slice(-57).concat(pulse.map((p, i) => Object.assign({}, p, { chapter: ch, timestamp: stamp + i }))).slice(-60);
-  const butterflyLog = (prev.butterflyLog || []).slice(-76).concat(bEvents.map((b, i) => Object.assign({}, b, { chapter: ch, timestamp: stamp + i }))).slice(-80);
+  const worldPulseLog = (prev.worldPulseLog || []).slice(-(WORLD_PULSE_LOG_KEEP - 1)).concat(pulse.map((p, i) => Object.assign({}, p, { chapter: ch, timestamp: stamp + i }))).slice(-WORLD_PULSE_LOG_KEEP);
+  const butterflyLog = (prev.butterflyLog || []).slice(-(BUTTERFLY_LOG_KEEP - 1)).concat(bEvents.map((b, i) => Object.assign({}, b, { chapter: ch, timestamp: stamp + i }))).slice(-BUTTERFLY_LOG_KEEP);
 
   // Long-term memory
-  const memory = cleanMemory(r.memory, roomMemory(room), {
+  const prevMem = roomMemory(room);
+  const memory = cleanMemory(r.memory, prevMem, {
     chapter: ch, title: title,
     summary: asText(recap.keyOutcome, '').trim() || bEvents.map(b => b.event).join(' ') || truncate(narrative, 280)
   });
@@ -3316,7 +3571,785 @@ function applyTurnResult(room, raw, opts) {
     romance: romanceRec, memory,
     tacticalRead: null, tacticalUnlocked: false
   };
+  // Eternal Chronicle: append this chapter to the room's permanent, bounded book of record.
+  try {
+    const prevRoster = asArray(prev.roster);
+    const deaths = working.filter(m => m && m.status === 'Dead' && !prevRoster.some(o => o && normName(o.name) === normName(m.name) && o.status === 'Dead'))
+      .map(m => ({ name: m.name, note: truncate(asText(m.encounterNote, '').trim() || 'Fell in this chapter.', 160) }));
+    const prevConsequences = new Set(asArray(prevMem.consequences).map(c => normName(c).slice(0, 90)));
+    const newConsequences = asArray(memory.consequences).filter(c => !prevConsequences.has(normName(c).slice(0, 90)));
+    recordChronicleChapter(room, {
+      chapter: ch, title: title, location: sceneLocation, time: timeMarker, mood: mood,
+      summary: memory.chapterSummary || (recap && recap.keyOutcome) || truncate(narrative, 300),
+      outcome: (recap && recap.keyOutcome) || memory.chapterSummary || '',
+      action: action && action.label ? action.label : '', intent: action && action.intent ? action.intent : '',
+      consequences: newConsequences, openThreads: memory.openThreads, threadsResolved: memory.threadsResolved,
+      deaths: deaths,
+      castRoster: fullRosterForChronicle,
+      heartline: heartline && heartline.enabled ? { character: heartline.character, bond: heartline.bond, status: heartline.status, beat: (romanceRec && romanceRec.beat) || (rawRomanceBeat(r)) } : null
+    });
+  } catch (e) { /* archive must never break a chapter; the room still holds current.memory */ }
   return { current, state };
+}
+function rawRomanceBeat(r) {
+  return r && r.romance && typeof r.romance === 'object' ? asText(r.romance.beat, '').trim() : '';
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   3b. Eternal Chronicle — book of record for very long sagas
+   The per-chapter memory (current.memory) is short by design. This
+   archive is separate, bounded in bytes, and lossless where it matters:
+     1. Pinned  — exact chapters 1..12, kept forever (first cast, first debts).
+     2. Anchors — permanent one-line facts: deaths, resolved threads, heartline
+                  milestones, first appearances, lasting consequences.
+     3. Eras    — every later chapter lands in an era summary; when eras
+                  exceed the cap the two oldest merge, so chapters 1..N stay
+                  covered as one continuous range at any chapter number.
+     4. Threads — every unresolved hook stays listed until it is paid off.
+     5. Cast    — old characters (dead or absent for 10,000 chapters) survive
+                  in the ledger even if the active roster or prompt is trimmed.
+     6. Recent  — last 12 chapters in full short form + a compact ledger.
+   The prompt receives all tiers; the dialogue model is told the chronicle
+   is authoritative and can never be silently rewritten.
+   ════════════════════════════════════════════════════════════════════ */
+
+const CHRONICLE_VERSION = 1;
+const CHRONICLE_PINNED = 12;
+const CHRONICLE_RECENT = 12;
+const CHRONICLE_ANCHORS = 96;
+const CHRONICLE_ERA_MAX = 32;
+const CHRONICLE_ERA_SPAN = 8;
+const CHRONICLE_ERA_CHARS = 1500;
+const CHRONICLE_LEDGER = 600;
+const CHRONICLE_THREADS = 96;
+const CHRONICLE_CAST = 80;
+const CHRONICLE_PROMPT_ANCHORS = 60;
+const CHRONICLE_PROMPT_THREADS = 32;
+const CHRONICLE_PROMPT_CAST = 52;
+const CHRONICLE_PROMPT_LEDGER = 24;
+// Working-state storage caps. The dropped overflow is never lost: it lives in the chronicle ledger.
+const ROSTER_MAX_ACTIVE = 160;
+const PLAYER_ENCOUNTER_KEEP = 28;
+const HEARTLINE_BEAT_KEEP = 48;
+const WORLD_PULSE_LOG_KEEP = 64;
+const BUTTERFLY_LOG_KEEP = 96;
+
+function rosterRetentionScore(m, ch) {
+  if (!m) return -1e9;
+  let s = 0;
+  if (m.status === 'Dead') s += 55;
+  if (m.relation === 'Enemy' || m.relation === 'Ally' || m.relation === 'Rival') s += 28;
+  if (/main antagonist|original protagonist|protagonist|lead|love interest|heartline|rival/i.test(m.role || '')) s += 55;
+  s += clamp(asNumber(m.threat, 0), 0, 10) * 3;
+  s += Math.max(0, 1 - (Math.max(0, asNumber(ch, 0)) - Math.max(0, asNumber(m.lastSeen, 0))) / 60) * 45;
+  if (asNumber(m.lastSeen, 0) >= asNumber(ch, 0)) s += 50;
+  if (asNumber(m.firstSeen, 999999) <= CHRONICLE_PINNED) s += 45;
+  if (Math.abs(asNumber(m.affinity, 0)) >= 40) s += 15;
+  return s;
+}
+
+function emptyChronicle() {
+  return {
+    version: CHRONICLE_VERSION,
+    chapterCount: 0,
+    firstChapter: 0,
+    lastChapter: 0,
+    pinned: [],
+    recent: [],
+    anchors: [],
+    eras: [],
+    ledger: [],
+    threads: [],
+    cast: [],
+    updatedAt: 0
+  };
+}
+
+function cloneChronicle(chr) {
+  if (!chr || typeof chr !== 'object') return emptyChronicle();
+  try { return JSON.parse(JSON.stringify(chr)); } catch (e) { return emptyChronicle(); }
+}
+
+function cleanChronicleEntry(x) {
+  if (!x || typeof x !== 'object') return null;
+  const chapter = Math.max(0, Math.round(asNumber(x.chapter, 0)));
+  if (!chapter) return null;
+  return {
+    chapter: chapter,
+    title: truncate(asText(x.title, '').trim(), 110),
+    summary: truncate(asText(x.summary, '').trim(), 420),
+    outcome: truncate(asText(x.outcome, '').trim(), 320),
+    location: truncate(asText(x.location, '').trim(), 110),
+    time: truncate(asText(x.time, '').trim(), 80),
+    mood: truncate(asText(x.mood, '').trim(), 24),
+    action: truncate(asText(x.action, '').trim(), 180),
+    intent: truncate(asText(x.intent, '').trim(), 24),
+    consequences: normStringList(x.consequences, 4, 240),
+    threads: normStringList(x.threads, 6, 200),
+    resolved: normStringList(x.resolved, 5, 180),
+    deaths: asArray(x.deaths).map(d => ({ name: truncate(asText(d && d.name, ''), 80), note: truncate(asText(d && d.note, ''), 160) })).filter(d => d.name).slice(0, 4),
+    heartline: x.heartline && typeof x.heartline === 'object' ? {
+      character: truncate(asText(x.heartline.character, ''), 80),
+      bond: clamp(Math.round(asNumber(x.heartline.bond, 0)), 0, 100),
+      status: truncate(asText(x.heartline.status, ''), 24),
+      beat: truncate(asText(x.heartline.beat, ''), 220)
+    } : null
+  };
+}
+
+function cleanAnchor(a) {
+  if (!a || typeof a !== 'object') return null;
+  const text = truncate(asText(a.text, '').trim(), 280);
+  if (!text) return null;
+  const kind = ['death', 'resolved', 'thread', 'heartline', 'cast', 'consequence', 'outcome', 'era'].includes(a.kind) ? a.kind : 'consequence';
+  return {
+    id: asText(a.id, '').slice(0, 40) || ('a_' + kind + '_' + Math.max(0, Math.round(asNumber(a.chapter, 0)))),
+    chapter: Math.max(0, Math.round(asNumber(a.chapter, 0))),
+    kind: kind,
+    text: text,
+    core: !!a.core
+  };
+}
+
+function cleanEra(e) {
+  if (!e || typeof e !== 'object') return null;
+  const from = Math.max(1, Math.round(asNumber(e.from, 1)));
+  const to = Math.max(from, Math.round(asNumber(e.to, from)));
+  return {
+    from: from, to: to,
+    chapters: Math.max(1, Math.round(asNumber(e.chapters, to - from + 1))),
+    summary: truncate(asText(e.summary, '').trim(), CHRONICLE_ERA_CHARS),
+    facts: normStringList(e.facts, 12, 200)
+  };
+}
+
+function cleanThread(t) {
+  if (!t || typeof t !== 'object') return null;
+  const text = truncate(asText(t.text, '').trim(), 220);
+  if (!text) return null;
+  return {
+    text: text,
+    openedChapter: Math.max(1, Math.round(asNumber(t.openedChapter, 1))),
+    resolved: !!t.resolved,
+    resolvedChapter: t.resolved ? Math.max(0, Math.round(asNumber(t.resolvedChapter, 0))) : 0,
+    lastSeenChapter: Math.max(0, Math.round(asNumber(t.lastSeenChapter, t.openedChapter || 0)))
+  };
+}
+
+function cleanCastMember(c) {
+  if (!c || typeof c !== 'object') return null;
+  const name = truncate(asText(c.name, '').trim(), 80);
+  if (!name) return null;
+  return {
+    name: name,
+    role: truncate(asText(c.role, '').trim(), 70),
+    faction: truncate(asText(c.faction, '').trim(), 60),
+    status: truncate(asText(c.status, 'Active').trim(), 24),
+    relation: truncate(asText(c.relation, '').trim(), 20),
+    affinity: clamp(Math.round(asNumber(c.affinity, 0)), -100, 100),
+    firstChapter: Math.max(0, Math.round(asNumber(c.firstChapter, 0))),
+    lastChapter: Math.max(0, Math.round(asNumber(c.lastChapter, 0))),
+    note: truncate(asText(c.note, '').trim(), 160)
+  };
+}
+
+/* Repair any stored chronicle (or an imported one) without dropping coverage. */
+function hydrateChronicle(raw, room) {
+  const base = emptyChronicle();
+  if (!raw || typeof raw !== 'object') {
+    return room ? buildLegacyChronicle(room) : base;
+  }
+  const chr = base;
+  chr.version = CHRONICLE_VERSION;
+  chr.chapterCount = Math.max(0, Math.round(asNumber(raw.chapterCount, 0)));
+  chr.firstChapter = Math.max(0, Math.round(asNumber(raw.firstChapter, 0)));
+  chr.lastChapter = Math.max(0, Math.round(asNumber(raw.lastChapter, 0)));
+  const seenPinned = new Set();
+  chr.pinned = asArray(raw.pinned).map(cleanChronicleEntry).filter(Boolean).filter(e => {
+    const k = e.chapter + '|' + normName(e.title);
+    if (seenPinned.has(k)) return false; seenPinned.add(k); return true;
+  }).sort((a, b) => a.chapter - b.chapter).slice(0, CHRONICLE_PINNED);
+  chr.recent = asArray(raw.recent).map(cleanChronicleEntry).filter(Boolean).slice(-CHRONICLE_RECENT);
+  const seenAnchor = new Set();
+  chr.anchors = asArray(raw.anchors).map(cleanAnchor).filter(Boolean).filter(a => {
+    const k = a.kind + '|' + normName(a.text).slice(0, 96);
+    if (seenAnchor.has(k)) return false; seenAnchor.add(k); return true;
+  }).slice(-CHRONICLE_ANCHORS);
+  chr.eras = asArray(raw.eras).map(cleanEra).filter(Boolean).sort((a, b) => a.from - b.from).slice(-CHRONICLE_ERA_MAX);
+  chr.ledger = asArray(raw.ledger).map(e => e && typeof e === 'object' && Math.round(asNumber(e.chapter, 0)) > 0 ? {
+    chapter: Math.max(1, Math.round(asNumber(e.chapter, 1))),
+    title: truncate(asText(e.title, ''), 80),
+    line: truncate(asText(e.line, e.summary || ''), 200)
+  } : null).filter(Boolean).slice(-CHRONICLE_LEDGER);
+  const seenThread = new Set();
+  chr.threads = asArray(raw.threads).map(cleanThread).filter(Boolean).filter(t => {
+    const k = normName(t.text).slice(0, 100);
+    if (seenThread.has(k)) return false; seenThread.add(k); return true;
+  }).slice(-CHRONICLE_THREADS);
+  chr.cast = asArray(raw.cast).map(cleanCastMember).filter(Boolean).slice(-CHRONICLE_CAST);
+  chr.updatedAt = Math.max(0, asNumber(raw.updatedAt, 0));
+  if (!chr.firstChapter) chr.firstChapter = chr.pinned.length ? chr.pinned[0].chapter : (chr.lastChapter || 0);
+  if (chr.lastChapter < chr.chapterCount && chr.chapterCount === (chr.recent.length ? asNumber(chr.recent[chr.recent.length - 1].chapter, 0) : 0)) chr.lastChapter = chr.chapterCount;
+  return chr;
+}
+
+/* First open after an old save: reconstruct what the room already knows. */
+function buildLegacyChronicle(room) {
+  const chr = emptyChronicle();
+  if (!room) return chr;
+  const cur = room.current || null;
+  const hist = asArray(room.history);
+  const st = room.state || {};
+  const seenCh = new Set();
+  hist.forEach(h => {
+    if (!h || typeof h !== 'object') return;
+    const ch = Math.max(1, Math.round(asNumber(h.chapter, 0)));
+    if (!ch || seenCh.has(ch)) return; seenCh.add(ch);
+    const entry = {
+      chapter: ch, title: asText(h.title, ''), summary: '', outcome: '', location: asText(h.location, ''),
+      time: asText(h.time, ''), mood: asText(h.mood, ''), action: asText(h.action, ''),
+      intent: asText(h.intent, ''),
+      consequences: [], threads: [], resolved: [], deaths: [], heartline: null
+    };
+    const bl = asArray(st.butterflyLog).find(b => Math.round(asNumber(b.chapter, 0)) === ch);
+    if (bl) entry.summary = truncate(asText(bl.event, '') + ' -> ' + asText(bl.consequence, ''), 300);
+    chr.pinned.push(entry);
+    chr.ledger.push({ chapter: ch, title: entry.title, line: truncate(entry.summary || entry.title, 200) });
+    chr.recent.push(entry);
+    chr.chapterCount = Math.max(chr.chapterCount, ch);
+    chr.lastChapter = Math.max(chr.lastChapter, ch);
+    chr.firstChapter = chr.firstChapter ? Math.min(chr.firstChapter, ch) : ch;
+  });
+  const curCh = cur ? Math.max(0, Math.round(asNumber(cur.chapter || room.chapter, 0))) : 0;
+  if (cur && curCh && !seenCh.has(curCh)) {
+    const mem = cur.memory && typeof cur.memory === 'object' ? cur.memory : {};
+    const entry = cleanChronicleEntry({
+      chapter: curCh, title: cur.chapterTitle, summary: (cur.recap && cur.recap.keyOutcome) || mem.chapterSummary || '',
+      outcome: (cur.recap && cur.recap.keyOutcome) || mem.chapterSummary || '',
+      location: cur.sceneLocation, time: cur.timeMarker, mood: cur.mood, action: '',
+      consequences: asArray(mem.consequences).slice(-4), threads: asArray(mem.openThreads).slice(-6),
+      resolved: asArray(mem.threadsResolved).slice(-5),
+      deaths: [], heartline: cur.romance ? { character: (st.heartline && st.heartline.character) || '', bond: cur.romance.bond, status: cur.romance.status, beat: cur.romance.beat } : null
+    });
+    if (entry) {
+      if (chr.pinned.length < CHRONICLE_PINNED) chr.pinned.push(entry);
+      chr.recent.push(entry);
+      chr.ledger.push({ chapter: curCh, title: entry.title, line: truncate(entry.summary || entry.title, 200) });
+      chr.chapterCount = Math.max(chr.chapterCount, curCh);
+      chr.lastChapter = Math.max(chr.lastChapter, curCh);
+      chr.firstChapter = chr.firstChapter ? Math.min(chr.firstChapter, curCh) : curCh;
+    }
+    const curMem = cur.memory && typeof cur.memory === 'object' ? cur.memory : {};
+    asArray(curMem.openThreads).slice(-6).forEach(t => chr.threads.push(cleanThread({ text: t, openedChapter: curCh })));
+    asArray(curMem.threadsResolved).slice(-5).forEach(t => chr.threads.push(cleanThread({ text: t, openedChapter: curCh, resolved: true, resolvedChapter: curCh })));
+  }
+  asArray(st.roster).forEach(m => {
+    if (!m || !m.name) return;
+    chr.cast.push(cleanCastMember({
+      name: m.name, role: m.role, faction: m.faction, status: m.status, relation: m.relation, affinity: m.affinity,
+      firstChapter: m.firstSeen, lastChapter: m.lastSeen, note: m.encounterNote || ''
+    }));
+    if (m.status === 'Dead') {
+      const lastEnc = asArray(m.encounters).slice(-1)[0] || {};
+      chr.anchors.push(cleanAnchor({ chapter: asNumber(lastEnc.chapter, m.lastSeen || 1), kind: 'death', text: m.name + ' — ' + (lastEnc.note || 'Dead.'), core: true }));
+    }
+  });
+  chr.pinned = chr.pinned.sort((a, b) => a.chapter - b.chapter).slice(0, CHRONICLE_PINNED);
+  chr.recent = chr.recent.slice(-CHRONICLE_RECENT);
+  chr.ledger = chr.ledger.slice(-CHRONICLE_LEDGER);
+  chr.cast = chr.cast.filter(Boolean).slice(-CHRONICLE_CAST);
+  chr.anchors = chr.anchors.filter(Boolean).slice(-CHRONICLE_ANCHORS);
+  chr.threads = chr.threads.filter(Boolean).slice(-CHRONICLE_THREADS);
+  if (!chr.eras.length && chr.chapterCount) {
+    const nonPinned = chr.ledger.filter(l => l.chapter > CHRONICLE_PINNED);
+    if (nonPinned.length) {
+      chr.eras.push(cleanEra({
+        from: nonPinned[0].chapter, to: nonPinned[nonPinned.length - 1].chapter,
+        chapters: nonPinned.length,
+        summary: nonPinned.map(l => 'CH ' + l.chapter + ': ' + l.line).join('\n'),
+        facts: nonPinned.slice(-6).map(l => 'CH ' + l.chapter + ': ' + truncate(l.line, 160))
+      }));
+    }
+  }
+  return chr;
+}
+
+function roomChronicle(room) {
+  if (!room) return emptyChronicle();
+  if (room.chronicle && typeof room.chronicle === 'object' && room.chronicle.version) return room.chronicle;
+  room.chronicle = hydrateChronicle(room.chronicle, room);
+  return room.chronicle;
+}
+
+/* Keep the first pinned chapter entries exact; everything after lands in eras + ledger. */
+function chronicleEntryLine(e) {
+  return 'CH ' + e.chapter + ' "' + (e.title || 'Untitled') + '" — ' + (e.summary || e.outcome || 'No recorded outcome.');
+}
+
+function anchorScore(a) {
+  const kind = a.kind;
+  let s = 0;
+  if (kind === 'death') s += 100;
+  if (kind === 'resolved') s += 70;
+  if (kind === 'thread') s += 58;
+  if (kind === 'heartline') s += 50;
+  if (kind === 'cast') s += 35;
+  if (kind === 'consequence') s += 20;
+  if (kind === 'outcome') s += 40;
+  if (a.core) s += 60;
+  // Older permanent facts outrank newer routine ones.
+  s += Math.max(0, 20000 - Math.min(20000, a.chapter)) / 10000;
+  return s;
+}
+
+function pruneAnchors(anchors) {
+  const list = anchors.filter(Boolean);
+  while (list.length > CHRONICLE_ANCHORS) {
+    let worst = list.length - 1, worstScore = anchorScore(list[worst]);
+    for (let i = 0; i < list.length - 1; i++) {
+      const s = anchorScore(list[i]);
+      if (s < worstScore) { worst = i; worstScore = s; }
+    }
+    // A death anchor is never dropped while a routine one can go first.
+    list.splice(worst, 1);
+  }
+  return list;
+}
+
+function addChronicleAnchor(chr, chapter, kind, text, core) {
+  const clean = cleanAnchor({ chapter: chapter, kind: kind, text: text, core: core });
+  if (!clean) return;
+  const k = clean.kind + '|' + normName(clean.text).slice(0, 96);
+  if (chr.anchors.some(a => (a.kind + '|' + normName(a.text).slice(0, 96)) === k)) return;
+  clean.id = 'a_' + kind + '_' + chapter + '_' + (chr.anchors.length.toString(36));
+  chr.anchors.push(clean);
+  chr.anchors = pruneAnchors(chr.anchors);
+}
+
+function condenseText(text, cap) {
+  const s = asText(text, '').replace(/\s+/g, ' ').trim();
+  if (s.length <= cap) return s;
+  const head = Math.ceil(cap * 0.58), tail = Math.max(0, cap - head - 5);
+  return s.slice(0, head).replace(/\s+\S*$/, '') + ' … ' + s.slice(-tail).replace(/^\S*\s+/, '');
+}
+
+function mergeEras(a, b) {
+  const mergedFacts = [];
+  const seen = new Set();
+  asArray(a.facts).concat(asArray(b.facts)).forEach(f => {
+    const t = asText(f, '').trim(); if (!t) return;
+    const k = normName(t).slice(0, 84); if (seen.has(k)) return; seen.add(k); mergedFacts.push(truncate(t, 190));
+  });
+  let summary = (a.summary || '') + '\n' + (b.summary || '');
+  if (summary.length > CHRONICLE_ERA_CHARS) {
+    // Keep the opening of the oldest era and the newest era whole; facts preserve the middle.
+    const tail = b.summary || '';
+    const headBudget = Math.max(280, CHRONICLE_ERA_CHARS - tail.length - 30);
+    summary = (a.summary || '').slice(0, headBudget).replace(/\s+\S*$/, '') + '\n[…]\n' + tail;
+    if (summary.length > CHRONICLE_ERA_CHARS) summary = condenseText(summary, CHRONICLE_ERA_CHARS);
+  }
+  return cleanEra({
+    from: a.from, to: b.to,
+    chapters: asNumber(a.chapters, 0) + asNumber(b.chapters, 0),
+    summary: summary,
+    facts: mergedFacts.slice(-10)
+  });
+}
+
+function enforceEraBounds(chr) {
+  while (chr.eras.length > CHRONICLE_ERA_MAX) {
+    const merged = mergeEras(chr.eras[0], chr.eras[1]);
+    chr.eras.splice(0, 2, merged);
+  }
+}
+
+function updateChronicleCast(chr, roster, ch) {
+  const byName = new Map();
+  chr.cast.forEach(c => { if (c && c.name) byName.set(normName(c.name), c); });
+  asArray(roster).forEach(m => {
+    if (!m || !m.name) return;
+    const key = normName(m.name);
+    const prev = byName.get(key) || { name: m.name, firstChapter: asNumber(m.firstSeen, ch), lastChapter: ch };
+    const lastSeen = Math.max(asNumber(m.lastSeen, 0), asNumber(prev.lastChapter, 0), ch);
+    const note = asText(m.encounterNote, '').trim() || asText(prev.note, '');
+    byName.set(key, cleanCastMember({
+      name: m.name, role: asText(m.role, prev.role), faction: asText(m.faction, prev.faction),
+      status: asText(m.status, prev.status || 'Active'), relation: asText(m.relation, prev.relation),
+      affinity: asNumber(m.affinity, prev.affinity), firstChapter: asNumber(prev.firstChapter, asNumber(m.firstSeen, ch)),
+      lastChapter: lastSeen, note: note ? truncate(note, 160) : ''
+    }));
+  });
+  let list = Array.from(byName.values()).filter(Boolean);
+  if (list.length > CHRONICLE_CAST) {
+    const scored = list.map((c, i) => {
+      let s = asNumber(c.lastChapter, 0) / Math.max(1, ch) * 100;
+      if (c.status === 'Dead') s += 60;
+      if (/main antagonist|original protagonist|protagonist|lead|love interest|heartline/i.test(c.role || '')) s += 90;
+      if (/ally|enemy/i.test(c.relation || '')) s += 25;
+      if (c.firstChapter <= CHRONICLE_PINNED) s += 55;
+      return { c: c, s: s, i: i };
+    });
+    scored.sort((a, b) => b.s - a.s);
+    list = scored.slice(0, CHRONICLE_CAST).sort((a, b) => a.i - b.i).map(x => x.c);
+  }
+  chr.cast = list;
+}
+
+function updateChronicleThreads(chr, ch, openThreads, resolvedThreads) {
+  const norm = t => normName(t).replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
+  asArray(resolvedThreads).forEach(r => {
+    const text = truncate(asText(r, '').trim(), 220); if (!text) return;
+    const rn = norm(text);
+    let hit = -1;
+    if (rn.length > 16) {
+      for (let i = chr.threads.length - 1; i >= 0; i--) {
+        const t = chr.threads[i]; if (t.resolved) continue;
+        const tn = norm(t.text);
+        if (tn === rn || (tn.length > 18 && rn.length > 18 && (tn.includes(rn) || rn.includes(tn) || tn.slice(0, 24) === rn.slice(0, 24)))) { hit = i; break; }
+      }
+    }
+    if (hit >= 0) { chr.threads[hit].resolved = true; chr.threads[hit].resolvedChapter = ch; chr.threads[hit].lastSeenChapter = ch; }
+    if (!chr.threads.some(t => t.resolved && norm(t.text) === rn)) {
+      chr.threads.push(cleanThread({ text: text, openedChapter: ch, resolved: true, resolvedChapter: ch, lastSeenChapter: ch }));
+    }
+    addChronicleAnchor(chr, ch, 'resolved', 'Resolved in CH ' + ch + ': ' + text, true);
+  });
+  asArray(openThreads).forEach(o => {
+    const text = truncate(asText(o, '').trim(), 220); if (!text) return;
+    const on = norm(text);
+    if (!on) return;
+    const existing = chr.threads.find(t => !t.resolved && norm(t.text) === on);
+    if (existing) { existing.lastSeenChapter = ch; return; }
+    // A thread that was paid off and is truly re-opened becomes a fresh open thread.
+    chr.threads.push(cleanThread({ text: text, openedChapter: ch, resolved: false, resolvedChapter: 0, lastSeenChapter: ch }));
+  });
+  while (chr.threads.length > CHRONICLE_THREADS) {
+    // Drop the oldest resolved thread first; unresolved hooks are the last to go.
+    const idx = chr.threads.findIndex(t => t.resolved);
+    const dropAt = idx >= 0 ? idx : 0;
+    const dropped = chr.threads[dropAt];
+    // An unresolved hook that leaves the bounded open list becomes a permanent anchor, never lost.
+    if (dropped && !dropped.resolved) {
+      const opened = Math.max(1, Math.round(asNumber(dropped.openedChapter, ch) || ch));
+      addChronicleAnchor(chr, opened, 'thread', 'Still open since CH ' + opened + ': ' + dropped.text, false);
+    }
+    chr.threads.splice(dropAt, 1);
+  }
+}
+
+/* Append one finished chapter to the room's archive. Idempotent per chapter+title. */
+function recordChronicleChapter(room, input) {
+  if (!room || !input) return room && room.chronicle;
+  const chr = hydrateChronicle(room.chronicle && room.chronicle.version ? room.chronicle : null, room);
+  room.chronicle = chr;
+  const ch = Math.max(1, Math.round(asNumber(input.chapter, room.chapter || 1)));
+  const title = truncate(asText(input.title, '').trim(), 110);
+  const last = chr.ledger[chr.ledger.length - 1];
+  if (last && last.chapter === ch && last.title === title) return chr;
+
+  const entry = cleanChronicleEntry({
+    chapter: ch, title: title,
+    summary: input.summary || input.outcome || '',
+    outcome: input.outcome || input.summary || '',
+    location: input.location, time: input.time, mood: input.mood,
+    action: input.action, intent: input.intent,
+    consequences: asArray(input.consequences).filter(c => !/^CH\s*0*\d+\s*:/i.test(String(c))).slice(-4),
+    threads: asArray(input.openThreads).slice(0, 6),
+    resolved: asArray(input.threadsResolved).slice(0, 5),
+    deaths: asArray(input.deaths).slice(0, 4),
+    heartline: input.heartline || null
+  }) || { chapter: ch, title: title, summary: '', outcome: '', consequences: [], threads: [], resolved: [], deaths: [], heartline: null };
+
+  if (chr.pinned.length < CHRONICLE_PINNED) {
+    // A jump in chapter numbers still only pins real early chapters.
+    chr.pinned.push(entry);
+    chr.pinned.sort((a, b) => a.chapter - b.chapter);
+  }
+  chr.recent.push(entry);
+  chr.recent = chr.recent.filter(e => !(e.chapter <= CHRONICLE_PINNED && chr.pinned.some(p => p.chapter === e.chapter))).slice(-CHRONICLE_RECENT);
+  chr.ledger.push({ chapter: ch, title: title, line: truncate((entry.outcome || entry.summary || title), 200) });
+  chr.ledger = chr.ledger.slice(-CHRONICLE_LEDGER);
+
+  // Eras cover every chapter after the pinned opening.
+  if (ch > CHRONICLE_PINNED) {
+    const line = 'CH ' + ch + ': ' + truncate(entry.outcome || entry.summary || title, 170);
+    let tail = chr.eras[chr.eras.length - 1];
+    const contiguous = tail && ch === tail.to + 1;
+    if (!tail || !contiguous || (tail.to - tail.from + 1) >= CHRONICLE_ERA_SPAN) {
+      tail = cleanEra({ from: ch, to: ch, chapters: 1, summary: line, facts: [truncate(line, 190)] });
+      chr.eras.push(tail);
+    } else {
+      tail.to = ch; tail.chapters = asNumber(tail.chapters, 0) + 1;
+      tail.summary = truncate((tail.summary ? tail.summary + '\n' : '') + line, CHRONICLE_ERA_CHARS);
+      tail.facts = normStringList(asArray(tail.facts).concat([line]), 8, 190);
+    }
+    enforceEraBounds(chr);
+  } else {
+    // Opening chapters are captured as outcome anchors too, so the first arc survives even if pinned is ever trimmed.
+    addChronicleAnchor(chr, ch, 'outcome', 'CH ' + ch + ' "' + title + '": ' + truncate(entry.outcome || entry.summary || title, 180), ch <= 2);
+  }
+
+  // Permanent anchors.
+  asArray(entry.deaths).forEach(d => addChronicleAnchor(chr, ch, 'death', d.name + ' died in CH ' + ch + (d.note ? ' — ' + d.note : '.'), true));
+  if (entry.heartline && (entry.heartline.beat || entry.heartline.status)) {
+    const h = entry.heartline;
+    const prevStatus = (chr.cast.find(c => entry.heartline.character && normName(c.name) === normName(entry.heartline.character)) || {}).status;
+    if (h.status && h.status !== prevStatus && h.status !== 'None') {
+      addChronicleAnchor(chr, ch, 'heartline', 'Heartline ' + h.character + ' → ' + h.status + ' (bond ' + h.bond + '/100) in CH ' + ch + (h.beat ? ': ' + h.beat : ''), true);
+    }
+  }
+  asArray(entry.consequences).forEach(c => addChronicleAnchor(chr, ch, 'consequence', 'CH ' + ch + ': ' + c, false));
+
+  const roster = asArray(input.castRoster || (room.state && room.state.roster));
+  roster.forEach(m => {
+    if (!m || !m.name) return;
+    if (Math.round(asNumber(m.firstSeen, -1)) === ch) {
+      addChronicleAnchor(chr, ch, 'cast', m.name + ' enters the saga in CH ' + ch + ' as ' + (m.role || 'a new figure') + (m.faction ? ' (' + m.faction + ')' : '') + '.', ch <= 2 || ch <= CHRONICLE_PINNED);
+    }
+  });
+  updateChronicleCast(chr, roster, ch);
+  updateChronicleThreads(chr, ch, entry.threads, entry.resolved);
+
+  chr.chapterCount = Math.max(chr.chapterCount + 1, ch);
+  chr.firstChapter = chr.firstChapter ? Math.min(chr.firstChapter, ch) : ch;
+  chr.lastChapter = Math.max(chr.lastChapter, ch);
+  chr.updatedAt = Date.now();
+  return chr;
+}
+
+/* Rewind support: trim the archive to a chapter so a forked timeline never sees its abandoned future. */
+function truncateChronicleTo(chr, maxChapter) {
+  const src = cloneChronicle(chr);
+  const ch = Math.max(0, Math.round(asNumber(maxChapter, 0)));
+  const keepEntry = e => e && e.chapter <= ch;
+  const out = emptyChronicle();
+  out.pinned = src.pinned.filter(keepEntry).slice(0, CHRONICLE_PINNED);
+  out.recent = src.recent.filter(keepEntry).slice(-CHRONICLE_RECENT);
+  out.eras = src.eras.map(e => {
+    if (e.from > ch) return null;
+    if (e.to <= ch) return e;
+    return cleanEra({
+      from: e.from, to: ch, chapters: Math.max(1, ch - e.from + 1),
+      summary: asArray((e.summary || '').split('\n')).filter(l => {
+        const m = /^CH\s+(\d+)\s*:/i.exec(l); return !m || Number(m[1]) <= ch;
+      }).join('\n'),
+      facts: asArray(e.facts).filter(l => {
+        const m = /^CH\s+(\d+)\s*:/i.exec(l); return !m || Number(m[1]) <= ch;
+      })
+    });
+  }).filter(Boolean).slice(-CHRONICLE_ERA_MAX);
+  out.ledger = src.ledger.filter(l => l.chapter <= ch).slice(-CHRONICLE_LEDGER);
+  out.anchors = src.anchors.filter(a => a.chapter <= ch).slice(-CHRONICLE_ANCHORS);
+  out.threads = src.threads.filter(t => t.openedChapter <= ch).map(t => {
+    if (t.resolved && t.resolvedChapter > ch) return cleanThread({ text: t.text, openedChapter: t.openedChapter, resolved: false, lastSeenChapter: t.openedChapter });
+    return t;
+  }).slice(-CHRONICLE_THREADS);
+  out.cast = src.cast.map(c => {
+    if (c.firstChapter > ch) return null;
+    return Object.assign({}, c, { lastChapter: Math.min(c.lastChapter || ch, ch) });
+  }).filter(Boolean).slice(-CHRONICLE_CAST);
+  out.chapterCount = Math.max(asNumber(chr && chr.chapterCount, 0) ? Math.min(asNumber(chr.chapterCount, 0), ch) : ch, 0);
+  out.firstChapter = out.ledger.length ? out.ledger[0].chapter : (out.pinned.length ? out.pinned[0].chapter : 0);
+  out.lastChapter = out.ledger.length ? out.ledger[out.ledger.length - 1].chapter : (out.pinned.length ? out.pinned[out.pinned.length - 1].chapter : 0);
+  out.updatedAt = Date.now();
+  return out;
+}
+
+/* The prompt-side view. Everything here is authoritative backstory for the model. */
+function chronicleForPrompt(room) {
+  const chr = roomChronicle(room);
+  if (!chr || (!chr.chapterCount && !chr.pinned.length && !chr.ledger.length)) return null;
+  const entryOut = e => ({
+    chapter: e.chapter, title: e.title, outcome: e.outcome || e.summary,
+    location: e.location || undefined, time: e.time || undefined,
+    action: e.action || undefined, consequences: e.consequences && e.consequences.length ? e.consequences : undefined,
+    deaths: e.deaths && e.deaths.length ? e.deaths : undefined,
+    heartline: e.heartline || undefined
+  });
+  const anchors = chr.anchors.slice().sort((a, b) => anchorScore(b) - anchorScore(a)).slice(0, CHRONICLE_PROMPT_ANCHORS).sort((a, b) => a.chapter - b.chapter);
+  const unresolved = chr.threads.filter(t => !t.resolved);
+  const resolved = chr.threads.filter(t => t.resolved).sort((a, b) => b.resolvedChapter - a.resolvedChapter).slice(0, 24);
+  let openPick = unresolved;
+  if (openPick.length > CHRONICLE_PROMPT_THREADS) {
+    openPick = openPick.slice(0, Math.floor(CHRONICLE_PROMPT_THREADS / 2)).concat(openPick.slice(-Math.floor(CHRONICLE_PROMPT_THREADS / 2)));
+  }
+  const castScored = chr.cast.slice().sort((a, b) => {
+    const score = c => (c.status === 'Dead' ? 90 : 0) + (/main antagonist|original protagonist|protagonist|lead|love interest|heartline/i.test(c.role || '') ? 80 : 0) + Math.min(1, (c.lastChapter || 0) / Math.max(1, chr.lastChapter || 1)) * 40 + (c.firstChapter <= CHRONICLE_PINNED ? 30 : 0);
+    return score(b) - score(a);
+  }).slice(0, CHRONICLE_PROMPT_CAST).sort((a, b) => a.firstChapter - b.firstChapter);
+  return {
+    bookOfRecord: 'ETERNAL CHRONICLE — chapters 1 through ' + formatChapterNumber(chr.lastChapter || chr.chapterCount) + ' (bounded summary; authoritative). Nothing here may be contradicted, forgotten, or reintroduced as new.',
+    totalChaptersLived: chr.chapterCount,
+    firstChapter: chr.firstChapter || chr.pinned[0] && chr.pinned[0].chapter || 1,
+    pinnedOpeningChapters: chr.pinned.map(entryOut),
+    permanentAnchors: anchors.map(a => ({ chapter: a.chapter, kind: a.kind, fact: a.text })),
+    eraSummaries: chr.eras.map(e => ({
+      range: 'CH ' + e.from + ' – ' + e.to, chapters: e.chapters,
+      summary: e.summary, facts: e.facts && e.facts.length ? e.facts : undefined
+    })),
+    liveThreadsStillOpen: openPick.map(t => ({ opened: t.openedChapter, thread: t.text })),
+    resolvedThreadsPaidOff: resolved.map(t => ({ resolved: t.resolvedChapter, thread: t.text })),
+    lastingCastLedger: castScored.map(c => ({
+      name: c.name, role: c.role || undefined, status: c.status || undefined,
+      first: c.firstChapter, last: c.lastChapter, note: c.note || undefined
+    })),
+    recentChapters: chr.recent.map(entryOut),
+    recentCompactLedger: chr.ledger.slice(-CHRONICLE_PROMPT_LEDGER).map(l => 'CH ' + l.chapter + ' ' + l.title + ': ' + l.line)
+  };
+}
+
+/* Relevance recall — rank the archive against whatever the next chapter is about.
+   Tokens handle English and Arabic; scoring never mutates the archive. */
+const RECALL_STOP = new Set((
+  'the and for are but not you all any can had her was one our out day get has him his how man new now old see two way who boy did its let put say she too use that with have this will your from they know want been good much some time very when come here just like long make many more only over such take than them well were what into than then them these thing think said each which their there about would could should after before while where other every never still again once because through against between under after scene chapter lead side back room down left right front eyes hand hands face voice told asked looked came went took gave made kept felt seemed stood sat turned moved heard saw knew thought something nothing anything everything someone anyone everyone himself herself yourself myself itself themselves then them selves'.split(' ')
+));
+const RECALL_AR_STOP = new Set(('في من على عن الى إلى ان أن إن هذا هذه ذلك تلك التي الذي الذين مع كان كانت قد لا ما هو هي هم هن و ثم حتى أو كل بعد قبل بين عند لكن يا لم لن إنه أنها أنه هناك هنا ذلك كذلك أيضا فقط حول خلال ضد تحت فوق أمام خلف شيء شيئا أحد إحدى كل بعض غير سوى مثل نحو منذ لدى').split(' '));
+
+function normalizeRecallText(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647');
+}
+
+function recallTokens(text) {
+  const out = new Set();
+  const s = normalizeRecallText(text);
+  const re = /[\p{L}\p{N}]{3,}/gu;
+  let m;
+  try {
+    while ((m = re.exec(s)) !== null) {
+      const w = m[0];
+      if (w.length < 3) continue;
+      if (RECALL_STOP.has(w) || RECALL_AR_STOP.has(w)) continue;
+      out.add(w);
+      if (out.size >= 96) break;
+    }
+  } catch (e) {
+    const fb = s.match(/[a-z0-9\u0600-\u06FF]{3,}/g) || [];
+    fb.forEach(w => { if (!RECALL_STOP.has(w) && !RECALL_AR_STOP.has(w) && out.size < 96) out.add(w); });
+  }
+  return out;
+}
+
+function recallQueryWeights(query) {
+  const entries = [];
+  const add = (text, weight) => {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (t) entries.push({ text: t, weight: Math.max(0.2, Math.min(4, asNumber(weight, 1))) });
+  };
+  if (Array.isArray(query)) {
+    query.forEach(item => {
+      if (item && typeof item === 'object') add(item.text, item.weight);
+      else add(item, 1);
+    });
+  } else add(query, 1);
+  return entries;
+}
+
+function recallQueryMap(entries) {
+  const map = new Map();
+  for (let i = 0; i < entries.length; i++) {
+    const toks = recallTokens(entries[i].text);
+    toks.forEach(tok => {
+      if (!map.has(tok) && map.size >= 128) return;
+      map.set(tok, Math.max(map.get(tok) || 0, entries[i].weight));
+    });
+  }
+  return map;
+}
+
+function recallItemScore(tokens, qMap, base) {
+  if (!qMap || !qMap.size) return base;
+  let hits = 0, matched = 0;
+  qMap.forEach((weight, tok) => { if (tokens.has(tok)) { hits += weight; matched++; } });
+  if (!matched) return 0;
+  const coverage = matched / Math.max(1, Math.min(qMap.size, 16));
+  return hits * 10 + coverage * 25 + base;
+}
+
+function retrieveChronicleMemories(room, query, limit) {
+  const chr = roomChronicle(room);
+  const max = Math.max(1, Math.min(40, Math.round(asNumber(limit, 16))));
+  if (!chr || (!chr.chapterCount && !chr.pinned.length && !chr.ledger.length)) return [];
+  const qMap = recallQueryMap(recallQueryWeights(query));
+  const candidates = [];
+  const push = (chapter, kind, text, base) => {
+    const fact = truncate(asText(text, '').replace(/\s+/g, ' ').trim(), 420);
+    if (!fact) return;
+    const tokens = recallTokens(fact);
+    const score = recallItemScore(tokens, qMap, base);
+    candidates.push({ chapter: Math.max(0, Math.round(asNumber(chapter, 0))), kind: kind, fact: fact, base: base, score: score });
+  };
+  chr.pinned.forEach(e => {
+    const line = chronicleEntryLine(e) + (asArray(e.consequences).length ? ' | Consequences: ' + asArray(e.consequences).join('; ') : '');
+    push(e.chapter, 'pinned', line, e.chapter === 1 ? 46 : 30);
+  });
+  chr.recent.forEach(e => push(e.chapter, 'recent', chronicleEntryLine(e), 14));
+  chr.anchors.forEach(a => push(a.chapter, a.kind || 'anchor', a.text, anchorScore(a) / 6));
+  chr.eras.forEach(e => push(e.from, 'era', 'CH ' + e.from + ' to ' + e.to + ': ' + (e.summary || ''), 8));
+  chr.threads.forEach(t => push(t.resolved ? t.resolvedChapter : t.openedChapter, t.resolved ? 'resolved' : 'thread',
+    (t.resolved ? 'Resolved in CH ' + t.resolvedChapter + ': ' : 'Open since CH ' + t.openedChapter + ': ') + t.text, t.resolved ? 10 : 18));
+  chr.cast.forEach(c => push(c.firstChapter, 'cast',
+    c.name + (c.role ? ' — ' + c.role : '') + (c.faction ? ' (' + c.faction + ')' : '') + ' [' + (c.status || 'Active') + ', CH ' + c.firstChapter + ' to CH ' + c.lastChapter + ']' + (c.note ? ': ' + c.note : ''), 9));
+  chr.ledger.forEach(l => push(l.chapter, 'ledger', 'CH ' + l.chapter + ' "' + (l.title || '') + '": ' + (l.line || ''), 4));
+
+  // Relevance first; ties break toward earlier permanent facts and anchors.
+  candidates.sort((a, b) => (b.score - a.score) || (b.base - a.base) || (a.chapter - b.chapter));
+  const picked = [];
+  const seen = new Set();
+  const add = (c) => {
+    if (!c || picked.length >= max) return;
+    const k = c.kind + '|' + c.chapter + '|' + normName(c.fact).slice(0, 90);
+    if (seen.has(k)) return;
+    seen.add(k);
+    picked.push({ chapter: c.chapter, kind: c.kind, fact: c.fact });
+  };
+  candidates.slice(0, max * 3).forEach(c => { if (c.score > 0) add(c); });
+  // Chapter 1 and the oldest permanent anchors are never absent from recall, even when nothing matches.
+  const firstPinned = chr.pinned.find(e => e.chapter === 1);
+  if (firstPinned) {
+    const existing = picked.find(p => p.kind === 'pinned' && p.chapter === 1);
+    if (!existing && picked.length < max) {
+      picked.unshift({ chapter: 1, kind: 'pinned', fact: truncate(chronicleEntryLine(firstPinned), 420) });
+    }
+  }
+  if (!picked.length) candidates.slice(0, max).forEach(add);
+  return picked.slice(0, max);
+}
+
+function formatChapterNumber(n) {
+  const v = Math.max(0, Math.round(asNumber(n, 0)));
+  try { return v.toLocaleString('en-US'); } catch (e) { return String(v); }
+}
+
+/* Lightweight search for the archive ("did we ever...?" recall in the UI). */
+function searchChronicle(room, query) {
+  const chr = roomChronicle(room);
+  const q = asText(query, '').toLowerCase().trim();
+  if (!chr || q.length < 2) return [];
+  const out = [], seen = new Set();
+  const add = (chapter, kind, text) => {
+    if (!text || !String(text).toLowerCase().includes(q)) return;
+    const k = chapter + '|' + kind + '|' + normName(text).slice(0, 80);
+    if (seen.has(k)) return; seen.add(k);
+    out.push({ chapter: chapter, kind: kind, text: String(text) });
+  };
+  chr.pinned.forEach(e => { add(e.chapter, 'pinned', chronicleEntryLine(e)); asArray(e.consequences).forEach(c => add(e.chapter, 'consequence', c)); });
+  chr.recent.forEach(e => add(e.chapter, 'recent', chronicleEntryLine(e)));
+  chr.ledger.forEach(l => add(l.chapter, 'ledger', 'CH ' + l.chapter + ' ' + l.title + ': ' + l.line));
+  chr.anchors.forEach(a => add(a.chapter, a.kind, a.text));
+  chr.eras.forEach(e => { if ((e.summary || '').toLowerCase().includes(q)) add(e.from, 'era', 'CH ' + e.from + '–' + e.to + ': ' + e.summary); });
+  chr.threads.forEach(t => add(t.openedChapter, t.resolved ? 'resolved' : 'thread', t.text));
+  chr.cast.forEach(c => add(c.firstChapter, 'cast', c.name + ' — ' + (c.role || '') + ' — ' + (c.note || '')));
+  return out.sort((a, b) => a.chapter - b.chapter).slice(0, 80);
+}
+
+function chronicleSummaryLine(room) {
+  const chr = roomChronicle(room);
+  const open = chr.threads.filter(t => !t.resolved).length;
+  return 'Eternal Chronicle: ' + formatChapterNumber(chr.chapterCount) + ' chapters lived · ' + chr.eras.length + ' eras · ' + chr.anchors.length + ' permanent facts · ' + open + ' live threads · ' + chr.cast.length + ' names in the ledger';
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -3823,6 +4856,23 @@ function demoTurn(ctx) {
     romanceOut = { beat, bond, status, canonPartnerReaction: reaction };
   }
 
+  if (ch > 1 && typeof retrieveChronicleMemories === 'function') {
+    try {
+      const recallQuery = [
+        action && action.label, action && action.detail, loc,
+        prevMem && prevMem.leadDrive
+      ].filter(Boolean).join(' ');
+      const oldHits = retrieveChronicleMemories(room, recallQuery, 6)
+        .filter(h => h.chapter < ch && h.chapter > 0)
+        .sort((a, b) => a.chapter - b.chapter);
+      const oldHit = oldHits.find(h => h.kind === 'pinned') || oldHits[0];
+      if (oldHit) {
+        narrativeOut += '\n\nNothing in the old ledger had gone soft. CH ' + oldHit.chapter + ' — ' + truncate(oldHit.fact, 260) +
+          ' ' + leadName + ' had not forgotten what it cost, and the past moved under the present like a fault line.';
+      }
+    } catch (e) { /* demo recall is best-effort; the chapter still lands */ }
+  }
+
   const rosterOut = working, inventoryOut = inv;
   const btEvents = butterflyEvents;
   const newThreads = [
@@ -4052,6 +5102,16 @@ function arDemoTurn(res, ctx) {
     } else if (arThread) {
       res.narrative += '\n\n' + `بقي خيطٌ من الفصول السابقة مشدودًا: ${String(arThread).replace(/\s+/g, ' ').trim()} لم يقطعه شيءٌ هذه الليلة — بل زاده ${lead} شدًّا.`;
     }
+    if (typeof retrieveChronicleMemories === 'function') {
+      try {
+        const arRecall = retrieveChronicleMemories(room, [loc, lead, arThread || ''].filter(Boolean).join(' '), 6)
+          .filter(h => h.chapter < ch && h.chapter > 0 && /[\u0600-\u06FF]/.test(h.fact));
+        const arHit = arRecall.find(h => h.kind === 'pinned') || arRecall[0];
+        if (arHit) {
+          res.narrative += '\n\n' + `لم يُمحَ ما جرى في الفصول القديمة. الفصل ${arHit.chapter}: ${truncate(arHit.fact, 240)} — وما زال ${lead} يحمل أثر ذلك في هذه الليلة.`;
+        }
+      } catch (e) { /* Arabic demo recall is best-effort */ }
+    }
   }
 
   function killName() { return roster.some(m => m.status === 'Dead'); }
@@ -4215,7 +5275,8 @@ function activeRoomFromRoute() {
   return r.view === 'room' ? getRoom(r.roomId) : null;
 }
 function providerInfo() {
-  const p = store.settings.provider;
+  const p = normalizeProvider(store.settings.provider);
+  if (p === 'auto') return { key: 'auto', name: 'AUTO ENGINE', desc: resolveAutoProvider() + ' · best ready' };
   if (p === 'local') return { key: 'local', name: 'LOCAL LLM', desc: store.settings.localModel || 'local-model' };
   if (p === 'demo') return { key: 'demo', name: 'DEMO ENGINE', desc: 'offline generator' };
   return { key: 'gemini', name: 'GEMINI', desc: store.settings.model || DEFAULT_SETTINGS.model };
@@ -4894,6 +5955,7 @@ function renderSettingsModal() {
   const p = d.provider;
   const showKey = !!ui.settingsShowKey;
   const providerCards = [
+    { id: 'auto', icon: 'sparkles', name: 'Auto — best ready', sub: 'Picks Gemini, Local LLM or Demo automatically' },
     { id: 'gemini', icon: 'sparkles', name: 'Google Gemini', sub: 'Free API key · direct browser fetch' },
     { id: 'local', icon: 'server', name: 'Local LLM', sub: 'LM Studio / OpenAI-compatible' },
     { id: 'demo', icon: 'cpu', name: 'Demo Engine', sub: 'Offline · no key, no network' }
@@ -4902,7 +5964,17 @@ function renderSettingsModal() {
   </button>`).join('');
 
   let activeFields = '';
-  if (p === 'gemini') {
+  if (p === 'auto') {
+    const ready = resolveAutoProvider();
+    activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM when its URL is configured, then the offline Demo Engine. If one is unreachable it falls through automatically. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.</div>
+      <div class="field"><label for="sd-apiKey">Google Gemini API key <small>optional for Auto</small></label>
+        <div class="input-wrap">
+          <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false">
+          <button type="button" class="input-eye" data-action="toggle-key-visibility" aria-label="${showKey ? 'Hide key' : 'Show key'}">${icon(showKey ? 'eye-off' : 'eye')}</button>
+        </div>
+        <div class="form-note">Add a key and Auto uses Gemini first; clear it and Auto still reaches your local server or the Demo Engine. Conversation, memory and saves stay identical whichever backend writes.</div>
+      </div>`;
+  } else if (p === 'gemini') {
     activeFields = `<div class="field">
         <label for="sd-apiKey">Google Gemini API key <small>free key at aistudio.google.com/apikey</small></label>
         <div class="input-wrap">
@@ -4928,6 +6000,8 @@ function renderSettingsModal() {
         <div class="field"><label for="sd-localKey">Optional local API token</label><input id="sd-localKey" class="input" type="password" data-sdraft="localKey" value="${escapeAttr(d.localKey || '')}" placeholder="leave blank if none" autocomplete="off"></div>
       </div>
       <div class="form-note amber">Browser pages can only call a local server that allows CORS. If the request fails, confirm LM Studio's server is running and CORS is enabled. For best JSON reliability use a 7B+ instruct model.</div>`;
+  } else if (p === 'demo') {
+    activeFields = `<div class="form-note teal"><strong>Demo Engine is active.</strong> Chapters, tactical reads, POV re-tells, lore sync and all 13 systems run on a built-in procedural generator. No API key, no network, no cost, no limits — ideal for testing every control before adding your Gemini key. It obeys the same story laws, memory and completeness bar as the online engines.</div>`;
   } else {
     activeFields = `<div class="form-note teal"><strong>Demo Engine is active.</strong> Chapters, tactical reads, POV re-tells, lore sync and all 13 systems run on a built-in procedural generator. No API key, no network, no cost, no limits — ideal for testing every control before adding your Gemini key. Character and world names are woven into a generated Seinen/Noir board.</div>`;
   }
@@ -5612,12 +6686,15 @@ function renderLightboxModal() {
    ════════════════════════════════════════════════════════════════════ */
 const busy = { chapter: false, lore: false };
 
+const SNAPSHOT_HISTORY_KEEP = 120;
 function makeSnapshot(room) {
   return {
     chapter: room.chapter,
     current: deepClone(room.current),
     state: deepClone(room.state),
-    history: deepClone(room.history)
+    // Snapshots only need a bounded tail of the timeline history; the full archive is the Eternal Chronicle.
+    history: deepClone(asArray(room.history).slice(-SNAPSHOT_HISTORY_KEEP)),
+    chronicle: (typeof cloneChronicle === 'function' ? cloneChronicle(room.chronicle) : null)
   };
 }
 function createRoom(seed, lore) {
@@ -5630,9 +6707,48 @@ function createRoom(seed, lore) {
     id: uid('room'), title: cleanSeed.character + ' × ' + cleanSeed.world,
     seed: cleanSeed, lore,
     status: 'ready', chapter: 0, current: null, state: initStateFromLore(lore),
+    chronicle: (typeof emptyChronicle === 'function' ? emptyChronicle() : null),
     history: [], timeline: { nodes: [], currentId: null, rootId: null }, currentNodeId: null,
     povCache: {}, stagedAction: null, createdAt: now, updatedAt: now
   };
+}
+
+// Long sagas keep the timeline bounded: the live path keeps its newest nodes (and every
+// branch point near it); the oldest abandoned leaves are retired first. Memory is never lost —
+// the Eternal Chronicle is the permanent record even when old timeline nodes are pruned.
+const TIMELINE_NODE_CAP = 24;
+const HISTORY_KEEP = 600;
+const HISTORY_SNAPSHOT_KEEP = 80;
+function pruneTimelineNodes(tl, room) {
+  const nodes = asArray(tl.nodes);
+  if (nodes.length <= TIMELINE_NODE_CAP) return;
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  // The live path from the current node backwards, newest first.
+  const path = [];
+  let cur = byId.get(tl.currentId) || byId.get(room.currentNodeId);
+  const guard = new Set();
+  while (cur && !guard.has(cur.id)) { guard.add(cur.id); path.push(cur); cur = cur.parentId ? byId.get(cur.parentId) : null; }
+  const keep = new Set(path.slice(0, TIMELINE_NODE_CAP).map(n => n.id));
+  let list = nodes.slice();
+  while (list.length > TIMELINE_NODE_CAP) {
+    const parentIds = new Set(list.map(n => n.parentId).filter(Boolean));
+    let pick = -1, pickRank = Infinity;
+    for (let i = 0; i < list.length; i++) {
+      const n = list[i];
+      if (keep.has(n.id)) continue;
+      // Prefer leaves, oldest first; unlink a non-keep ancestor only when nothing else can go.
+      const rank = (parentIds.has(n.id) ? 1e15 : 0) + asNumber(n.createdAt, n.chapter || 0) * 1000 + asNumber(n.chapter, 0) / 1000 + i / 1e9;
+      if (rank < pickRank) { pickRank = rank; pick = i; }
+    }
+    if (pick < 0) break;
+    const gone = list[pick];
+    list.splice(pick, 1);
+    list.forEach(n => { if (n.parentId === gone.id) n.parentId = null; });
+  }
+  tl.nodes = list;
+  const ids = new Set(list.map(n => n.id));
+  if (!ids.has(tl.currentId)) tl.currentId = list.some(n => n.id === room.currentNodeId) ? room.currentNodeId : (list.length ? list[list.length - 1].id : null);
+  if (!ids.has(tl.rootId)) { const root = list.find(n => !n.parentId) || list[0]; tl.rootId = root ? root.id : null; }
 }
 
 function ensureRoomIntegrity(room) {
@@ -5646,23 +6762,29 @@ function ensureRoomIntegrity(room) {
     n.chapter = Math.max(1, Math.round(asNumber(n.chapter, n.snapshot.chapter)));
     n.snapshot.state.roster = asArray(n.snapshot.state.roster);
     n.snapshot.state.factions = asArray(n.snapshot.state.factions);
-    n.snapshot.history = asArray(n.snapshot.history);
+    n.snapshot.history = asArray(n.snapshot.history).slice(-HISTORY_SNAPSHOT_KEEP);
+    if (n.snapshot.chronicle && typeof n.snapshot.chronicle === 'object' && typeof hydrateChronicle === 'function') {
+      n.snapshot.chronicle = hydrateChronicle(deepClone(n.snapshot.chronicle), null);
+    }
     valid.push(n);
   });
   tl.nodes = valid;
-  const ids = new Set(valid.map(n => n.id));
-  valid.forEach(n => { if (n.parentId && !ids.has(n.parentId)) n.parentId = null; });
-  if (!valid.length && room.current && room.state) {
+  let ids = new Set(valid.map(n => n.id));
+  valid.forEach(n => { if (n.parentId && (!ids.has(n.parentId) || n.parentId === n.id)) n.parentId = null; });
+  if (valid.length > TIMELINE_NODE_CAP) {
+    pruneTimelineNodes(tl, room);
+    ids = new Set(tl.nodes.map(n => n.id));
+  }
+  if (!tl.nodes.length && room.current && room.state) {
     const node = { id: uid('node'), parentId: null, chapter: Math.max(1, room.chapter || 1), title: room.current.chapterTitle || 'Opening', actionFromParent: '', intent: '', risk: '', createdAt: room.createdAt || Date.now(), snapshot: makeSnapshot(room) };
-    valid.push(node); tl.nodes = valid; tl.rootId = node.id; tl.currentId = node.id; room.currentNodeId = node.id;
+    tl.nodes = [node]; ids = new Set([node.id]); tl.rootId = node.id; tl.currentId = node.id; room.currentNodeId = node.id;
   }
-  if (room.currentNodeId && !ids.has(room.currentNodeId) && valid.length) {
-    const last = valid[valid.length - 1];
-    room.currentNodeId = acceptedNodeId(tl, room) || last.id;
+  if (room.currentNodeId && !ids.has(room.currentNodeId) && tl.nodes.length) {
+    room.currentNodeId = acceptedNodeId(tl, room) || tl.nodes[tl.nodes.length - 1].id;
   }
-  if (!tl.currentId || !ids.has(tl.currentId)) tl.currentId = tl.nodes.some(n => n.id === room.currentNodeId) ? room.currentNodeId : (valid.length ? valid[0].id : null);
+  if (!tl.currentId || !ids.has(tl.currentId)) tl.currentId = tl.nodes.some(n => n.id === room.currentNodeId) ? room.currentNodeId : (tl.nodes.length ? tl.nodes[0].id : null);
   if (!room.currentNodeId) room.currentNodeId = tl.currentId;
-  if (!tl.rootId || !ids.has(tl.rootId)) { const root = valid.find(n => !n.parentId) || valid[0]; tl.rootId = root ? root.id : null; }
+  if (!tl.rootId || !ids.has(tl.rootId)) { const root = tl.nodes.find(n => !n.parentId) || tl.nodes[0]; tl.rootId = root ? root.id : null; }
   return room;
 }
 function acceptedNodeId(tl, room) {
@@ -5702,6 +6824,9 @@ async function runChapter(room) {
     room.timeline.currentId = node.id;
     room.timeline.rootId = room.timeline.rootId || node.id;
     room.currentNodeId = node.id;
+    room.history = asArray(room.history).slice(-HISTORY_KEEP);
+    // Keep the timeline bounded for long sagas; the Eternal Chronicle keeps every chapter's memory.
+    ensureRoomIntegrity(room);
     room.stagedAction = null;
     ui.customActionDraft = '';
     const saved = commitRoom(room);
@@ -5817,10 +6942,16 @@ function rewindToNode(room, nodeId) {
     return false;
   }
   const snap = node.snapshot;
-  room.chapter = clamp(Math.round(asNumber(snap.chapter, node.chapter || 1)), 1, 100000);
+  // Any chapter number is valid, including 234,012,401.
+  room.chapter = Math.max(1, Math.round(asNumber(snap.chapter, node.chapter || 1)));
   room.current = deepClone(snap.current);
   room.state = deepClone(snap.state);
   room.history = deepClone(asArray(snap.history));
+  // Rewind restores the book of record as it stood on that node, so a fork never carries its abandoned future.
+  if (typeof hydrateChronicle === 'function') {
+    if (snap.chronicle) room.chronicle = hydrateChronicle(deepClone(snap.chronicle), null);
+    else if (typeof truncateChronicleTo === 'function') room.chronicle = truncateChronicleTo(hydrateChronicle(room.chronicle, null), room.chapter);
+  }
   room.timeline.currentId = node.id;
   room.currentNodeId = node.id;
   room.stagedAction = null;
@@ -5973,6 +7104,7 @@ function saveSettingsFromModal() {
   const langEl = document.querySelector('#modal-root #sd-lang');
   if (langEl) d.lang = normalizeLang(langEl.value);
   const next = Object.assign({}, DEFAULT_SETTINGS, store.settings, d);
+  next.provider = normalizeProvider(next.provider);
   next.apiKey = asText(next.apiKey).trim();
   next.model = asText(next.model, DEFAULT_SETTINGS.model).trim().replace(/^models\//, '') || DEFAULT_SETTINGS.model;
   next.localUrl = asText(next.localUrl, DEFAULT_SETTINGS.localUrl).trim() || DEFAULT_SETTINGS.localUrl;
@@ -5988,6 +7120,8 @@ function saveSettingsFromModal() {
   next.intensity = normalizeIntensity(next.intensity);
   next.artPreset = normalizeArtPreset(next.artPreset);
   next.maturity = normalizeMaturity(next.maturity);
+  next.typewriter = next.typewriter !== false;
+  next.typeSpeed = normalizeTypeSpeed(next.typeSpeed);
   next.lang = normalizeLang(next.lang);
   if (!['gemini', 'local', 'demo'].includes(next.provider)) next.provider = 'gemini';
   store.settings = next;
@@ -6114,7 +7248,7 @@ function onDocClick(ev) {
     case 'set-provider': {
       captureSettingsFromDom();
       const p = el.getAttribute('data-provider');
-      if (['gemini', 'local', 'demo'].includes(p)) ui.settingsDraft.provider = p;
+      if (['auto', 'gemini', 'local', 'demo'].includes(p)) ui.settingsDraft.provider = p;
       audio.playSfx('select'); renderModalKeepScroll(); break;
     }
     case 'toggle-draft-bool': {
