@@ -880,6 +880,8 @@ html[dir="rtl"] .input.mono,html[dir="rtl"] input[type="url"],html[dir="rtl"] in
 html[dir="rtl"] .btn-lang{font-weight:700}
 
 /* ── Mobile & touch polish ────────────────────────────── */
+/* Toasts are informational and sit over the bottom controls — never eat taps. */
+.toast{pointer-events:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{-webkit-tap-highlight-color:rgba(245,165,36,.14)}
 /* The prompt string is internal — the caption/speaker already name the beat. */
