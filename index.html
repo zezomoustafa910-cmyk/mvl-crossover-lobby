@@ -974,6 +974,12 @@ body{-webkit-tap-highlight-color:rgba(245,165,36,.14)}
   .topbar .icon-btn{width:36px;height:36px}
   .brand-mark{width:36px;height:36px}
 }
+/* Grid tracks must be allowed to shrink below their content (Arabic RTL headings run wide). */
+@media(max-width:760px){
+  .col-left,.col-right{grid-template-columns:minmax(0,1fr)}
+  .col-left>*,.col-right>*,.col-center>*{min-width:0;max-width:100%}
+  .sync-card,.sync-hero,.dossier-card,.panel{min-width:0;max-width:100%}
+}
 </style>
 </head>
 <body>
