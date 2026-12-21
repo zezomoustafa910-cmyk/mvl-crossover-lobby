@@ -1521,6 +1521,7 @@ const DEFAULT_SETTINGS = {
   localUrl: 'http://localhost:1234/v1/chat/completions',
   localModel: 'local-model',
   localKey: '',
+  localConfigured: false,
   imageEnabled: true,
   imageModel: 'flux',
   soundEnabled: true,
@@ -1798,6 +1799,7 @@ function loadSettings() {
   s.localUrl = asText(s.localUrl, DEFAULT_SETTINGS.localUrl) || DEFAULT_SETTINGS.localUrl;
   s.localModel = asText(s.localModel, 'local-model') || 'local-model';
   s.localKey = asText(s.localKey);
+  s.localConfigured = !!s.localConfigured || s.localUrl !== DEFAULT_SETTINGS.localUrl || !!s.localKey;
   s.imageEnabled = s.imageEnabled !== false;
   s.imageModel = s.imageModel === 'turbo' ? 'turbo' : 'flux';
   s.soundEnabled = s.soundEnabled !== false;
@@ -2693,13 +2695,21 @@ function buildRequest(kind, ctx) {
 function resolveAutoProvider() {
   const s = store.settings || {};
   if (String(s.apiKey || '').trim()) return 'gemini';
-  if (String(s.localUrl || '').trim()) return 'local';
+  // Local is only "ready" once the user has pointed at it (or saved the Local LLM choice);
+  // the untouched default URL must not stall Auto on a localhost that is not running.
+  if (s.localConfigured && String(s.localUrl || '').trim()) return 'local';
   return 'demo';
 }
 function orderedProviders(requested) {
+  const s = store.settings || {};
   if (requested === 'auto' || !requested) {
     const first = resolveAutoProvider();
-    return [first].concat(['gemini', 'local', 'demo'].filter(p => p !== first));
+    const ready = ['gemini', 'local', 'demo'].filter(p => {
+      if (p === 'demo') return true;
+      if (p === 'gemini') return !!String(s.apiKey || '').trim();
+      return !!s.localConfigured && !!String(s.localUrl || '').trim();
+    });
+    return [first].concat(ready.filter(p => p !== first));
   }
   return [requested];
 }
@@ -5298,6 +5308,7 @@ function activeRoomFromRoute() {
 function providerInfo() {
   const p = normalizeProvider(store.settings.provider);
   if (p === 'auto') return { key: 'auto', name: 'AUTO ENGINE', desc: resolveAutoProvider() + ' · best ready' };
+
   if (p === 'local') return { key: 'local', name: 'LOCAL LLM', desc: store.settings.localModel || 'local-model' };
   if (p === 'demo') return { key: 'demo', name: 'DEMO ENGINE', desc: 'offline generator' };
   return { key: 'gemini', name: 'GEMINI', desc: store.settings.model || DEFAULT_SETTINGS.model };
@@ -5987,7 +5998,7 @@ function renderSettingsModal() {
   let activeFields = '';
   if (p === 'auto') {
     const ready = resolveAutoProvider();
-    activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM when its URL is configured, then the offline Demo Engine. If one is unreachable it falls through automatically. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.</div>
+    activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM once you have pointed at it in Settings, then the offline Demo Engine. If one is unreachable it falls through automatically. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.</div>
       <div class="field"><label for="sd-apiKey">Google Gemini API key <small>optional for Auto</small></label>
         <div class="input-wrap">
           <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false">
@@ -7144,7 +7155,9 @@ function saveSettingsFromModal() {
   next.typewriter = next.typewriter !== false;
   next.typeSpeed = normalizeTypeSpeed(next.typeSpeed);
   next.lang = normalizeLang(next.lang);
-  if (!['gemini', 'local', 'demo'].includes(next.provider)) next.provider = 'gemini';
+  next.provider = normalizeProvider(next.provider);
+  if (!['auto', 'gemini', 'local', 'demo'].includes(next.provider)) next.provider = 'auto';
+  if (next.provider === 'local' || next.localUrl !== DEFAULT_SETTINGS.localUrl || next.localKey) next.localConfigured = true;
   store.settings = next;
   persistSettings();
   audio.configure(next);
