@@ -980,6 +980,34 @@ body{-webkit-tap-highlight-color:rgba(245,165,36,.14)}
   .col-left>*,.col-right>*,.col-center>*{min-width:0;max-width:100%}
   .sync-card,.sync-hero,.dossier-card,.panel{min-width:0;max-width:100%}
 }
+/* ── Typewriter playback + progressive reveal ── */
+.tw-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:14px 0 4px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,11,19,.55);max-width:100%}
+.tw-status{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tw-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.tw-bar.is-active .tw-dot{background:var(--amber);box-shadow:0 0 10px rgba(245,165,36,.75);animation:twPulse 1s ease-in-out infinite}
+.tw-bar.is-active .tw-status{color:var(--amber)}
+.tw-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.tw-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 2px}
+.tw-btn{appearance:none;border:1px solid var(--line);background:rgba(18,23,36,.85);color:#d9d4c8;font:inherit;font-size:12px;font-weight:600;line-height:1;padding:8px 12px;min-height:36px;min-width:40px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s,color .15s}
+.tw-btn:hover{border-color:rgba(245,165,36,.55);color:#fff}
+.tw-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tw-btn.active{background:rgba(245,165,36,.16);border-color:rgba(245,165,36,.65);color:var(--amber)}
+.tw-btn[hidden]{display:none!important}
+.tw-btn.tw-skip{border-color:rgba(245,165,36,.5);color:var(--amber)}
+.tw-seg{display:flex;flex-wrap:wrap;gap:6px}
+.choices-panel[hidden]{display:none!important}
+.story-prose.is-typing{cursor:pointer}
+.story-prose .tw-ch{opacity:0}
+.story-prose .tw-ch.on{opacity:1}
+@keyframes twPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.tw-bar.is-active .tw-dot{animation:none}}
+@media(max-width:760px){
+  .tw-bar{padding:8px 10px;gap:7px 8px}
+  .tw-btn{min-height:40px;padding:9px 12px}
+  .tw-label{display:none}
+}
+html[dir="rtl"] .tw-status,html[dir="rtl"] .tw-controls{flex-direction:row}
+
 </style>
 </head>
 <body>
@@ -1312,7 +1340,21 @@ const AR_DICT = {
   'Free API key': 'مفتاح API مجاني', 'direct browser fetch': 'اتصال مباشر من المتصفح', 'LM Studio': 'LM Studio', 'OpenAI-compatible': 'متوافق مع OpenAI',
   'She must be an adult in the host world. Her canon attachment is rewritten so the pull bends toward your lead — she is not summoned, she is native-born too.': 'يجب أن تكون بالغة في العالم المضيف. يُعاد كتابة ارتباطها الأصلي ليميل الشدّ نحو بطلك — فهي ليست مستدعاة، بل مولودة هناك أيضًا.',
   'Love interest': 'محبوبة خط القلب', 'optional — leave blank and canon picks the one who fits': 'اختياري — اتركه فارغًا ليختار الأصل الأنسب',
-  'e.g. the hero\'s canon love interest, fiancée or devoted ally…': 'مثال: حبيبة البطل الأصلية، خطيبته أو حليفته الوفية…'
+  'e.g. the hero\'s canon love interest, fiancée or devoted ally…': 'مثال: حبيبة البطل الأصلية، خطيبته أو حليفته الوفية…',
+  /* auto engine */
+  'AUTO ENGINE': 'المحرك التلقائي', 'Auto - best ready': 'تلقائي - الأفضل الجاهز', 'Picks Gemini, Local LLM or Demo automatically': 'يختار Gemini أو النموذج المحلي أو المحرك التجريبي تلقائيًا',
+  'Auto Engine is active — currently using ': 'المحرك التلقائي مفعّل — يستخدم حاليًا ',
+  '. The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM once you have pointed at it in Settings, then the offline Demo Engine. If one is unreachable it falls through automatically. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.': '. يوجّه المحرك الطلب إلى الأقوى الجاهز: Google Gemini عند وجود مفتاح، ثم النموذج المحلي بعد ضبطه في الإعدادات، ثم المحرك التجريبي دون اتصال. وإذا تعذّر الوصول إلى محرك ينتقل تلقائيًا إلى الذي يليه. جميع المحركات تتشارك القوانين والمخطط والذاكرة ومستوى الجودة نفسه — الذكاء نفسه، بلا كاتب أضعف.',
+  'optional for Auto': 'اختياري في الوضع التلقائي',
+  'Add a key and Auto uses Gemini first; clear it and Auto still reaches your local server or the Demo Engine. Conversation, memory and saves stay identical whichever backend writes.': 'أضف مفتاحًا ليستخدم التلقائي Gemini أولًا؛ وامسحه ليواصل الوصول إلى خادمك المحلي أو المحرك التجريبي. المحادثة والذاكرة والحفظ تبقى كما هي أيًا كان المحرك الذي يكتب.',
+  'best ready': 'الأفضل الجاهز',
+  /* story playback */
+  'Story Playback': 'تشغيل القصة', 'Typewriter reveal': 'إظهار تدريجي للكتابة',
+  'Reveal each new chapter letter by letter with a soft visual-novel blip. Click the story or press Space to finish instantly; choices appear when the text lands.': 'اكشف كل فصل جديد حرفًا بحرف مع نقرة خفيفة على طريقة الروايات المصوّرة. اضغط على القصة أو زر المسافة لإكمالها فورًا؛ وتظهر الخيارات عند اكتمال النص.',
+  'Toggle typewriter reveal': 'تشغيل/إيقاف الإظهار التدريجي', 'Reveal speed': 'سرعة الإظهار',
+  '1x reads at a natural pace · 2x doubles the speed · Instant shows the full chapter at once. Playback also has Skip and speed buttons above every chapter.': '‏1x بإيقاع طبيعي · ‏2x يضاعف السرعة · فوري يعرض الفصل كاملًا دفعة واحدة. توجد أيضًا أزرار التخطي والسرعة أعلى كل فصل.',
+  'Text ready': 'النص جاهز', 'Typing…': 'جارٍ الكتابة…', 'Speed': 'السرعة', 'Skip': 'تخطٍ', 'Instant': 'فوري', 'Text playback': 'تشغيل النص',
+  'Typewriter reveal speed': 'سرعة الإظهار التدريجي', '1x': '1x', '2x': '2x'
 };
 const AR_RULES = [
   [/^Settings saved\. Engine: (.+)\.$/, (m, e) => 'حُفظت الإعدادات. المحرك: ' + (arLookup(e) || e) + '.'],
@@ -1600,6 +1642,8 @@ function roomMusicVibe(room) {
   const text = [w.artStyle, w.genre, w.style, room && room.seed && room.seed.world, room && room.seed && room.seed.character]
     .filter(Boolean).join(' ').toLowerCase();
   if (/manhwa|webtoon|solo[- ]level|tower of god|murim|regress/.test(text)) return 'manhwa';
+  // Generic demo worlds use "gritty seinen noir manga" — noir wins when no anime/webtoon/comic signal is present.
+  if (/noir|seinen/.test(text) && !/anime|manga|webtoon|manhwa|comic|superhero/.test(text.replace(/noir manga/g, ''))) return 'noir';
   if (/anime|manga|shonen|shounen|seinen|isekai|ninja|ghoul|titan|boku|jujutsu|demon slayer/.test(text)) return 'anime';
   if (/comic|superhero|marvel|\bdc\b|graphic novel|spider|batman|x-men/.test(text)) return 'comic';
   return 'noir';
@@ -1624,6 +1668,7 @@ const ui = {
   confirmRewindId: null,
   pov: null,
   tacticalLoading: false,
+  tw: { key: null, active: false, done: true, pos: 0, total: 0, timer: null, lastBlip: 0, startedAt: 0, cps: 46, units: 'chars', force: false },
   tacticalError: '',
   turnError: '',
   customActionDraft: '',
@@ -2011,7 +2056,7 @@ class SoundEngine {
     this.ctx = null; this.master = null; this.ambBus = null; this.sfxBus = null; this.noiseBuf = null;
     this.enabled = true; this.mood = 'Calm'; this.timer = null; this.step = 0; this.nextTime = 0; this.phrase = 0;
     this.droneBus = null; this.droneNodes = []; this.builtMood = null; this.builtVibe = null;
-    this.vibe = 'noir'; this.sfxVol = 0.55; this.ambVol = 0.28;
+    this.vibe = 'noir'; this.sfxVol = 0.55; this.ambVol = 0.28; this.typeAlt = false;
   }
   configure(s) {
     this.enabled = !!s.soundEnabled;
@@ -2281,7 +2326,8 @@ class SoundEngine {
         this.tone(225, t, 0.2, 0.16, 'square', { to: 72, lowpass: 650, dest: 'sfx' }); break;
       case 'type': {
         // Soft visual-novel blip: short sine/triangle tick, alternating pitch for rhythm.
-        const f = state && state.alt ? 1180 : 1040;
+        this.typeAlt = !this.typeAlt;
+        const f = this.typeAlt ? 1180 : 1040;
         this.tone(f, t, 0.018, 0.045, 'triangle', { to: f * 0.82, dest: 'sfx', attack: 0.001 });
         break;
       }
@@ -2399,11 +2445,26 @@ const tacticalSchema = sObj({
 
 const povSchema = sObj({ subject: S_STR, role: S_STR, title: S_STR, narrative: S_STR });
 
+/* Canon Cast Lock — one law, injected into every generation prompt (EN + AR).
+   Host world = published work => every named protagonist, antagonist, faction, gang and
+   organisation must be real canon. Only the user's crossover lead is an added named person. */
+const CANON_CAST_LAW = [
+  'CANON CAST LOCK — HIGHEST-PRIORITY LORE LAW (overrides every other law when they conflict):',
+  '- The host world may be an existing Anime, Manhwa, Manga, Western Comic, Video Game, Novel or any published work. Its cast, factions, gangs, crews, syndicates, organizations, locations and power system are FIXED CANON.',
+  '- You MUST strictly use the REAL, canonical characters, protagonists, antagonists, allies and actual factions of that specific work, with their official names. NEVER invent fake protagonists, fake villains, or made-up factions/gangs/crews/syndicates/organizations for an existing work. Never rename canon people or groups, and never create an "original" named character to fill a canon role.',
+  '- EXAMPLE OF WHAT IS FORBIDDEN: for Viral Hit (How to Fight), inventing names like "Elias Kane" or "Mara Voss", or groups like "The Ashen Choir", "The Quiet Choir", "Iron Meridian" or "Glasshouse Directorate". EXAMPLE OF WHAT IS REQUIRED: Hobin Yoo, Taehoon Seong, Jinho Lee, Bomi Kim, Gaeul, Mangi, Moonsung, Newtuber, and the real fighters, schools and crews from Viral Hit.',
+  '- The ONLY new named person allowed in the whole saga is the user\'s crossover lead (the character named in the seed), re-born natively inside the host world. Every other roster entry, faction, worldPulse actor, Heartline figure, POV target and named opponent must be a real canon figure or real canon group. Unnamed background extras (a bartender, a paramedic) are fine; a made-up proper name for a protagonist, villain, faction or gang is NOT.',
+  '- If you are unsure of a canon detail, use a real canon figure or group you ARE certain of, or describe the role without a proper name. NEVER fabricate a name and present it as canon. Expanding the cast means adding MORE real canon characters and real canon factions from that work — never invented ones.',
+  '- This law outranks genre, tone, "progressive expansion", roster size, creative directive and pacing. A small real canon cast always beats a large invented one.',
+  '- اللغة العربية: ينطبق هذا القانون على كل المخرجات العربية أيضاً وبالقوة نفسها. عند اختيار عالم من أنمي أو مانجا أو مانهوا أو كوميكس أو لعبة فيديو موجودة، يجب استخدام الشخصيات الحقيقية والأبطال والأشرار والفصائل والعصابات والمنظمات الحقيقية من العمل الأصلي فقط. يُمنع منعاً باتاً اختراع أبطال وهميين أو أشرار وهميين أو فصائل أو عصابات أو منظمات بأسماء من نسج الخيال. مثال: عالم Viral Hit يجب أن يستخدم Hobin Yoo وTaehoon Seong وJinho Lee ومنظمات العمل الحقيقية مثل Newtuber، وليس أسماء وهمية مثل Elias Kane أو Ashen Choir. الأسماء الحقيقية تُكتب بالحروف العربية المتعارف عليها أو باللاتينية، ولا تُستبدل أبداً بأسماء مخترعة.'
+].join('\n');
+
 const SYSTEM_LORE = [
   'You are the Lore Sync Engine of a premium crossover interactive-fiction application.',
   'You are an omniscient pop-culture, anime, manhwa, manga, western-comics and video-game encyclopedia AND a showrunner.',
   'You output ONLY one valid JSON object matching the requested schema. No markdown fences, no commentary.',
-  'Never ask the user for clarification. If a title is obscure, ambiguous or fan-made, choose the most coherent interpretation and build it confidently.',
+  'Never ask the user for clarification. Identify the real published work behind the seed and use its real canon cast and factions. If a title is genuinely obscure or fan-made, build confidently from the names actually supplied and never fabricate canon-sounding names.',
+  CANON_CAST_LAW,
   'NATIVE BIRTH RULE: the crossover character must be re-imagined as natively born and raised inside the target world. No portals, no summoning, no isekai shock, no memory of another franchise. Keep their name, essence, temperament, fighting style and iconic abilities, but translate origin and powers so they obey the host universe physics and logic. Every adapted power must carry a limitation.',
   'Starting roster stays tight: 3-4 characters only. Progression is slow; never dump the full cast.',
   'Tone: fast-paced, gritty Seinen / Noir. Sharp dialogue, grounded consequences, zero filler.'
@@ -2413,16 +2474,17 @@ const SYSTEM_TURN = [
   'You are the showrunner of an ongoing gritty Seinen / Noir crossover saga set in a single host universe.',
   'Output ONLY one valid JSON object matching the requested schema. No markdown fences, no commentary before or after.',
   'NON-NEGOTIABLE LAWS:',
+  CANON_CAST_LAW,
   '1. NATIVE BIRTH: The lead was born and raised inside the host world. Never mention portals, summoning, isekai, another franchise, "crossover", "system", stats, or the player. Their canon essence is expressed through local physics and local history.',
   '2. POV & STYLE: Third-person limited past tense anchored to the lead. Tight, cinematic prose in short paragraphs; the exact word target, intensity and maturity rating are supplied in the request. Concrete sensory detail, subtext, sharp dialogue, varied sentence rhythm. No filler, no recap loops, no purple prose. Every romantic or sexual situation involves adults only; never minors.',
   '3. AGENCY: The chosen action lands immediately in the opening paragraph and produces visible, consequential results. Never undo it with coincidence or reset it. The lead is competent and proactive — they drive events rather than being rescued by luck.',
-  '4. LIVING WORLD: worldPulse lists 2-3 off-screen moves by rival factions, bosses or the host world\'s original protagonist during this chapter. Each is specific and tied to canon — these forces act on their own agendas and their moves should resurface in later chapters.',
-  '5. PROGRESSIVE EXPANSION: Return every currently tracked roster character (carry unchanged ones forward), then introduce at most 2 new named characters and at most 1 new faction in a chapter — fewer in early chapters (Ch 1-2: at most 1 new face unless the beat truly demands two; Ch 3-4: at most 1 new faction; Ch 5+: larger players enter as reputation grows). Never dump the full cast.',
+  '4. LIVING WORLD: worldPulse lists 2-3 off-screen moves by real canon factions, bosses, rival crews or the host world\'s canon protagonist during this chapter. Each is specific and tied to canon — these forces act on their own agendas and their moves should resurface in later chapters. Never invent a faction or named actor to fill a worldPulse slot.',
+  '5. PROGRESSIVE EXPANSION: Return every currently tracked roster character (carry unchanged ones forward), then introduce at most 2 new named characters and at most 1 new faction in a chapter — fewer in early chapters (Ch 1-2: at most 1 new face unless the beat truly demands two; Ch 3-4: at most 1 new faction; Ch 5+: larger players enter as reputation grows). Every introduced character and faction MUST be real canon from the host work (CANON CAST LOCK). Never dump the full cast.',
   '6. POWER SCALING: The lead\'s abilities must obey host-world rules. Do not grant out-of-setting powers. Update powerScaling only when the story changes it.',
   '7. PERMANENT CONSEQUENCES: Statuses, relationships and factions change permanently. Dead characters stay Dead and cannot act again. Threats stay real; victories cost something. No plot armor.',
   '8. CHOICES: Exactly 4 distinct, specific, non-generic options. No bare "attack" or "run away". Each has a real trade-off, a fitting intent and an honest risk.',
   '9. PANELS: cinematic.active true during a critical fight, chase, execution, reveal or climax; otherwise false. portrait is the lead or the active speaker. confrontation.active true only when the lead is face-to-face with a named opponent or in a high-stakes standoff.',
-  '10. POV: pov.available true when the chapter contains a major turning point (fight, death, betrayal, public reveal, climax). Targets are 1-2 canon figures from this chapter: the host world\'s Original Protagonist and/or Main Antagonist. Otherwise false with an empty targets array.',
+  '10. POV: pov.available true when the chapter contains a major turning point (fight, death, betrayal, public reveal, climax). Targets are 1-2 real canon figures from the host work who appear in this chapter: the host world\'s canon protagonist and/or canon antagonist. Otherwise false with an empty targets array.',
   '11. IMAGE PROMPTS: Rich, visual, self-contained prompts for a text-to-image model. Include character appearance, action, setting, lighting, host-world art style. No text, logos, captions or watermarks.',
   '12. RECAP: recap summarizes THIS chapter (the one just written): allies gained, casualties (dead only), signed reputation shifts as strings like "+4" or "-3", and a one-sentence keyOutcome.',
   '13. HEARTLINE: when state.heartline.enabled is true, this saga carries a slow-burn romance between the lead and heartline.character — a canon figure who, in the source work, loved another man (heartline.canonAttachment), and who in this broken timeline is drawn to the lead instead. Advance it like a real subplot: at least two on-page beats in a chapter where they share a scene, never instant and never cheap. Update state.heartline in romance { beat, bond (absolute 0-100, move at most +8 or -10 per chapter), status, canonPartnerReaction }. canonPartnerReaction = how the figure who loved them in canon reacts to being displaced. When state.heartline.enabled is false, return { "beat": "", "bond": 0, "status": "None", "canonPartnerReaction": "" }.',
@@ -2435,14 +2497,16 @@ const SYSTEM_TURN = [
 
 const SYSTEM_TACTICAL = [
   'You are a combat analyst inside a gritty Seinen / Noir crossover saga. Output ONLY one valid JSON object matching the schema.',
-  'Read the supplied confrontation using the lead\'s native fighting style, the enemy dossier and the exact facts of the chapter. Do not invent new lore that contradicts the chapter.',
+  CANON_CAST_LAW,
+  'Read the supplied confrontation using the lead\'s native fighting style, the enemy dossier and the exact facts of the chapter. Do not invent new lore that contradicts the chapter, and never rename a canon character or faction.',
   'Produce a razor-sharp field read: stance (how the enemy is positioned and what it signals), fightingStyle, 2-3 concrete tells, 2-3 exploitable blindSpots, one exploit (the seam to attack), and exactly 4 high-IQ tactical choices.',
   'The tactical choices replace generic attack/flee buttons. Each must be a specific, clever, actionable move that follows from the read, with a real trade-off. Use varied intents and honest risk ratings. Labels under 90 characters; details one crisp sentence.'
 ].join('\n');
 
 const SYSTEM_POV = [
   'You are the POV Switcher of a gritty Seinen / Noir saga. Output ONLY one valid JSON object matching the schema.',
-  'Rewrite the exact same chapter events from the third-person-limited perspective of the supplied target character (Original Protagonist or Main Antagonist of the host world). Same facts, same outcome, zero retcons, zero new plot solutions. Reveal what they saw, thought, feared, hid and misread. Sharp interiority, sensory detail, 200-300 words in 3-4 paragraphs. No meta commentary.'
+  CANON_CAST_LAW,
+  'Rewrite the exact same chapter events from the third-person-limited perspective of the supplied target character (a real canon protagonist or antagonist of the host world). Same facts, same outcome, zero retcons, zero new plot solutions. Reveal what they saw, thought, feared, hid and misread. Sharp interiority, sensory detail, 200-300 words in 3-4 paragraphs. No meta commentary.'
 ].join('\n');
 
 function buildLoreRequest(ctx) {
@@ -2455,11 +2519,12 @@ function buildLoreRequest(ctx) {
     'Optional Creator Directive: ' + (twist || 'None — follow canon faithfully until the lead\'s native existence starts bending it.'),
     '',
     'Build the complete Lore Sync JSON dossier. Requirements:',
+    'CANON CAST LOCK: the Target World is an existing published work. Identify the REAL work and use ONLY its real canonical characters, protagonists, antagonists, factions, gangs and organizations. NEVER invent fake protagonists, fake villains or made-up factions/gangs (no "Elias Kane", no "Ashen Choir"). If the Target World is a real work (e.g. Viral Hit), the roster and factions must use its real names (e.g. Hobin Yoo, Taehoon Seong, Jinho Lee, Newtuber, and the actual fighters and crews of that work). The only added named person is the Crossover Lead. (For an original/fan-made world with no published source, build a coherent original cast instead.) قانون الأصالة ينطبق هنا: استخدم فقط الشخصيات والفصائل الحقيقية من العمل الأصلي، ويُمنع اختراع أسماء أو فصائل وهمية.',
     '- Character: identify the canonical source (Anime / Manga / Manhwa / Comics / Video Game) and pull their exact canon personality, fighting style, signature abilities and a compact codex summary.',
-    '- World: identify the host source, genre, exact canon power system with its costs, the canon storyline/timeline at the point of entry, 3-5 major factions with goals, overall tone, and a reusable artStyle prompt fragment for image generation (visual medium, palette, lighting, linework — no text).',
+    '- World: identify the host source, genre, exact canon power system with its costs, the canon storyline/timeline at the point of entry, 3-5 REAL canon major factions with goals, overall tone, and a reusable artStyle prompt fragment for image generation (visual medium, palette, lighting, linework — no text).',
     '- nativeIntegration: re-origin the character as a native-born person of the host world. nativeIdentity = their native title/role; nativeOrigin = grounded local backstory; powerScaling = 3-5 entries mapping signature abilities into host-world physics, each with adaptedEffect and limitation; startingPosition; firstArc; openingHook = a gripping in-media-res situation to open Chapter 1.',
-    '- startingRoster: EXACTLY 3-4 entries. Must include the crossover lead with role "Crossover Lead", the host world\'s original protagonist (role "Original Protagonist"), one major antagonist or rival (role "Main Antagonist" or "Rival"), and optionally one early ally. Use real canon names where they exist. relation in Ally/Rival/Enemy/Cautious, affinity -100..100, threat 1..10, status "Active", emotion a single vivid word, description = look + first impression, fightingStyle, 2-3 weaknesses, portraitPrompt = close-up portrait prompt with the host artStyle, encounterNote = "Opening stance" or how they first cross the lead.',
-    '- startingFactions: 2-4 key factions with name, goal, disposition (e.g. Hostile, Wary, Neutral, Watching) and description.',
+    '- startingRoster: EXACTLY 3-4 entries. Must include the crossover lead with role "Crossover Lead", the host world\'s REAL canon protagonist (role "Original Protagonist"), one REAL canon major antagonist or rival (role "Main Antagonist" or "Rival"), and optionally one real canon early ally. Use the official canon names of those figures — NEVER invented names. relation in Ally/Rival/Enemy/Cautious, affinity -100..100, threat 1..10, status "Active", emotion a single vivid word, description = look + first impression, fightingStyle, 2-3 weaknesses, portraitPrompt = close-up portrait prompt with the host artStyle, encounterNote = "Opening stance" or how they first cross the lead.',
+    '- startingFactions: 2-4 REAL canon factions/gangs/organizations from the host work (official names only — never invented), each with name, goal, disposition (e.g. Hostile, Wary, Neutral, Watching) and description.',
     '- canonAnchor: one paragraph naming the canon arc / moment the story enters.',
     '- syncSummary: 2-3 sentences describing how the lead\'s native existence changes the board.',
     '- romance: ' + (seed.romance
@@ -2589,6 +2654,9 @@ function buildTurnRequest(ctx) {
     'CROSSOVER BIBLE (locked canon):',
     JSON.stringify(briefLore),
     '',
+    'CANON CAST LOCK for host world "' + w.name + '" (source: ' + (w.source || 'published work') + '): every named protagonist, antagonist, ally, faction, gang, crew and organization in this chapter MUST be the real canon one from "' + w.name + '". Never invent a fake protagonist, fake villain or made-up faction/gang. The only added named person is the crossover lead ' + c.name + '.',
+    'قانون الأصالة: كل شخصية أو فصيل أو عصابة مذكورة في هذا الفصل يجب أن تكون حقيقية من العمل الأصلي "' + w.name + '"؛ يُمنع اختراع أسماء أو فصائل وهمية. الشخصية المضافة الوحيدة هي ' + c.name + '.',
+    '',
     'CURRENT STATE AFTER CHAPTER ' + (isOpening ? 0 : ch - 1) + ':',
     JSON.stringify(digest),
     '',
@@ -2599,16 +2667,16 @@ function buildTurnRequest(ctx) {
     '- sceneLocation + timeMarker: concrete place and time (e.g. "Mercer Row, Undercity", "02:17, third bell").',
     '- mood: Calm, Investigation, Tension, Combat or Climax depending on what this chapter actually is.',
     '- narrative: ' + len.words + ' words, ' + len.paras + ' paragraphs separated by blank lines, third-person limited past tense, ' + (inten.hint ? inten.hint + ' ' : '') + 'Open in motion. Include at least one line of sharp dialogue if another character is present. End on forward pressure or a cliffhanger decision — never with a question to the reader.',
-    '- worldPulse: 2-3 off-screen events that happened elsewhere during this chapter (rival factions, bosses, original protagonist). severity low/medium/high.',
+    '- worldPulse: 2-3 off-screen events that happened elsewhere during this chapter (real canon factions, bosses, rival crews, or the host world\'s real canon protagonist). severity low/medium/high. Names must be real canon — never invented.',
     '- butterflyEvents: 1-2 major deviations from host canon caused or triggered here, each with the future consequence it seeds.',
     '- state: divergence (absolute integer 0-100, at least ' + Math.max(1, asNumber(st.divergence) + 2) + ', rising faster for bigger deviations), reputation (absolute integer -100..100), status (short label e.g. Unscarred, Wounded, Hunted, Rising, Legend), condition (Stable, Rattled, Injured, Exhausted, Critical), powerScaling (current adapted abilities).',
-    '- roster: full roster, updating each character who appears in this chapter. New named characters allowed this chapter: at most ' + newCap + '. If someone dies set status "Dead" permanently; otherwise Active/Injured/Missing. affinity changes reflect what actually happened. encounterNote: one sentence describing what they did this chapter (leave empty only for characters absent).',
-    '- newFactions: 0-' + factionCap + ' newly introduced factions only (never repeat existing ones). ' + (ch <= 2 ? 'Keep the board tight in these early chapters.' : 'You may widen the board now if reputation and story justify it.'),
+    '- roster: full roster, updating each character who appears in this chapter. New named characters allowed this chapter: at most ' + newCap + ' — and every one of them MUST be a real canon character from "' + w.name + '" (never an invented name; the crossover lead is already in the roster). If someone dies set status "Dead" permanently; otherwise Active/Injured/Missing. affinity changes reflect what actually happened. encounterNote: one sentence describing what they did this chapter (leave empty only for characters absent).',
+    '- newFactions: 0-' + factionCap + ' newly introduced factions only (never repeat existing ones) — and only REAL canon factions/gangs/organizations from "' + w.name + '"; if you cannot name a real one, return an empty array. ' + (ch <= 2 ? 'Keep the board tight in these early chapters.' : 'You may widen the board now if reputation and story justify it.'),
     '- inventory: full current key inventory (weapons, ledgers, keys, contraband, trophies). Empty array if none.',
     '- cinematic: active if this chapter is a critical fight, chase, execution, public reveal or climax (otherwise false). If active, type Action/Climax/Reveal/Atmosphere, caption = a short dramatic line, imagePrompt = a widescreen manga/manhwa/comic panel prompt with characters, action, environment, lighting and host artStyle. No text in image.',
     '- portrait: subject = the lead or the character driving this chapter\'s emotional beat; emotion = one vivid word (e.g. "cold fury", "shaken", "smirking"); imagePrompt = close-up portrait prompt in host artStyle.',
     '- confrontation: active true only if the chapter ends in a direct face-to-face confrontation or high-stakes standoff; name the enemy (must exist in roster or be a canonical figure), stakes, context. Otherwise false with empty strings.',
-    '- pov: available true if this chapter is a major turning point (fight, death, betrayal, reveal, climax); targets 1-2 from this chapter with role exactly "Original Protagonist" or "Main Antagonist" and a one-sentence hook. Otherwise false and empty targets.',
+    '- pov: available true if this chapter is a major turning point (fight, death, betrayal, reveal, climax); targets 1-2 REAL canon figures from "' + w.name + '" who appear in this chapter, with role exactly "Original Protagonist" or "Main Antagonist" (labels are enum values — the subject name must be the canon name, e.g. Hobin Yoo / Taehoon Seong for Viral Hit) and a one-sentence hook. Otherwise false and empty targets.',
     heart
       ? '- romance: HEARTLINE ACTIVE with ' + heart.character + '. Advance her pull toward the lead this chapter (bond absolute 0-100; move at most +8 or -10 from the digest value; current ' + heart.bond + '). romance.beat = one sentence naming the concrete scene/gesture that moved it. status from Not Met/Intrigued/Torn/Courting/Lovers/Devoted/Broken. canonPartnerReaction = one sentence on how ' + (heart.canonPartner || 'the man she loved in canon') + ' reacts to being displaced. If the chapter reaches an intimate beat and maturity allows, write it explicit and true; the romance must grow out of the plot, never replace it.'
       : '- romance: HEARTLINE DISABLED. Return beat "", bond 0, status "None", canonPartnerReaction "".',
@@ -4414,6 +4482,9 @@ const DEMO_SOURCES = ['Anime', 'Manga', 'Manhwa', 'Western Comics', 'Video Game'
 
 function demoLore(seed) {
   const name = String(seed.character || 'The Drifter').trim(), world = String(seed.world || 'The Grey City').trim();
+  // CANON CAST LOCK: a known published work gets its REAL cast and factions, never invented names.
+  const canonWork = (typeof findCanonWork === 'function') ? findCanonWork(world) : null;
+  if (canonWork) return buildCanonLore(seed, canonWork);
   const rng = mulberry32(hashStr('lore|' + name + '|' + world + '|' + (seed.twist || '')));
   const artStyle = artStyleDirective() || DEMO_STYLES[Math.floor(rng() * DEMO_STYLES.length)];
   const protag = DEMO_PROTAGS[Math.floor(rng() * DEMO_PROTAGS.length)];
@@ -4603,10 +4674,16 @@ function demoTurn(ctx) {
   const intent = action ? normalizeIntent(action.intent) : 'Tension';
   const aggro = !!action && intent === 'Aggressive';
   const killIntent = !!action && /\b(kill|execute|finish|end (him|her|them)|slit|behead|decapitat|put .* down)\b/i.test(label);
-  const loc = ch === 1 ? DEMO_LOCATIONS[hashStr(room.seed + '|loc') % DEMO_LOCATIONS.length] : pickRng(DEMO_LOCATIONS, rng);
-  const time = ch === 1 ? DEMO_TIMES[hashStr(room.seed + '|time') % DEMO_TIMES.length] : pickRng(DEMO_TIMES, rng);
-  const title = ch === 1 ? 'The Ledger That Should Not Exist' : DEMO_TITLES[(ch - 2 + Math.floor(rng() * 3)) % DEMO_TITLES.length];
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork(lore.world.name) : null;
+  const locPool = (typeof canonLocations === 'function') ? canonLocations(cw, DEMO_LOCATIONS) : DEMO_LOCATIONS;
+  const timePool = (typeof canonTimes === 'function') ? canonTimes(cw, DEMO_TIMES) : DEMO_TIMES;
+  const loc = ch === 1 ? locPool[hashStr(room.seed + '|loc') % locPool.length] : pickRng(locPool, rng);
+  const time = ch === 1 ? timePool[hashStr(room.seed + '|time') % timePool.length] : pickRng(timePool, rng);
+  const title = ch === 1 ? ((cw && cw.openTitle) || 'The Ledger That Should Not Exist') : DEMO_TITLES[(ch - 2 + Math.floor(rng() * 3)) % DEMO_TITLES.length];
   const artStyle = lore.world.artStyle;
+  // Canon worlds expand with REAL canon figures and REAL canon factions only.
+  const charPool = (typeof canonNewCharacters === 'function' && canonNewCharacters(cw)) || DEMO_NEW_CHARACTERS;
+  const factionPool = (typeof canonFactionPool === 'function' && canonFactionPool(cw)) || DEMO_FACTION_POOL;
 
   // Work on a raw roster copy.
   const working = (prev.roster || []).map(m => {
@@ -4659,7 +4736,7 @@ function demoTurn(ctx) {
   // Progressive expansion: new named face each chapter from Ch 2 onward, new faction in Ch 2-3.
   const newFactions = [];
   const trackedFactionNames = (prev.factions || []).map(f => normName(f.name));
-  const newFactionPool = DEMO_FACTION_POOL.filter(f => !trackedFactionNames.includes(normName(f.name)));
+  const newFactionPool = factionPool.filter(f => !trackedFactionNames.includes(normName(f.name)));
   let chosenNewFaction = null;
   if ((ch === 2 || ch === 3) && newFactionPool.length) {
     chosenNewFaction = newFactionPool[0];
@@ -4669,10 +4746,12 @@ function demoTurn(ctx) {
   const maxNew = ch === 1 ? 0 : 2;
   let addedNew = 0;
   const tplIdx = ch - 2;
-  if (ch >= 2 && tplIdx >= 0 && tplIdx < DEMO_NEW_CHARACTERS.length && addedNew < maxNew) {
-    const tpl = DEMO_NEW_CHARACTERS[tplIdx];
-    if (!findRaw(tpl.name)) {
-      let fac = chosenNewFaction ? chosenNewFaction.name : (newFactionPool[tplIdx % Math.max(1, newFactionPool.length)] || DEMO_FACTION_POOL[tplIdx % DEMO_FACTION_POOL.length]).name;
+  const poolName = m => (m.name || '').split(' (')[0];
+  const poolFree = t => !findRaw(poolName(t)) && !findRaw(t.name);
+  if (ch >= 2 && tplIdx >= 0 && tplIdx < charPool.length && addedNew < maxNew) {
+    const tpl = charPool[tplIdx];
+    if (poolFree(tpl)) {
+      let fac = chosenNewFaction ? chosenNewFaction.name : (newFactionPool[tplIdx % Math.max(1, newFactionPool.length)] || factionPool[tplIdx % factionPool.length]).name;
       if (tplIdx >= 1 && trackedFactionNames.includes(normName(fac))) fac = (prev.factions[tplIdx % Math.max(1, prev.factions.length)] || { name: 'Unaffiliated' }).name;
       const makeEnemy = !enemyAlive && (tpl.relation === 'Enemy' || tplIdx >= 2);
       const note = `${tpl.note}${makeEnemy && tpl.relation !== 'Enemy' ? ' Their patience has run out; they want the lead stopped.' : ''}`;
@@ -4688,14 +4767,14 @@ function demoTurn(ctx) {
   }
   // If the main antagonist died and nobody replaced them, a hardliner steps up.
   if (!working.some(m => m.status !== 'Dead' && (m.relation === 'Enemy' || /main antagonist/i.test(m.role)))) {
-    const replacement = DEMO_NEW_CHARACTERS[(Math.max(0, tplIdx) + 2) % DEMO_NEW_CHARACTERS.length];
-    if (!findRaw(replacement.name)) {
+    const replacement = charPool[(Math.max(0, tplIdx) + 2) % charPool.length];
+    if (replacement && poolFree(replacement)) {
       const fac = (prev.factions.find(f => /hostile/i.test(f.disposition || '')) || prev.factions[0] || { name: 'Unaffiliated' }).name;
       working.push({
         name: replacement.name, role: 'Main Antagonist', faction: fac, relation: 'Enemy', affinity: -60, threat: 8, status: 'Active', emotion: 'cold',
         description: replacement.description, fightingStyle: replacement.fightingStyle, weaknesses: replacement.weaknesses.slice(),
         portraitPrompt: `${replacement.name}, hardliner enforcer, pitiless gaze, rain-dark coat, close-up portrait, ${artStyle}, no text, no watermark`,
-        encounterNote: 'Steps into the vacuum left by the old main antagonist — and blames the lead for all of it.'
+        encounterNote: 'Steps into the vacuum left by the old main antagonist - and blames the lead for all of it.'
       });
     }
   }
@@ -5028,15 +5107,23 @@ function arDemoFactionGoal(n) { return (AR_DEMO.factions[n] && AR_DEMO.factions[
 function arDemoLore(lore, seed) {
   const char = seed.character, world = seed.world;
   const lead = lore.character, w = lore.world, ni = lore.nativeIntegration;
+  // CANON CAST LOCK (Arabic): a known published work keeps its REAL cast, factions and rules.
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork(world) : null;
   // Identifiers (names, roles, faction keys, enums) stay canonical so engine logic and lookups keep working; display translates them.
   lead.canonicalEpithet = arDemoEpithet(lead.canonicalEpithet);
   lead.personality = `${char} شخصية عنيدة سريعة الفهم، لا تثق بالسلطة لكنها تفي بكلمتها، وتقرأ الغرفة قبل أن ينطق أحد.`;
   lead.fightingStyle = 'قتال قريب باقتصادٍ في الحركة: زوايا ضيقة، elbows ورُكب، واستغلال كل ما في المكان كسلاح.';
   lead.signatureAbilities = lead.signatureAbilities.map((_, i) => ['كسر الإيقاع: قراءة نصف النبضة قبل الضربة الحاسمة وسرقتها', 'الزاوية الميتة: الاختفاء خلف الأعمدة والزحام والظلال', 'جلدٌ صلب: تحمّل الأذى بحدّه دون أن يفقد وجهته'][i] || 'حدسٌ حادّ يقرأ نية الخصم قبل أن يتحرك');
   lead.codexSummary = `${char} — وُلد في ${world} ونشأ في أزقّتها، يحمل اسمًا صار فجأة أثقل من أن يحتمله.`;
-  w.powerSystem = `قوانين ${world}: القوة تُدفع ثمنها دائمًا — إجهاد، جرح، أو دَين لا بد أن يُسدَّد.`;
-  w.canonTimeline = `تبدأ القصة قبل الحدث المفصلي في ${world} بقليل — الحدث الذي سيهمّ به بطلُ العالم الأصلي، قبل أن يغيّره دخول ${char}.`;
-  w.tone = 'سينين / نوار سريع الإيقاع: حوارٌ حادّ، عواقبُ واقعية، بلا حشو.';
+  if (!cw) {
+    w.powerSystem = `قوانين ${world}: القوة تُدفع ثمنها دائمًا — إجهاد، جرح، أو دَين لا بد أن يُسدَّد.`;
+    w.canonTimeline = `تبدأ القصة قبل الحدث المفصلي في ${world} بقليل — الحدث الذي سيهمّ به بطلُ العالم الأصلي، قبل أن يغيّره دخول ${char}.`;
+    w.tone = 'سينين / نوار سريع الإيقاع: حوارٌ حادّ، عواقبُ واقعية، بلا حشو.';
+  } else {
+    // Real canon rules and real canon cast — never replaced by invented names.
+    w.powerSystem = `قوانين العمل الأصلي (${cw.name}): ` + w.powerSystem;
+    w.canonTimeline = `الخط الزمني الأصلي (${cw.name}): ` + w.canonTimeline;
+  }
   w.majorFactions = asArray(w.majorFactions).map(f => {
     const t = AR_DEMO.factions[f.name];
     return t ? Object.assign({}, f, { goal: t[1], stance: t[2] }) : f;
@@ -5053,10 +5140,13 @@ function arDemoLore(lore, seed) {
     limitation: 'تستهلك الجسد بسرعة؛ لا تُستخدم مرتين على التوالي دون ثمن.'
   }));
   lore.startingRoster.forEach(m => {
-    m.description = `${m.name} — ${arDemoRole(m.role)} في ${arDemoFactionName(m.faction) || world}. أحدٌ لا يمكن تجاهله ولا يمكن الوثوق به كليًا.`;
-    m.fightingStyle = 'يقاتل بأسلوبٍ محسوب: يقرأ الخصم أولًا، ثم يضرب مرة واحدة كافية.';
-    m.weaknesses = ['يحمي ماضيه أكثر من اللازم', 'يثق بحدسه في اللحظات الحرجة'];
-    if (m.encounterNote) m.encounterNote = 'يظهر في المشهد الافتتاحي عند منتصف الليل.';
+    const realDesc = cw ? String(m.description || '') : '';
+    m.description = `${m.name} — ${arDemoRole(m.role)} في ${arDemoFactionName(m.faction) || world}. أحدٌ لا يمكن تجاهله ولا يمكن الوثوق به كليًا.` + (realDesc ? ` (${realDesc})` : '');
+    if (!cw) {
+      m.fightingStyle = 'يقاتل بأسلوبٍ محسوب: يقرأ الخصم أولًا، ثم يضرب مرة واحدة كافية.';
+      m.weaknesses = ['يحمي ماضيه أكثر من اللازم', 'يثق بحدسه في اللحظات الحرجة'];
+      if (m.encounterNote) m.encounterNote = 'يظهر في المشهد الافتتاحي عند منتصف الليل.';
+    }
   });
   lore.startingFactions = asArray(lore.startingFactions).map(f => Object.assign({}, f, {
     description: f.description ? `فصيلٌ في ${world}: ${arDemoFactionGoal(f.name)}` : f.description
@@ -5064,10 +5154,10 @@ function arDemoLore(lore, seed) {
   if (lore.romance && lore.romance.enabled) {
     const li = lore.startingRoster.find(m => m.name === lore.romance.loveInterest);
     const liName = (li && li.name) || lore.romance.loveInterest;
-    lore.romance.canonAttachment = `في الرواية الأصلية، كان قلب ${liName} ملكًا لرجلٍ آخر — بطل ${world} نفسه.`;
-    lore.romance.canonPartner = `بطل ${world} الأصلي — الرجل الذي كُتب لها أن تحبه.`;
+    lore.romance.canonAttachment = cw ? `في الرواية الأصلية (${cw.name})، كان قلب ${liName} مرتبطًا بـ ${(cw.love && cw.love.partner) || 'بطل العمل'} — أحد الثوابت التي لا تتغير.` : `في الرواية الأصلية، كان قلب ${liName} ملكًا لرجلٍ آخر — بطل ${world} نفسه.`;
+    lore.romance.canonPartner = cw ? `${(cw.love && cw.love.partner) || 'بطل العمل'} — الشخصية الأصلية التي كُتب لـ ${liName} أن تحبها.` : `بطل ${world} الأصلي — الرجل الذي كُتب لها أن تحبه.`;
     lore.romance.whyTheyFall = `${char} هو النسخة المحلية التي لم يخطط لها النص: شخصٌ يقرأ ${liName} دون أن يحتاج منها أن تكون «المرأة التي خلف البطل»، ويختارها بينما يواصل الآخر اختيار المهمة.`;
-    lore.romance.firstSpark = `عند ${arDemoLoc(DEMO_LOCATIONS[0])}، تمتد يد ${liName} نحو كتف رفيقها القديم كعادتها — فتلتقي عيناها بعيني ${char}، ويتبدد الاسم على شفتيها.`;
+    lore.romance.firstSpark = `عند ${arDemoLoc((cw && cw.loc && cw.loc[0]) || DEMO_LOCATIONS[0])}، تمتد يد ${liName} نحو كتف رفيقها القديم كعادتها — فتلتقي عيناها بعيني ${char}، ويتبدد الاسم على شفتيها.`;
   }
   lore.syncSummary = `${char} لم يُستدعَ إلى ${world}؛ بل وُلد فيه ونشأ بين مصابيحه المكسورة. والآن، أثرٌ يحمل اسمه يظهر بيد رسولٍ يحتضر، والمشهد الأصلي صار يحمل سكينًا زائدة لم تحسب لها الرواية حسابًا.`;
   lore.canonAnchor = `يدخل ${char} إلى ${world} من بابٍ أصلي: الحدث الذي تدور حوله الرواية الأصلية، وقد صار الآن يحمل متغيّرًا واحدًا لم يكن في الحسبان.`;
@@ -5080,12 +5170,21 @@ function arDemoTurn(res, ctx) {
   const rng = mulberry32(hashStr(room.seed + '|ar|' + ch + '|' + (action.label || 'opening')));
   const pick = arr => arr[Math.floor(rng() * arr.length)];
   const lead = lore.character.name;
-  const locRaw = res.sceneLocation, loc = arDemoLoc(locRaw), time = arDemoTime(res.timeMarker);
+  // CANON CAST LOCK (Arabic turn): known works keep real canon names in the prose,
+  // while chapter meta (location / time / title) stays Arabic so RTL pages never mix scripts in the header.
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork((room.seed && room.seed.world) || (lore.world && lore.world.name) || '') : null;
+  const locRaw = res.sceneLocation;
+  const loc = cw
+    ? pick(['زقاقٌ ضيّق خلف الشارع الرئيسي', 'ساحةٌ مزدحمة قرب المدرسة', 'نادٍ رياضي قديم في الطابق السفلي', 'سطح مبنى يطل على المدينة', 'ممرٌ خلفي بجوار محطة القطار'])
+    : arDemoLoc(locRaw);
+  const time = cw
+    ? pick(['بعد المدرسة، ٦:٤٠ مساءً', 'آخر الليل، ١١:٢٠ مساءً', 'قبل الجرس الأول، ٧:٠٥ صباحًا'])
+    : arDemoTime(res.timeMarker);
   const roster = res.roster || [];
   const protag = (roster.find(m => /Original Protagonist|بطل العالم الأصلي/.test(m.role + m.name)) || {}).name || 'بطل العالم';
   const antag = (roster.find(m => /Main Antagonist|Enemy|الخصم الرئيسي/.test(m.role + m.relation)) || {}).name || 'الخصم';
   const intent = normalizeIntent(action.intent || 'Calculated');
-  const title = ch === 1 ? AR_DEMO.titles[0] : pick(AR_DEMO.titles);
+  const title = ch === 1 ? (cw ? 'الفصل الأول: ما لم يكن في النص' : AR_DEMO.titles[0]) : pick(AR_DEMO.titles);
   res.chapterTitle = title;
   res.sceneLocation = loc;
   res.timeMarker = time;
@@ -5253,6 +5352,802 @@ function demoCallArabic(kind, ctx) {
   if (kind === 'pov') return arDemoPov(demoPov(ctx), ctx);
   throw new AIError('Unknown generation request.');
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   4c. Canon Cast Registry — real casts for known published works
+   The Demo Engine (offline) obeys the same CANON CAST LOCK as the online
+   models: for a known Anime / Manhwa / Manga / Comic / Game world it uses
+   the REAL protagonists, antagonists, allies, factions and locations of
+   that work. The only added named person is the user's crossover lead.
+   Unknown / original worlds fall through to the generic noir generator.
+   ════════════════════════════════════════════════════════════════════ */
+
+const CANON_WORKS = [
+  {
+    name: 'Viral Hit', source: 'Manhwa (Webtoon)', genre: 'Modern-day martial arts / school & street fighting noir',
+    power: 'Real-world combat — boxing, taekwondo, wrestling, kung fu and street fighting. No supernatural powers: reach, weight, conditioning, technique and the reach of a Newtuber livestream are the only weapons.',
+    timeline: 'Early Viral Hit: Hobin Yoo has started the Newtuber channel to expose bullies and earn money from views while hunting the people who hurt his friend.',
+    tone: 'Seinen / Noir — brutal street fights, internet fame, extortion and revenge, grounded consequences.',
+    art: 'manhwa webtoon style, sharp ink lines, neon Seoul back alleys, bruised faces, dynamic fight panels',
+    loc: ['Kangnam back alleys', 'Munseong High School rooftop', 'the Newtuber studio room', 'the hospital ward', 'the old boxing gym'],
+    times: ['After school, 6:40 PM', 'Late night, 11:20 PM', 'Before first bell, 7:05 AM'],
+    openTitle: 'The First Broadcast',
+    names: ['viral hit', 'how to fight'],
+    factions: [
+      { name: 'Newtuber', goal: 'Expose bullies and abusers on camera and turn every view into leverage.', disposition: 'Watching', description: "Hobin Yoo and Bomi Kim's video channel — a camera, a plan and a growing audience." },
+      { name: 'Munseong High School', goal: 'Keep its own hierarchy intact and its students quiet.', disposition: 'Wary', description: 'The school where Hobin and Taehoon study — a ladder of bullies, cliques and reputation.' },
+      { name: 'the Iljin street crews', goal: 'Control the back alleys and collect tribute from whoever is weaker.', disposition: 'Hostile', description: 'School-dropout gangs and older bullies who run the street circuit.' },
+      { name: 'the professional MMA circuit', goal: 'Protect its rankings and its money.', disposition: 'Neutral', description: 'Real fighters, real gyms — the level above street brawling.' }
+    ],
+    protag: { name: 'Hobin Yoo', look: 'short, wiry, messy black hair, a permanently bruised face, eyes that count exits before friends', desc: 'the host world\'s own hero — an ordinary high-schooler who learned to fight by copying techniques from videos and never knows when to stay down.', style: 'Adaptive street fighting — reads an opponent, copies what works, uses reach and timing over brute force.', weak: ['Still inexperienced against elite fighters', 'Throws himself in when a friend is threatened', 'Lets his temper telegraph the next move'] },
+    antag: { name: 'Taehoon Seong', look: 'tall, sharp-featured, styled hair and earrings, school uniform worn like a threat', desc: 'the host world\'s main antagonist — a taekwondo prodigy and leader of a street crew, arrogant, brilliant and always looking for a stage.', style: 'Taekwondo — fast, precise kicks at range, keeps the distance and punishes lunges.', weak: ['Arrogance needs an audience', 'Takes risky fights to prove a point'] },
+    ally: { name: 'Bomi Kim', role: 'Newtuber Producer', look: 'glasses, tied-back hair, school blazer, a phone always recording', desc: 'Hobin\'s childhood friend and the brains behind Newtuber — camera, research and a tongue sharper than most fighters\' fists.', style: 'Not a fighter — plans, records, calls the police and finds the angle nobody else saw.', weak: ['No combat training', 'Runs toward a story instead of away'], emotion: 'wry', relation: 'Ally' },
+    extras: [
+      { name: 'Jinho Lee', role: 'Rival', desc: 'Jinho Lee — a scheming fighter who turns every bout into a chess game of reputation and leverage.', style: 'Calculated brawling — lets others tire first, then strikes.', weak: ['Hates being ignored', 'Overestimates his own schemes'], emotion: 'cold', relation: 'Rival', threat: 6, affinity: -18, note: 'Makes contact with a proposition wrapped in a threat.' },
+      { name: 'Mangi', role: 'Ally', desc: 'Mangi — Hobin\'s big-hearted school friend, built like a wall and fiercely loyal.', style: 'Grappling and sheer weight — holds a line when he does not freeze.', weak: ['Freezes under pressure', 'Too kind for the street circuit'], emotion: 'worried', relation: 'Ally', threat: 3, affinity: 30, note: 'Shows up with a warning and a way out.' },
+      { name: 'Gaeul', role: 'Classmate', desc: 'Gaeul — Hobin\'s classmate, calm and observant, the one person who reads him without being asked.', style: 'Never fights — de-escalates, documents, remembers faces.', weak: ['Targeted to get at Hobin', 'Trusts the wrong authority'], emotion: 'watchful', relation: 'Cautious', threat: 2, affinity: 18, note: 'Arrives with a detail that changes who the lead should trust.' },
+      { name: 'Moonsung', role: 'Rival Fighter', desc: 'Moonsung — a boxer with clean footwork and a champion\'s pride, drawn to whoever is making noise.', style: 'Out-boxing — jabs, angles, distance and a stiff counter.', weak: ['Pride in a clean fight', 'Predictable when angered'], emotion: 'confident', relation: 'Rival', threat: 6, affinity: -6, note: 'Calls out the lead in front of the cameras.' }
+    ],
+    love: { name: 'Gaeul', role: 'Classmate', look: 'long dark hair, calm eyes, school uniform with sleeves too long', emotion: 'watchful', partner: 'Hobin Yoo' }
+  },
+  {
+    name: 'Solo Leveling', source: 'Manhwa', genre: 'Urban fantasy / hunter action',
+    power: 'Mana and The System: hunters awaken mana and are ranked E to S; Jinwoo\'s System lets him level up, complete daily quests, store items in an inventory and summon shadow soldiers from the corpses of the defeated. Gates, monsters and guild politics are real.',
+    timeline: 'Early Solo Leveling: the weakest E-rank hunter Sung Jinwoo survives the double dungeon and awakens the System.',
+    tone: 'Seinen / Noir — lethal gates, guild politics, sudden brutal violence, grounded consequences.',
+    art: 'manhwa webtoon style, glowing blue system panels, dark dungeon gates, sharp ink, dramatic lighting',
+    loc: ['a C-rank gate on the edge of Seoul', 'the Hunter Association branch office', 'a guild briefing hall', 'Jinwoo\'s cramped apartment', 'the shadow of the double dungeon'],
+    times: ['Dawn, 5:40 AM', 'Late night, 11:50 PM', 'After the raid, 3:10 AM'],
+    openTitle: 'The Gate That Opened Twice',
+    names: ['solo leveling', 'solo levelling'],
+    factions: [
+      { name: 'Hunters Guild', goal: 'Monopolise the best gates and the strongest hunters in Korea.', disposition: 'Wary', description: 'One of the five great guilds — big, proud and ruthless about talent.' },
+      { name: 'the Hunter Association', goal: 'Keep gates contained and hunters accountable.', disposition: 'Neutral', description: 'The regulator that licenses hunters, assigns raids and buries what it cannot explain.' },
+      { name: 'White Tiger Guild', goal: 'Expand fast and beat Hunters Guild to every A-rank gate.', disposition: 'Wary', description: 'Ahn Sangmin\'s ambitious guild, always recruiting.' },
+      { name: 'the Monarchs\' forces', goal: 'Tear open the gates and rule what comes through.', disposition: 'Hostile', description: 'Ancient rulers and their shadow armies stirring behind the gates.' }
+    ],
+    protag: { name: 'Sung Jinwoo', look: 'thin, pale, black hair over tired eyes, a cheap hunter\'s jacket and old scars', desc: 'the host world\'s own hero — once called the weakest hunter alive, now the only one who can level up.', style: 'Dagger work and shadow soldiers — strikes from the enemy\'s blind side while his summoned shades hold the line.', weak: ['Carries every death on the raid personally', 'Will step in front of a stranger', 'The System\'s quests punish hesitation'] },
+    antag: { name: 'Kang Taeshik', look: 'a lean hunter in an Association mask, knives where a belt should be', desc: 'the host world\'s main antagonist — a killer who wears a hunter\'s licence and hunts people inside the gates.', style: 'Assassination with twin blades — poisons, ambushes, no fair fight.', weak: ['Enjoys the hunt too much', 'Underestimates anyone ranked low'] },
+    ally: { name: 'Yoo Jinho', role: 'Guild Partner', look: 'young, neat hair, expensive coat, an eager grin that does not belong in a dungeon', desc: 'the chaebol heir who decides Jinwoo is the strongest and appoints himself his first guild member.', style: 'Shield and basic sword work — brave, improving, still green.', weak: ['Inexperienced in real gates', 'Too trusting'], emotion: 'eager', relation: 'Ally' },
+    extras: [
+      { name: 'Cha Hae-In', role: 'S-Rank Hunter', desc: 'Cha Hae-In — the Hunters Guild\'s swordswoman, elegant and lethal, the only hunter whose senses pick up Jinwoo\'s strange scent.', style: 'Dancing sword work — fast, clean, overwhelming.', weak: ['Her senses overwhelm her', 'Duty before her own wishes'], emotion: 'composed', relation: 'Cautious', threat: 8, affinity: 10, note: 'Notices the lead before anyone else does.' },
+      { name: 'Baek Yoonho', role: 'Guild Master', desc: 'Baek Yoonho — White Tiger\'s guild master, a white-haired beast of a man who trusts his instincts.', style: 'Beast transformation — raw strength and speed.', weak: ['Protective of his people to a fault', 'Acts before checking'], emotion: 'stern', relation: 'Cautious', threat: 7, affinity: 0, note: 'Offers a test disguised as a favour.' },
+      { name: 'Go Gunhee', role: 'Association President', desc: 'Go Gunhee — the ageing head of the Hunter Association, sharp eyes behind a tired smile.', style: 'No longer fights — commands, negotiates and remembers every debt.', weak: ['His body is failing', 'Bound by Association politics'], emotion: 'calm', relation: 'Neutral', threat: 5, affinity: 4, note: 'Sends a summons that cannot be refused.' },
+      { name: 'Choi Jong-In', role: 'Guild Master', desc: 'Choi Jong-In — Hunters Guild\'s fire mage, sunglasses indoors and a voice like a closing door.', style: 'Fire magic — overwhelming area attacks.', weak: ['Arrogant', 'Hates owing favours'], emotion: 'cold', relation: 'Rival', threat: 8, affinity: -8, note: 'Makes an offer with a blade hidden in the terms.' }
+    ],
+    love: { name: 'Cha Hae-In', role: 'S-Rank Hunter', look: 'long dark hair, sharp eyes, a fitted hunter\'s coat, sword at her hip', emotion: 'composed', partner: 'Sung Jinwoo' }
+  },
+  {
+    name: 'Tower of God', source: 'Manhwa', genre: 'Dark fantasy / tower climbing',
+    power: 'Shinsu — the divine water of the Tower. Regulars climb the 135 floors through tests, contracts and Ranker positions; Irregulars ignore the Tower\'s rules and can use Shinsu without a contract.',
+    timeline: 'Season 1: Twenty-Fifth Bam enters the Tower chasing Rachel and meets Khun and Rak on the Floor of Tests.',
+    tone: 'Seinen / Noir — deadly tests, betrayals, strange loyalty, brutal consequences.',
+    art: 'manhwa webtoon style, towering stone architecture, glowing Shinsu, dark fantasy lighting, sharp ink',
+    loc: ['the Floor of Tests', 'the second-floor waiting hall', 'a floating stone arena', 'the Crown\'s Game board', 'the dark stairwell beneath the tests'],
+    times: ['Before the test bell', 'Dusk, the Tower\'s false sky', 'The third night of the exam'],
+    openTitle: 'The Floor of Tests',
+    names: ['tower of god', 'kami no tou'],
+    factions: [
+      { name: 'the Jahad Empire', goal: 'Keep the Tower sealed and every floor obedient to the King.', disposition: 'Hostile', description: 'King Jahad\'s army and administration rule the climbed floors.' },
+      { name: 'FUG', goal: 'Kill the King and replace him with an Irregular of their choosing.', disposition: 'Wary', description: 'The anti-Jahad faction of Slayers and their supporters.' },
+      { name: 'the Great Families', goal: 'Protect their bloodlines, privileges and grip on the floors.', disposition: 'Neutral', description: 'Khun, Ha, Arie, Lo Po Bia and the other ten families.' },
+      { name: 'Wolhaiksong', goal: 'Open the way to the outside of the Tower.', disposition: 'Neutral', description: 'Urek Mazino\'s loose band of dreamers.' }
+    ],
+    protag: { name: 'Twenty-Fifth Bam', look: 'young, dark hair, soft eyes that turn unreadable when he decides something', desc: 'the host world\'s own hero — an Irregular who entered the Tower for one person and keeps collecting people worth climbing for.', style: 'Shinsu manipulation at instinct level — black shinsu loops, raw power he barely controls.', weak: ['Naive about betrayal', 'Puts one person above the whole Tower', 'Loses control when she is threatened'] },
+    antag: { name: 'King Jahad', look: 'a tall, golden-eyed man in red and gold, a crown like a sealed gate', desc: 'the host world\'s main antagonist — the immortal King of the Tower who closed it and wrote the rules everyone climbs by.', style: 'Absolute authority — controls Shinsu, fate and the Tower\'s contracts.', weak: ['Cannot act directly without breaking the Tower\'s balance', 'His prophecy is his cage'] },
+    ally: { name: 'Khun Aguero Agnis', role: 'Strategist', look: 'silver-blue hair, a suit worn like armour, a clipboard and a very calm smile', desc: 'a Khun family defector and the sharpest strategist on the Floor of Tests.', style: 'Knife work and light-bearer skills — wins fights before they start.', weak: ['Paranoid', 'Would burn the Tower for his friends'], emotion: 'composed', relation: 'Ally' },
+    extras: [
+      { name: 'Rak Wraithraiser', role: 'Spear Bearer', desc: 'Rak — a huge crocodile-like Hunter who calls everyone his prey and fights like a landslide.', style: 'Spear and raw strength.', weak: ['Rushes in first', 'Terrible at hiding'], emotion: 'eager', relation: 'Ally', threat: 7, affinity: 24, note: 'Turns a standoff into a chase.' },
+      { name: 'Yuri Zahard', role: 'Ranker', desc: 'Yuri Zahard — a princess of Jahad with a sword as tall as she is and a temper to match.', style: 'Black March sword — overwhelming, fast, joyful violence.', weak: ['Reckless', 'Bored easily'], emotion: 'grinning', relation: 'Ally', threat: 9, affinity: 20, note: 'Cuts through the test rules and hands the lead a problem.' },
+      { name: 'Endorsi Jahad', role: 'Princess', desc: 'Endorsi — a Jahad princess climbing for her own freedom, charming and entirely willing to cheat.', style: 'Bong-bong teleportation and hand-to-hand.', weak: ['Pride', 'Hates being pitied'], emotion: 'amused', relation: 'Rival', threat: 7, affinity: 4, note: 'Proposes an alliance with strings attached.' },
+      { name: 'Rachel', role: 'Regular', desc: 'Rachel — a gentle-faced girl from Bam\'s past who will do anything to see the stars.', style: 'No real combat — uses people, rules and Umbrella tricks.', weak: ['Physically weak', 'Her envy consumes her'], emotion: 'soft', relation: 'Cautious', threat: 4, affinity: -10, note: 'Smiles at the lead in a way that never reaches her eyes.' }
+    ],
+    love: { name: 'Endorsi Jahad', role: 'Princess', look: 'long hair, a Jahad princess\'s horned hairpin, stylish and dangerous', emotion: 'amused', partner: 'Twenty-Fifth Bam' }
+  },
+  {
+    name: "Omniscient Reader's Viewpoint", source: 'Manhwa (Webnovel)', genre: 'Apocalyptic meta-fantasy',
+    power: 'The Star Stream scenarios: coins, Stigmata and skills bought from Dokkaebi; Kim Dokja\'s exclusive skill [Omniscient Reader\'s Viewpoint] lets him read the minds of characters who have a "character" role in the story he read.',
+    timeline: 'Scenario 1: the subway train stops and the Star Stream begins; only Kim Dokja knows how the story ends.',
+    tone: 'Seinen / Noir — apocalyptic scenarios, cold arithmetic of survival, found family, brutal consequences.',
+    art: 'manhwa webtoon style, broken Seoul skyline, blue Star Stream windows, dark dungeons, dramatic ink',
+    loc: ['a stalled subway car on Line 3', 'Geumho Station', 'the ruined bridge over the Han River', 'Dongmyo Station', 'the platform where Scenario 1 began'],
+    times: ['7:00 PM, the last commute', 'Midnight under the Star Stream', 'Before the next scenario window'],
+    openTitle: 'The Subway Where the World Ended',
+    names: ["omniscient reader's viewpoint", 'omniscient reader', 'orv'],
+    factions: [
+      { name: 'Kim Dokja\'s Company', goal: 'Clear every scenario with as few deaths as possible.', disposition: 'Watching', description: 'Dokja\'s makeshift nebula of misfits and powerhouses.' },
+      { name: 'the Star Stream Dokkaebi', goal: 'Run the scenarios for entertainment and keep the coins flowing.', disposition: 'Neutral', description: 'The stream\'s mischievous administrators and broadcasters.' },
+      { name: 'the Salvation Church', goal: 'Bring about the end under their own prophet.', disposition: 'Hostile', description: 'A cult that believes the apocalypse is salvation.' },
+      { name: 'Asgard Nebula', goal: 'Claim the story\'s finale for their own myth.', disposition: 'Wary', description: 'A great nebula of myth-grade constellations.' }
+    ],
+    protag: { name: 'Kim Dokja', look: 'thin, pale, black hair, a cheap coat and a reader\'s stillness', desc: 'the host world\'s own hero — the only reader who finished the novel and now treats the apocalypse like a text he can out-think.', style: 'No raw power — uses skills, contracts, the Viewpoint and other people\'s strengths like pieces on a board.', weak: ['Physically fragile', 'Lies to protect people and calls it strategy', 'Cannot let Yoo Joonghyuk die'] },
+    antag: { name: 'Yoo Joonghyuk', look: 'tall, black coat, a broken sword, eyes that have watched the world end more times than anyone knows', desc: 'the host world\'s main antagonist and rival — the regressor protagonist of the novel, who trusts no one and is used to doing everything alone.', style: 'Swordsmanship and regression — Breaking the Sky Swordsmanship, fast and merciless.', weak: ['Trusts nobody', 'Has lived the same tragedy too many times'] },
+    ally: { name: 'Han Sooyoung', role: 'Ally', look: 'long black hair, a writer\'s smirk, a phone in one hand and a stolen skill in the other', desc: 'a sharp-tongued writer who turns out to know more about the story than she should.', style: 'Avatar skill — clones and tricks, fights with words first.', weak: ['Acts on impulse', 'Hides her real motives'], emotion: 'wry', relation: 'Ally' },
+    extras: [
+      { name: 'Jung Heewon', role: 'Swordswoman', desc: 'Jung Heewon — a former soldier turned judge of the apocalypse, with a blade and an unbreakable sense of right.', style: 'Sword of Judgement — fast, clean, decisive.', weak: ['Rushes to protect people', 'Blames herself for every loss'], emotion: 'steady', relation: 'Ally', threat: 7, affinity: 22, note: 'Saves a stranger the lead was about to use.' },
+      { name: 'Lee Hyunsung', role: 'Shield Bearer', desc: 'Lee Hyunsung — a big, kind soldier who becomes the company\'s shield.', style: 'Shield and steel — holds the line.', weak: ['Too gentle for the scenarios', 'Doubts himself'], emotion: 'earnest', relation: 'Ally', threat: 5, affinity: 26, note: 'Offers to cover the lead\'s retreat.' },
+      { name: 'Yoo Sangah', role: 'Ally', desc: 'Yoo Sangah — a composed office worker who learns the scenarios faster than she lets on.', style: 'Support skills, languages and a quick mind.', weak: ['Not a natural fighter', 'Keeps giving people the benefit of the doubt'], emotion: 'calm', relation: 'Cautious', threat: 3, affinity: 20, note: 'Notices the one lie in the lead\'s story.' },
+      { name: 'Shin Yoosung', role: 'Summoner', desc: 'Shin Yoosung — a young summoner with a monster\'s soul and a child\'s courage.', style: 'Summoning — the Chimera and beasts.', weak: ['Too trusting', 'Scared of being left behind'], emotion: 'bright', relation: 'Ally', threat: 5, affinity: 24, note: 'Attaches herself to the lead after one act of kindness.' }
+    ],
+    love: { name: 'Yoo Sangah', role: 'Ally', look: 'long hair, office blazer, calm eyes and a steady voice', emotion: 'calm', partner: 'Kim Dokja' }
+  },
+  {
+    name: 'Lookism', source: 'Manhwa (Webtoon)', genre: 'School & street fighting / social drama',
+    power: 'No supernatural powers except Daniel Park\'s two bodies: his original overweight body and the tall, handsome, athletic body he wakes in. Everything else is weight classes, technique and the real fighting crews of Seoul.',
+    timeline: 'Early Lookism: Daniel transfers to Jae Won High School in the perfect body and gets pulled into the school\'s hierarchy and the Big Four crews.',
+    tone: 'Seinen / Noir — brutal brawls, status and money, body image, loyal friendships, grounded consequences.',
+    art: 'manhwa webtoon style, tall urban Seoul, sharp jawlines, dynamic impact frames, clean ink',
+    loc: ['Jae Won High School', 'the convenience store where Daniel works', 'the Big Deal nightclub', 'a stairwell behind the old district', 'the hospital corridor'],
+    times: ['After school, 5:30 PM', 'Late shift, 11:45 PM', 'Before the first bell'],
+    openTitle: 'Two Bodies, One Name',
+    names: ['lookism'],
+    factions: [
+      { name: 'Jae Won High School', goal: 'Keep the school\'s pecking order and its reputation intact.', disposition: 'Wary', description: 'Daniel\'s new school, ruled by reputation and fists.' },
+      { name: 'Burn Knuckles', goal: 'Protect their own and stand against the bigger crews.', disposition: 'Neutral', description: 'Vasco\'s crew from the old neighbourhood.' },
+      { name: 'Big Deal', goal: 'Run Seoul\'s nightlife and settle every dispute with their fists.', disposition: 'Hostile', description: 'Jake Kim\'s powerful crew of street fighters.' },
+      { name: 'Hostel', goal: 'Protect runaway kids and answer to nobody.', disposition: 'Wary', description: 'Eli Jang\'s crew of strays.' },
+      { name: 'Workers', goal: 'Unify the crews under one boss.', disposition: 'Hostile', description: 'An emerging organisation built on fear and money.' }
+    ],
+    protag: { name: 'Daniel Park', look: 'a tall, strikingly handsome young man with sharp eyes — and an ordinary overweight boy underneath the same name', desc: 'the host world\'s own hero — a bullied transfer student who suddenly wakes in a second, perfect body and learns that looks are their own kind of weapon.', style: 'Copycat fighting — learns from every opponent and uses their own style against them.', weak: ['Still insecure underneath the looks', 'Protects friends before himself', 'Freezes when someone sees the real him'] },
+    antag: { name: 'Jake Kim', look: 'broad shoulders, slicked hair, a black suit jacket over a white tee, an easy grin before the violence', desc: 'the host world\'s main antagonist — the young boss of Big Deal, loyal to his crew and willing to break anyone for it.', style: 'Boxing brawls and raw strength — walks through punches to land his own.', weak: ['His crew is his whole heart', 'Underestimates people he pities'] },
+    ally: { name: 'Vasco', role: 'Burn Knuckles Leader', look: 'a big, buzz-cut boy with an open face, a school jacket and knuckles taped before the fight', desc: 'the big-hearted leader of Burn Knuckles who decides Daniel is his friend and protects him like a brother.', style: 'Street brawling and grappling — pure heart and heavy hands.', weak: ['Too trusting', 'Fights on emotion'], emotion: 'earnest', relation: 'Ally' },
+    extras: [
+      { name: 'Zack Lee', role: 'Rival', desc: 'Zack Lee — a hot-headed boxer from Daniel\'s old school who resents him, then cannot help respecting him.', style: 'Boxing — fast hands and a short fuse.', weak: ['Temper', 'Pride'], emotion: 'irritated', relation: 'Rival', threat: 6, affinity: -8, note: 'Starts a fight in the hallway over nothing.' },
+      { name: 'Mira Kim', role: 'Ally', desc: 'Mira Kim — Daniel\'s first friend at Jae Won, warm, sharp and unimpressed by appearances.', style: 'Never fights — talks, observes, calls for help.', weak: ['Targeted to hurt Daniel', 'Trusts too easily'], emotion: 'warm', relation: 'Ally', threat: 2, affinity: 26, note: 'Notices the lead is hiding something.' },
+      { name: 'Jay Hong', role: 'Ally', desc: 'Jay Hong — a calm, playful strategist with the money and the training to back his friends.', style: 'Taekwondo and judo — elegant, precise, confident.', weak: ['Treats fights like games', 'Overconfident'], emotion: 'playful', relation: 'Ally', threat: 6, affinity: 18, note: 'Makes a deal that sounds like a joke.' },
+      { name: 'Eli Jang', role: 'Hostel Leader', desc: 'Eli Jang — the leader of Hostel, quiet and protective, a stray who became a big brother.', style: 'Brawling and animal instincts — relentless once his kids are threatened.', weak: ['Protects Hostel at any cost', 'Self-sacrificing'], emotion: 'guarded', relation: 'Cautious', threat: 7, affinity: 0, note: 'Steps between the lead and a kid in trouble.' }
+    ],
+    love: { name: 'Mira Kim', role: 'Ally', look: 'long hair, school uniform, warm eyes and a dry smile', emotion: 'warm', partner: 'Daniel Park' }
+  },
+  {
+    name: 'The God of High School', source: 'Manhwa (Webtoon)', genre: 'Martial arts fantasy / tournament',
+    power: 'Taekkyeon, Renewal (physical strengthening) and Charyeok — borrowed power drawn from a contracted god or historical figure. The GOH tournament grants any wish to its winner.',
+    timeline: 'Early GOH: Jin Mori enters the God of High School tournament chasing a prize and finds old gods and old enemies at the table.',
+    tone: 'Seinen / Noir — absurd martial arts, high-stakes tournament politics, sudden tragedy.',
+    art: 'manhwa webtoon style, dynamic action lines, vibrant energy, celestial lighting, sharp ink',
+    loc: ['the GOH tournament arena', 'the Seoul preliminary stage', 'a rooftop above the arena', 'the hospital where Taejin is kept', 'the sky above the Tower of the Sage'],
+    times: ['Tournament morning', 'The night before the finals', 'Final bell, 8:00 PM'],
+    openTitle: 'The Tournament Opens',
+    names: ['god of high school', 'the god of high school'],
+    factions: [
+      { name: 'the GOH Tournament', goal: 'Crown the strongest high-school fighter and grant one wish.', disposition: 'Neutral', description: 'The national tournament that gathers the best young fighters in Korea.' },
+      { name: 'the Six', goal: 'Enforce the Heavenly Realm\'s balance by any means.', disposition: 'Wary', description: 'Mubong Park\'s circle of elite fighters.' },
+      { name: 'Nox', goal: 'Resurrect the demon king and overturn the world.', disposition: 'Hostile', description: 'A cult of Charyeok users serving the old powers.' },
+      { name: 'the Heavenly Realm', goal: 'Keep the gods\' authority over the mortal world.', disposition: 'Wary', description: 'The realm of the divine powers behind the tournament.' }
+    ],
+    protag: { name: 'Jin Mori', look: 'spiky dark hair, a red tracksuit, a huge grin and a monkey-like love of a good fight', desc: 'the host world\'s own hero — a cheerful martial artist raised by his grandfather, chasing the tournament\'s wish to save him.', style: 'Taekkyeon and the Monkey King\'s staff — acrobatic kicks, endless stamina.', weak: ['Naive outside a fight', 'Goes easy until someone hurts his friends', 'Loses himself when the Monkey King\'s power wakes'] },
+    antag: { name: 'Mubong Park', look: 'a tall, handsome man in a white coat, a gentle smile and eyes that have already decided who lives', desc: 'the host world\'s main antagonist — leader of the Six, who will sacrifice anything to keep the world safe on his terms.', style: 'Renewal and Charyeok — overwhelming speed and borrowed divine power.', weak: ['Believes his own righteousness', 'Cannot tolerate losing control'] },
+    ally: { name: 'Han Daewi', role: 'Ally', look: 'a tall, quiet fighter with sharp eyes, school uniform and a boxer\'s bandaged hands', desc: 'a serious, loyal fighter who enters the tournament to save his sick friend.', style: 'Karate and Charyeok — disciplined, heavy strikes.', weak: ['Too serious', 'Carries his friend\'s illness like a debt'], emotion: 'steady', relation: 'Ally' },
+    extras: [
+      { name: 'Yu Mira', role: 'Rival', desc: 'Yu Mira — a swordswoman and judge\'s daughter who fights with a wooden sword and a code of honour.', style: 'Moonlight Sword — a graceful wooden blade.', weak: ['Pride in fair fights', 'Hides her feelings'], emotion: 'composed', relation: 'Rival', threat: 7, affinity: 12, note: 'Challenges the lead to a duel for information.' },
+      { name: 'Taejin Jin', role: 'Parent', desc: 'Taejin Jin — Mori\'s grandfather, the Monkey King in hiding, held captive for the power he carries.', style: 'The original Monkey King\'s staff and strength.', weak: ['Weakened by captivity', 'His grandson is his weakness'], emotion: 'weary', relation: 'Ally', threat: 9, affinity: 10, note: 'Sends a warning through a broken window.' },
+      { name: 'Ilpyo Park', role: 'Rival', desc: 'Ilpyo Park — a quiet, fox-eyed fighter who plays every match like a chess endgame.', style: 'Nine-Tails Charyeok — illusions and precise counters.', weak: ['Overplans', 'Hides his injuries'], emotion: 'calm', relation: 'Rival', threat: 7, affinity: 0, note: 'Proposes a temporary alliance.' },
+      { name: 'Baek Seungchul', role: 'Referee', desc: 'Baek Seungchul — the tournament\'s stoic referee, who knows exactly how much blood the rules allow.', style: 'Rules and authority — a sword when needed.', weak: ['Bound by the tournament\'s rules', 'Protects the audience first'], emotion: 'stern', relation: 'Neutral', threat: 6, affinity: 0, note: 'Warns the lead that the rules can only protect so much.' }
+    ],
+    love: { name: 'Yu Mira', role: 'Swordswoman', look: 'long dark hair, a school uniform, a wooden sword slung across her back', emotion: 'composed', partner: 'Jin Mori' }
+  }
+  ,
+  {
+    name: 'Naruto', source: 'Anime / Manga', genre: 'Ninja action / shinobi warfare',
+    power: 'Chakra — molded from physical and spiritual energy. Ninjutsu, taijutsu, genjutsu, kekkei genkai, summoning contracts and tailed-beast jinchuriki; every big technique has a chakra cost and hand seals.',
+    timeline: 'Part I, Chunin Exams era: Naruto Uzumaki is a loud Genin of Team 7 under Kakashi Hatake, and Orochimaru has just marked Sasuke with the Curse Mark.',
+    tone: 'Seinen / Noir — ninja warfare, child soldiers, betrayal and loyalty, brutal consequences.',
+    art: 'anime cel style, Hidden Leaf Village rooftops, kunai and hand seals, chakra glow, dynamic action lines',
+    loc: ['the Hidden Leaf Village training grounds', 'the Chunin Exams Forest of Death', 'Ichiraku Ramen', 'the Hokage\'s office', 'the Valley of the End'],
+    times: ['Dawn over the village', 'Midday, the exam bell', 'Night on the rooftop'],
+    openTitle: 'The Exam Bell Tolls',
+    names: ['naruto', 'naruto shippuden', 'hidden leaf'],
+    factions: [
+      { name: 'Konohagakure (Hidden Leaf)', goal: 'Protect the village and its Will of Fire at any cost.', disposition: 'Wary', description: 'The Leaf Village and its shinobi, still healing from the Nine-Tails attack.' },
+      { name: 'Akatsuki', goal: 'Capture every tailed beast and reshape the world through pain.', disposition: 'Hostile', description: 'S-rank missing-nin in black cloaks with red clouds.' },
+      { name: 'Sunagakure (Hidden Sand)', goal: 'Survive as a great village after losing its Kazekage.', disposition: 'Neutral', description: 'The Sand Village, ally and rival of the Leaf.' },
+      { name: 'Orochimaru\'s forces', goal: 'Master every jutsu and destroy the Leaf.', disposition: 'Hostile', description: 'The snake sannin\'s hidden bases and cursed followers.' }
+    ],
+    protag: { name: 'Naruto Uzumaki', look: 'spiky blond hair, whisker marks on both cheeks, an orange jumpsuit and a headband worn crooked', desc: "the host world's own hero — the jinchuriki of the Nine-Tails, loud, stubborn and desperate to be acknowledged by his village.", style: 'Shadow Clones and Rasengan — overwhelming numbers and a brawler\'s unpredictability.', weak: ['Reckless', 'Chakra control is poor', 'The Nine-Tails feeds on his anger'] },
+    antag: { name: 'Orochimaru', look: 'long black hair, pale snake-like skin, yellow eyes and a long tongue, a thick rope belt on a grey kimono', desc: "the host world's main antagonist — a sannin turned immortal hunter who wants Sasuke's body and the Leaf's destruction.", style: 'Snake summons, forbidden jutsu, body possession — fights dirty and from a distance.', weak: ['Arrogant about his immortality', 'Obsessed with the Sharingan'] },
+    ally: { name: 'Sakura Haruno', role: 'Teammate', look: 'pink hair, red forehead protector as a headband, a kunai pouch and a furious frown', desc: 'Team 7\'s kunoichi, book-smart and brave, with perfect chakra control she is only beginning to use.', style: 'Basic taijutsu and trap-setting now — a medical-nin\'s strength later.', weak: ['Still green in real combat', 'Freezes when Sasuke is in danger'], emotion: 'determined', relation: 'Ally' },
+    extras: [
+      { name: 'Sasuke Uchiha', role: 'Rival', desc: 'Sasuke Uchiha — the last Uchiha, cold and brilliant, driven by revenge against his brother Itachi.', style: 'Sharingan, Chidori and fire style — precise, fast, lethal.', weak: ['Consumed by hatred', 'Curse Mark corrodes him'], emotion: 'cold', relation: 'Rival', threat: 8, affinity: -12, note: 'Refuses to back down in front of the lead.' },
+      { name: 'Kakashi Hatake', role: 'Squad Captain', desc: 'Kakashi Hatake — the Copy Ninja, one visible eye and a book he reads mid-battle.', style: 'Sharingan, Lightning Blade and a thousand copied jutsu.', weak: ['Chakra drain from the Sharingan', 'Too soft on his students'], emotion: 'lazy', relation: 'Cautious', threat: 9, affinity: 6, note: 'Tests the lead with a bell test.' },
+      { name: 'Gaara', role: 'Rival', desc: 'Gaara of the Sand — the Sand Village\'s jinchuriki, ringed eyes, a gourd on his back and a sand mother who never lets him sleep.', style: 'Sand manipulation — absolute defence and crushing offence.', weak: ['Fragile sleep-deprived mind', 'Shukaku stirs when he panics'], emotion: 'empty', relation: 'Rival', threat: 8, affinity: -20, note: 'Sand moves before he does.' },
+      { name: 'Jiraiya', role: 'Sannin', desc: 'Jiraiya — the Toad Sage, a perverted old master with white spiky hair and a scroll on his back.', style: 'Rasengan, toad summons, sealing and sage arts.', weak: ['A fool for a pretty face', 'Protects his students over himself'], emotion: 'boisterous', relation: 'Ally', threat: 9, affinity: 14, note: 'Offers training with a price attached.' }
+    ],
+    love: { name: 'Hinata Hyuga', role: 'Hyuga Heiress', look: 'long dark indigo hair, pale lavender eyes, a puffy cream jacket and hands clasped in front of her', emotion: 'shy', partner: 'Naruto Uzumaki' }
+  },
+  {
+    name: 'One Piece', source: 'Anime / Manga', genre: 'Pirate adventure / epic fantasy',
+    power: 'Haki (Observation, Armament, Conqueror), Devil Fruits that grant powers at the cost of the sea, the Six Powers of Rokushiki, and the raw physics of the Grand Line.',
+    timeline: 'East Blue to early Grand Line: Monkey D. Luffy is gathering his crew and chasing the One Piece, while the Marines and the Warlords hunt him.',
+    tone: 'Seinen / Noir — pirate freedom, found family, brutal regimes and the price of a dream.',
+    art: 'anime cel style, bright Grand Line seas, pirate ships, exaggerated expressive faces, ink-outlined action',
+    loc: ['the Thousand Sunny deck', 'a port town on the Grand Line', 'the Marine battleship deck', 'a lawless island market', 'the sea under a storm sky'],
+    times: ['Sunrise over the bow', 'The night watch', 'Mid-storm, three bells'],
+    openTitle: 'The Flag That Would Not Fall',
+    names: ['one piece'],
+    factions: [
+      { name: 'Straw Hat Pirates', goal: 'Reach Laugh Tale, find the One Piece and make Luffy the Pirate King.', disposition: 'Watching', description: 'Luffy\'s small, chaotic crew and their ship the Thousand Sunny.' },
+      { name: 'the Marines', goal: 'Enforce "absolute justice" across the seas.', disposition: 'Hostile', description: 'The World Government\'s navy, from corrupt captains to true believers.' },
+      { name: 'the Seven Warlords of the Sea', goal: 'Keep their immunity by hunting pirates for the Government.', disposition: 'Wary', description: 'State-sanctioned pirates who answer to no one else.' },
+      { name: 'the Four Emperors', goal: 'Rule the New World and hold the road to the One Piece.', disposition: 'Wary', description: 'The strongest pirates alive and their empires.' }
+    ],
+    protag: { name: 'Monkey D. Luffy', look: 'straw hat, red vest, blue shorts, sandals, a huge scar under his left eye and a grin wider than the horizon', desc: "the host world's own hero — a rubber-bodied captain who will be Pirate King or die grinning.", style: 'Gum-Gum fruit, later Haki — reckless stretching brawls and impossible willpower.', weak: ['Cannot swim', 'Idiotically trusting', 'Rushes in without a plan'] },
+    antag: { name: 'Marshall D. Teach', look: 'a huge bearded man with missing teeth, a dark captain\'s coat and a jug in one hand', desc: "the host world's main antagonist — Blackbeard, the pirate who believes a man's dream never ends and will betray anyone to reach the top.", style: 'Dark-Dark fruit and Quake-Quake fruit — gravity and earthquakes, brutal and opportunistic.', weak: ['Overconfident', 'His crew is loyal only to gain'] },
+    ally: { name: 'Roronoa Zoro', role: 'Swordsman', look: 'green hair, three swords, one eye scarred shut, a black bandana tied on his arm', desc: 'the Straw Hats\' first crewmate and future World\'s Greatest Swordsman, with a terrible sense of direction and iron loyalty.', style: 'Three-Sword Style — one-hit finishers and Haki-coated blades.', weak: ['Cannot find his way out of a corridor', 'Takes the heaviest pain for the crew'], emotion: 'stoic', relation: 'Ally' },
+    extras: [
+      { name: 'Nami', role: 'Navigator', desc: 'Nami — the crew\'s navigator, a clever thief with an orange-haired temper and a map of every sea in her head.', style: 'Clima-Tact weather attacks and a staff; not a front-line fighter.', weak: ['Fear of being poor again', 'Soft heart under the greed'], emotion: 'wry', relation: 'Ally', threat: 4, affinity: 22, note: 'Charges the lead a fee for a safe route.' },
+      { name: 'Sanji', role: 'Cook', desc: 'Sanji — the Straw Hats\' chef, a sharp-suited smoker who fights only with his legs and worships every woman he meets.', style: 'Black Leg Style — blazing kicks, sky-walk and Observation Haki.', weak: ['Never hits a woman', 'Smoker\'s temper'], emotion: 'smooth', relation: 'Ally', threat: 7, affinity: 18, note: 'Feeds the lead first, then asks questions.' },
+      { name: 'Nico Robin', role: 'Archaeologist', desc: 'Nico Robin — the only survivor who can read Poneglyphs, calm, dark-haired and quietly terrifying.', style: 'Hana-Hana fruit — multiplied limbs and assassination holds.', weak: ['Her past is a target on her back', 'Keeps people at arm\'s length'], emotion: 'calm', relation: 'Cautious', threat: 7, affinity: 8, note: 'Recognises the lead from a history that should not exist.' },
+      { name: 'Shanks', role: 'Emperor', desc: 'Shanks — the red-haired Emperor who gave Luffy his hat, a one-armed swordsman with Conqueror\'s Haki.', style: 'Gryphon and pure Haki — ends fights before they begin.', weak: ['Refuses to act until the world forces him', 'Protects the weak first'], emotion: 'easy', relation: 'Neutral', threat: 10, affinity: 12, note: 'Looks at the lead and laughs like he knows something.' }
+    ],
+    love: { name: 'Nami', role: 'Navigator', look: 'long orange hair, a striped top and jeans, a Log Pose on her wrist and sharp brown eyes', emotion: 'wry', partner: 'Monkey D. Luffy' }
+  },
+  {
+    name: 'Jujutsu Kaisen', source: 'Anime / Manga', genre: 'Modern dark fantasy / exorcism action',
+    power: 'Cursed energy born from human negative emotion; jujutsu techniques, cursed tools, Simple Domain, Domain Expansion and binding vows that trade restriction for power.',
+    timeline: 'Early Jujutsu Kaisen: Yuji Itadori swallows Sukuna\'s finger and is enrolled at Tokyo Jujutsu High under Satoru Gojo, with a death sentence hanging over him.',
+    tone: 'Seinen / Noir — body horror curses, brutal fights, gallows humour, sudden grief.',
+    art: 'anime cel style, dark Tokyo alleys, cursed spirits, purple and black energy, sharp impact frames',
+    loc: ['Tokyo Jujutsu High grounds', 'a derelict school building at night', 'a Shibuya backstreet', 'the morgue beneath the school', 'the detention centre where a curse nests'],
+    times: ['Late evening, 9:15 PM', 'Before dawn, 4:30 AM', 'After the mission, 1:00 AM'],
+    openTitle: 'The Finger in the Wrapper',
+    names: ['jujutsu kaisen', 'jjk'],
+    factions: [
+      { name: 'Tokyo Jujutsu High', goal: 'Exorcise curses and train the next generation of sorcerers.', disposition: 'Wary', description: 'Gojo\'s school and its small, lethal student body.' },
+      { name: 'Kyoto Jujutsu High', goal: 'Preserve traditional jujutsu values and win the exchange event.', disposition: 'Neutral', description: 'The conservative sister school and its proud students.' },
+      { name: 'the Zenin Clan', goal: 'Rule jujutsu society through bloodline and technique.', disposition: 'Hostile', description: 'One of the three great clans, cruel to its own.' },
+      { name: 'cursed spirit factions', goal: 'Feed on humanity and, under Mahito, erase it.', disposition: 'Hostile', description: 'Special-grade curses born from human fear and hate.' }
+    ],
+    protag: { name: 'Yuji Itadori', look: 'spiky pink hair, school uniform, a hoodie, a bandage over one eye and an open, honest face', desc: "the host world's own hero — a ridiculously athletic student who swallowed a cursed finger to save a friend and now shares his body with the King of Curses.", style: 'Divergent Fist and raw physicality — a brawler who lands a second delayed impact.', weak: ['His body is Sukuna\'s vessel and a death sentence', 'Too quick to sacrifice himself', 'No real cursed technique of his own yet'] },
+    antag: { name: 'Ryomen Sukuna', look: 'four arms and two faces in his true form; in Yuji\'s body, black tattoo-like marks and a second set of eyes', desc: "the host world's main antagonist — the King of Curses, who lives inside the lead's body and waits for the moment to take it.", style: 'Cleave, Dismantle and a shrine-like Domain — invisible slashes that cut anything.', weak: ['Bound by the vessel\'s body and binding vows', 'Utterly arrogant'] },
+    ally: { name: 'Megumi Fushiguro', role: 'Teammate', look: 'spiky black hair, dark uniform, a permanent scowl and a shikigami shadow at his feet', desc: 'a serious first-year sorcerer from the Zenin line who hides his kindness under a scowl.', style: 'Ten Shadows Technique — Divine Dogs, Nue, and eventually stronger shikigami.', weak: ['His self-worth is tied to his sister', 'Considers himself expendable'], emotion: 'guarded', relation: 'Ally' },
+    extras: [
+      { name: 'Nobara Kugisaki', role: 'Teammate', desc: 'Nobara Kugisaki — a sharp-tongued first-year from the countryside, all attitude and a hammer full of nails.', style: 'Straw Doll Technique — resonance and hairpin nails at range.', weak: ['Rushes into fights', 'Hates being underestimated'], emotion: 'fierce', relation: 'Ally', threat: 6, affinity: 20, note: 'Picks a fight with the lead before asking their name.' },
+      { name: 'Satoru Gojo', role: 'Teacher', desc: 'Satoru Gojo — the strongest sorcerer alive, white hair, a blindfold, and the flippant calm of someone who has never lost.', style: 'Limitless and Six Eyes — teleportation, infinity, Domain Expansion.', weak: ['Arrogance', 'His students are his blind spot'], emotion: 'playful', relation: 'Cautious', threat: 10, affinity: 10, note: 'Pops up out of nowhere and offers a "fun" test.' },
+      { name: 'Mahito', role: 'Special-Grade Curse', desc: 'Mahito — a patchwork cursed spirit born of human hatred and fear, playful in the worst way.', style: 'Idle Transfiguration — reshapes souls with a touch.', weak: ['Inexperienced against real sorcerers at first', 'Reckless curiosity'], emotion: 'gleeful', relation: 'Enemy', threat: 8, affinity: -40, note: 'Touches a stranger\'s shoulder and smiles.' },
+      { name: 'Kento Nanami', role: 'Grade 1 Sorcerer', desc: 'Kento Nanami — a tired ex-salaryman sorcerer in a tan suit and dotted tie, dutiful to the point of martyrdom.', style: 'Ratio Technique — a weak point at 7:3 and a blunt blade.', weak: ['Overworks himself', 'Stays behind for the kids'], emotion: 'weary', relation: 'Ally', threat: 8, affinity: 12, note: 'Hands the lead a business card and a warning.' }
+    ],
+    love: { name: 'Nobara Kugisaki', role: 'Teammate', look: 'short orange-brown hair, school uniform with a skirt and tights, a hammer at her belt', emotion: 'fierce', partner: 'Yuji Itadori' }
+  },
+  {
+    name: 'Demon Slayer', source: 'Anime / Manga', genre: 'Taisho-era dark fantasy / demon hunting',
+    power: 'Total Concentration Breathing amplifies a swordsman\'s body; nichirin blades kill demons; demons wield Blood Demon Arts and regenerate unless beheaded with nichirin or burned by sunlight.',
+    timeline: 'Early Demon Slayer: Tanjiro Kamado joins the Demon Slayer Corps after his family is killed and Nezuko turned, hunting Muzan Kibutsuji.',
+    tone: 'Seinen / Noir — grief, brutal sword fights, demonic body horror, stubborn hope.',
+    art: 'anime cel style, Taisho-era Japan, misty mountains, water and flame breathing effects, sharp ink',
+    loc: ['a snowbound mountain village', 'the wisteria house', 'a misty forest at dusk', 'the Final Selection mountain', 'a ruined temple on the road'],
+    times: ['Dusk, the lanterns lit', 'Before sunrise, 4:10 AM', 'The night of the new moon'],
+    openTitle: 'The Breath Before the Blade',
+    names: ['demon slayer', 'kimetsu no yaiba'],
+    factions: [
+      { name: 'Demon Slayer Corps', goal: 'Protect humanity and destroy Muzan Kibutsuji.', disposition: 'Wary', description: 'An unacknowledged organisation of swordsmen and their Kasugai crows.' },
+      { name: 'the Twelve Kizuki', goal: 'Serve Muzan and hunt the Blue Spider Lily.', disposition: 'Hostile', description: 'Muzan\'s twelve strongest demons, ranked by the numbers in their eyes.' },
+      { name: 'the Hashira', goal: 'Uphold the Corps\' ideals and cut down every Upper Rank.', disposition: 'Neutral', description: 'The nine pillars of the Demon Slayer Corps.' },
+      { name: 'Muzan\'s inner circle', goal: 'Find the sun-resistant demon and rule forever.', disposition: 'Hostile', description: 'The Demon King\'s oldest and most fanatical servants.' }
+    ],
+    protag: { name: 'Tanjiro Kamado', look: 'burgundy hair, a checkered green-and-black haori, hanafuda earrings and a scar on his forehead', desc: "the host world's own hero — a kind charcoal seller's son who refuses to stop seeing the humanity in demons.", style: 'Water Breathing and Hinokami Kagura — flowing sword forms and a burning sun dance.', weak: ['Soft heart in a killing war', 'Injuries pile up', 'Protects Nezuko before himself'] },
+    antag: { name: 'Muzan Kibutsuji', look: 'a pale, elegant man in a white suit and fedora, plum-red eyes and a smile with too many teeth', desc: "the host world's main antagonist — the first demon and progenitor of every demon, a coward at heart who fears the sun.", style: 'Blood Demon Art and monstrous flesh whips — overwhelming speed, regeneration and cruelty.', weak: ['Fear of the sun', 'Paranoid and incapable of trust'] },
+    ally: { name: 'Nezuko Kamado', role: 'Sister', look: 'long black hair fading to orange, a bamboo muzzle, a pink kimono and a sleepy glare', desc: 'Tanjiro\'s little sister, turned into a demon but still protecting humans with her own hands.', style: 'Demon strength, Exploding Blood flames and a growing kicking technique.', weak: ['Sunlight and wisteria hurt her', 'Protective to a fault'], emotion: 'fierce', relation: 'Ally' },
+    extras: [
+      { name: 'Zenitsu Agatsuma', role: 'Ally', desc: 'Zenitsu Agatsuma — a yellow-haired swordsman who is all tears and screaming until he faints and Thunder Breathing takes over.', style: 'Thunder Breathing First Form — a single, blinding god-speed draw.', weak: ['Cowardly when conscious', 'Overhears everything'], emotion: 'panicked', relation: 'Ally', threat: 6, affinity: 18, note: 'Latches onto the lead and begs for protection.' },
+      { name: 'Inosuke Hashibira', role: 'Ally', desc: 'Inosuke Hashibira — a boar-headed wild child who fights with two serrated blades and no manners.', style: 'Beast Breathing — flexible, feral twin-blade attacks.', weak: ['No patience', 'Cannot read a room'], emotion: 'wild', relation: 'Ally', threat: 6, affinity: 14, note: 'Challenges the lead to a headbutt contest.' },
+      { name: 'Giyu Tomioka', role: 'Water Hashira', desc: 'Giyu Tomioka — the Water Hashira, a quiet man in a half-red haori who speaks in short sentences.', style: 'Water Breathing — Dead Calm and the Eleventh Form.', weak: ['Unapproachable', 'Carries a survivor\'s guilt'], emotion: 'stoic', relation: 'Cautious', threat: 9, affinity: 6, note: 'Steps between the lead and a demon without a word.' },
+      { name: 'Shinobu Kocho', role: 'Insect Hashira', desc: 'Shinobu Kocho — the Insect Hashira, a butterfly-haired woman with a gentle smile that never reaches her eyes.', style: 'Insect Breathing and wisteria poison — a needle-thin blade.', weak: ['Not strong enough to behead demons', 'Hides rage behind a smile'], emotion: 'smiling', relation: 'Neutral', threat: 7, affinity: 4, note: 'Offers poison and a test of the lead\'s resolve.' }
+    ],
+    love: { name: 'Kanao Tsuyuri', role: 'Demon Slayer', look: 'a butterfly hairpin, dark hair tied to one side, a quiet gaze and a sword at her hip', emotion: 'quiet', partner: 'Tanjiro Kamado' }
+  },
+  {
+    name: 'Attack on Titan', source: 'Anime / Manga', genre: 'Dark military fantasy / survival',
+    power: 'Omni-Directional Mobility gear with ultra-hard steel blades; the Nine Titans, their hardening and memories, and the truth beneath the walls.',
+    timeline: 'Year 850, just after the fall of Wall Maria: Eren Yeager joins the 104th Training Corps and the Survey Corps to reclaim the world from the Titans.',
+    tone: 'Seinen / Noir — desperate warfare, political rot, colossal dread, brutal casualties.',
+    art: 'anime cel style, colossal walls, grey skies, ODM gear wires, grim faces and blood',
+    loc: ['the top of Wall Rose', 'the 104th Training Corps barracks', 'a ruined district inside Wall Maria', 'the Survey Corps headquarters', 'the forest of giant trees'],
+    times: ['Before the expedition bell', 'Dusk on the wall', 'Three hours after the breach'],
+    openTitle: 'The Wall That Held',
+    names: ['attack on titan', 'shingeki no kyojin', 'aot'],
+    factions: [
+      { name: 'Survey Corps', goal: 'Reclaim the world beyond the walls and uncover the truth of the Titans.', disposition: 'Wary', description: 'Humanity\'s doomed vanguard, led by Erwin Smith.' },
+      { name: 'the Military Police Brigade', goal: 'Protect the interior and its comfortable elite.', disposition: 'Neutral', description: 'The branch that guards the King and avoids the front line.' },
+      { name: 'Marley', goal: 'Recover the Founding Titan and keep the Eldian threat contained.', disposition: 'Hostile', description: 'The world power beyond the sea that sends Warriors in Titan bodies.' },
+      { name: 'the Yeagerists', goal: 'Put Eldia\'s future in the hands of one man.', disposition: 'Hostile', description: 'A fanatical faction that rises around Eren\'s cause.' }
+    ],
+    protag: { name: 'Eren Yeager', look: 'dark hair, intense green eyes, a Survey Corps jacket and an Attack Titan scar across his face', desc: "the host world's own hero — a boy who swore to kill every last Titan and carries the Attack Titan's inheritance.", style: 'ODM gear and the Attack Titan — close-range brawling and regeneration in Titan form.', weak: ['Rage blinds him', 'His Titan power is a mystery he cannot control', 'Will abandon his friends for his own mission'] },
+    antag: { name: 'Reiner Braun', look: 'short blond hair, broad shoulders, a training-corps jacket and tired eyes', desc: "the host world's main antagonist — the Armored Titan, a Warrior sent to destroy the walls who has come to love the people inside them.", style: 'Armored Titan — hardened armour plates and sheer mass.', weak: ['Split loyalty tears him apart', 'Hates what he has done'] },
+    ally: { name: 'Mikasa Ackerman', role: 'Ackerman', look: 'short black hair, a red scarf, a cold stare and two blades always drawn', desc: 'Eren\'s adopted sister and the strongest soldier of her generation, with Ackerman blood and a devotion that terrifies her.', style: 'ODM gear at impossible speed and Ackerman strength — the best blade in the Corps.', weak: ['Eren is her blind spot', 'Too quick to throw herself at the enemy'], emotion: 'resolute', relation: 'Ally' },
+    extras: [
+      { name: 'Armin Arlert', role: 'Strategist', desc: 'Armin Arlert — a blond, slight boy with a mind sharper than any blade and a habit of doubting himself.', style: 'Plans, deception and the Colossal Titan\'s power later.', weak: ['Low confidence', 'Physically weak'], emotion: 'thoughtful', relation: 'Ally', threat: 4, affinity: 22, note: 'Works out the lead\'s next move before the lead does.' },
+      { name: 'Levi Ackerman', role: 'Captain', desc: 'Levi Ackerman — humanity\'s strongest soldier, short, clean-shaven, a cravat and a glare that could cut steel.', style: 'ODM gear and spinning blade attacks — flawless, economical, merciless.', weak: ['Trusts few people', 'His squad is his weakness'], emotion: 'cold', relation: 'Cautious', threat: 10, affinity: 4, note: 'Tells the lead to clean up or get out.' },
+      { name: 'Erwin Smith', role: 'Commander', desc: 'Erwin Smith — the Survey Corps commander, blond and steady, a gambler who stakes everything on the next charge.', style: 'Command and strategy — no stronger fighter than his soldiers.', weak: ['Will sacrifice soldiers for the truth', 'His own dream blinds him'], emotion: 'composed', relation: 'Neutral', threat: 6, affinity: 6, note: 'Offers the lead a place in the next expedition.' },
+      { name: 'Annie Leonhart', role: 'Warrior', desc: 'Annie Leonhart — a cold, blonde martial artist from the training corps who keeps everyone at a distance.', style: 'Female Titan — hardening, martial arts and a scream that calls Pure Titans.', weak: ['Isolated by her mission', 'Reluctant to kill'] , emotion: 'detached', relation: 'Rival', threat: 9, affinity: -14, note: 'Spares the lead once, for reasons neither admits.' }
+    ],
+    love: { name: 'Mikasa Ackerman', role: 'Soldier', look: 'short black hair, a red scarf wound tight, grey eyes and a blade in each hand', emotion: 'resolute', partner: 'Eren Yeager' }
+  },
+  {
+    name: 'My Hero Academia', source: 'Anime / Manga', genre: 'Superhero academy / shonen action',
+    power: 'Quirks — innate superpowers that strain the body; One For All stockpiles power across generations; hero society ranks and licenses Quirk use.',
+    timeline: 'Early My Hero Academia: Izuku Midoriya inherits One For All from All Might and enters Class 1-A at U.A. High while the League of Villains grows.',
+    tone: 'Seinen / Noir — hero society\'s politics, brutal villain attacks, the cost of power, real consequences.',
+    art: 'anime cel style, U.A. campus, bold hero costumes, speed lines, vivid Quirk effects',
+    loc: ['U.A. High School Class 1-A', 'the Training Ground Beta', 'the USJ facility', 'a shopping district after a villain attack', 'the school infirmary'],
+    times: ['Before homeroom, 7:50 AM', 'After the bell, 4:20 PM', 'Night patrol, 10:30 PM'],
+    openTitle: 'The Entrance Exam',
+    names: ['my hero academia', 'boku no hero academia', 'mha'],
+    factions: [
+      { name: 'U.A. High School', goal: 'Train the next generation of heroes and prove hero society still works.', disposition: 'Wary', description: 'Japan\'s top hero academy, Class 1-A and its teachers.' },
+      { name: 'the League of Villains', goal: 'Break hero society and let Shigaraki destroy what All Might built.', disposition: 'Hostile', description: 'Tomura Shigaraki\'s growing alliance of villains.' },
+      { name: 'the Hero Public Safety Commission', goal: 'Control heroes and keep society calm at any price.', disposition: 'Neutral', description: 'The government body that licenses and uses heroes.' },
+      { name: 'Shie Hassaikai', goal: 'Restore the yakuza\'s power through Overhaul\'s Quirk-erasing drugs.', disposition: 'Hostile', description: 'A yakuza syndicate led by Kai Chisaki.' }
+    ],
+    protag: { name: 'Izuku Midoriya', look: 'messy green-black hair, freckles, a bright nervous smile and a notebook full of hero notes', desc: "the host world's own hero — a Quirkless boy who inherited the greatest power and still believes saving people comes first.", style: 'One For All — stockpiled strength in his fists and legs, breaking his own bones when he overdoes it.', weak: ['His body cannot yet hold the power', 'Cries easily and thinks too much', 'Always jumps in for someone else'] },
+    antag: { name: 'Tomura Shigaraki', look: 'pale blue-grey hair, a hand over his face, red sneakers and a black hoodie with hands gripping his arms', desc: "the host world's main antagonist — All For One's successor, a decayed boy who wants to destroy everything All Might protects.", style: 'Decay — disintegrates anything he touches with five fingers, plus Nomu and the League.', weak: ['Emotionally unstable', 'His body is not ready for All For One\'s power yet'] },
+    ally: { name: 'Katsuki Bakugo', role: 'Rival', look: 'spiky ash-blond hair, red eyes, a scowl and a hero costume built for explosions', desc: 'Izuku\'s childhood friend and rival — loud, explosive and obsessed with being number one.', style: 'Explosion — nitro-sweat blasts and brutal close combat.', weak: ['Pride and temper', 'Refuses to ask for help'], emotion: 'fierce', relation: 'Rival' },
+    extras: [
+      { name: 'Ochaco Uraraka', role: 'Ally', desc: 'Ochaco Uraraka — a bubbly, practical girl who wants to become a hero to support her parents.', style: 'Zero Gravity — makes anything she touches weightless.', weak: ['Nausea when she overuses it', 'Too trusting'], emotion: 'bright', relation: 'Ally', threat: 4, affinity: 22, note: 'Bumps into the lead and floats their notebook.' },
+      { name: 'All Might', role: 'Symbol of Peace', desc: 'All Might — the skinny, coughing true form of the Symbol of Peace, still smiling through the blood.', style: 'One For All — in his hero form, overwhelming strength and speed.', weak: ['Only a few hours of hero form left', 'His old wound is killing him'], emotion: 'bright', relation: 'Neutral', threat: 10, affinity: 10, note: 'Gives the lead a smile and an impossible promise.' },
+      { name: 'Shoto Todoroki', role: 'Rival', desc: 'Shoto Todoroki — half-white, half-red hair, a burn scar over one eye and a cold, controlled stare.', style: 'Half-Cold Half-Hot — ice and fire in equal measure.', weak: ['Refuses to use his fire at first', 'Emotionally walled off'], emotion: 'cold', relation: 'Rival', threat: 8, affinity: 0, note: 'Freezes the doorway and asks the lead a blunt question.' },
+      { name: 'Himiko Toga', role: 'Villain', desc: 'Himiko Toga — a blonde girl in a school uniform with fangs and a knife, who loves people so much she wants to become them.', style: 'Transform — becomes anyone whose blood she tastes; knife work.', weak: ['Obsessive crushes', 'Reckless in a fight'], emotion: 'giddy', relation: 'Enemy', threat: 7, affinity: -36, note: 'Stares at the lead like they are a present.' }
+    ],
+    love: { name: 'Ochaco Uraraka', role: 'Ally', look: 'short brown bob, round cheeks, a school uniform and a bright smile', emotion: 'bright', partner: 'Izuku Midoriya' }
+  }
+  ,
+  {
+    name: 'Bleach', source: 'Anime / Manga', genre: 'Supernatural action / shinigami warfare',
+    power: 'Reiryoku and Reiatsu; Soul Reapers use Zanpakuto with Shikai and Bankai releases, Kido spells and Hakuda; Hollows and Arrancar use Cero and Resurreccion; Quincy use reishi bows.',
+    timeline: 'Soul Society arc: Ichigo Kurosaki invades the Soul Society with his friends to stop Rukia Kuchiki\'s execution and finds Aizen\'s betrayal.',
+    tone: 'Seinen / Noir — soul politics, blade duels, grand betrayal, brutal consequences.',
+    art: 'anime cel style, Soul Society white stone, black shihakusho, glowing Zanpakuto releases, dramatic ink',
+    loc: ['the streets of Karakura Town', 'the Seireitei\'s white walls', 'the Urahara Shop basement', 'Sokyoku Hill', 'the Senkaimon gate'],
+    times: ['Midnight, a Hollow\'s scream', 'The execution morning', 'Dusk over the Seireitei'],
+    openTitle: 'The Execution Order',
+    names: ['bleach'],
+    factions: [
+      { name: 'Gotei 13', goal: 'Protect the Soul Society and the balance of souls.', disposition: 'Wary', description: 'The thirteen Soul Reaper squads and their Captains.' },
+      { name: 'the Arrancar', goal: 'Serve Aizen and destroy the Soul Reapers.', disposition: 'Hostile', description: 'Hollows who tore off their masks to gain Shinigami powers.' },
+      { name: 'Urahara Shop', goal: 'Oppose Aizen from the shadows and arm whoever can fight.', disposition: 'Neutral', description: 'Kisuke Urahara\'s exiled shop and its hidden training ground.' },
+      { name: 'the Visored', goal: 'Survive as Hollow-masked exiles and settle old scores.', disposition: 'Neutral', description: 'Former Soul Reapers who learned to control their inner Hollows.' }
+    ],
+    protag: { name: 'Ichigo Kurosaki', look: 'spiky orange hair, a scowl, a black shihakusho and a sword taller than he is', desc: "the host world's own hero — a substitute Soul Reaper who borrowed Rukia's power and never gave it back.", style: 'Zangetsu — massive blade, Getsuga Tensho, raw speed and Hollow instinct.', weak: ['Reckless with his own life', 'His Hollow side tempts him', 'Protects everyone before himself'] },
+    antag: { name: 'Sosuke Aizen', look: 'brown hair swept back, gentle glasses, a white captain\'s haori and an utterly calm smile', desc: "the host world's main antagonist — the brilliant Captain of Squad 5 who orchestrated everything from behind his glasses.", style: 'Kyoka Suigetsu — complete hypnosis through sight; Kido and overwhelming Reiatsu.', weak: ['His arrogance makes him monologue', 'Cannot resist a perfect plan'] },
+    ally: { name: 'Rukia Kuchiki', role: 'Soul Reaper', look: 'short black hair, violet eyes, a black shihakusho and a white scarf, small and fierce', desc: 'the Soul Reaper who gave Ichigo her powers and now waits on death row for it.', style: 'Sode no Shirayuki — ice-based Zanpakuto and Kido.', weak: ['Her executioner\'s seal weakens her', 'Guilt over involving Ichigo'], emotion: 'composed', relation: 'Ally' },
+    extras: [
+      { name: 'Uryu Ishida', role: 'Rival', desc: 'Uryu Ishida — the last Quincy, bespectacled, proud and never misses a chance to be dramatic.', style: 'Quincy reishi bows and Seele Schneider.', weak: ['Pride', 'Burns his own power past his limits'], emotion: 'haughty', relation: 'Rival', threat: 7, affinity: -4, note: 'Declares the lead his rival on sight.' },
+      { name: 'Orihime Inoue', role: 'Ally', desc: 'Orihime Inoue — Ichigo\'s classmate, orange-haired, kind and stronger than anyone gives her credit for.', style: 'Shun Shun Rikka — healing and rejecting events with her hairpins.', weak: ['Naive', 'Blaming herself for being protected'], emotion: 'warm', relation: 'Ally', threat: 3, affinity: 24, note: 'Heals the lead before saying hello.' },
+      { name: 'Byakuya Kuchiki', role: 'Captain', desc: 'Byakuya Kuchiki — the cold noble Captain of Squad 6, Rukia\'s adoptive brother, bound by the law.', style: 'Senbonzakura — a thousand blade petals, Kageyoshi Bankai.', weak: ['Bound by pride and clan law', 'Holds back his true feelings'], emotion: 'cold', relation: 'Cautious', threat: 9, affinity: -8, note: 'Blocks the lead\'s path to the tower.' },
+      { name: 'Kisuke Urahara', role: 'Shopkeeper', desc: 'Kisuke Urahara — the exiled genius in a green-and-white striped hat and wooden clogs, always a step ahead.', style: 'Benihime and forbidden Kido — clever, prepared and never unarmed.', weak: ['Never tells the whole plan', 'Exiled from the Soul Society he loves'], emotion: 'cheerful', relation: 'Neutral', threat: 9, affinity: 8, note: 'Offers the lead a way into the Seireitei and a crooked smile.' }
+    ],
+    love: { name: 'Orihime Inoue', role: 'Ally', look: 'long orange hair with a flower clip, school uniform, warm brown eyes', emotion: 'warm', partner: 'Ichigo Kurosaki' }
+  },
+  {
+    name: 'Chainsaw Man', source: 'Anime / Manga', genre: 'Dark urban fantasy / devil hunters',
+    power: 'Devils are born from human fears and gain power from being feared; a devil hunter can form a contract with a devil at a price; Denji is a human-Chainsaw Devil hybrid who pulls a cord to transform.',
+    timeline: 'Part 1 early: Denji joins Public Safety under Makima with Power and Aki Hayakawa, hunting devils for money and a normal life.',
+    tone: 'Seinen / Noir — grimy, funny, brutal, sudden grief and devilish body horror.',
+    art: 'anime cel style, grimy Tokyo streets, blood and chainsaw smoke, muted colours, sharp ink',
+    loc: ['the Public Safety office in Tokyo', 'a devil-infested apartment block', 'Denji\'s cheap flat', 'a back alley behind a ramen shop', 'the train platform at night'],
+    times: ['Late night, 11:30 PM', 'Before the morning shift', 'Dusk, the streetlights flickering'],
+    openTitle: 'The Devil in the Alley',
+    names: ['chainsaw man'],
+    factions: [
+      { name: 'Public Safety Devil Hunters', goal: 'Exterminate devils and keep Tokyo\'s fear contained.', disposition: 'Wary', description: 'The government hunter organisation and Makima\'s Special Division 4.' },
+      { name: 'the Four Horsemen', goal: 'Bring about the apocalypse in their own image.', disposition: 'Hostile', description: 'War, Famine, Pestilence and Death — devils of the end.' },
+      { name: 'the Gun Devil\'s contractors', goal: 'Profit from the Gun Devil\'s flesh and power.', disposition: 'Hostile', description: 'Yakuza and foreign agents who trade in devil contracts.' },
+      { name: 'the Yakuza', goal: 'Control the streets and every devil-flesh deal in them.', disposition: 'Hostile', description: 'Organised crime that uses devil contracts as muscle.' }
+    ],
+    protag: { name: 'Denji', look: 'messy blond hair, tired eyes, a cheap shirt and a starter cord in his chest', desc: "the host world's own hero — a broke devil hunter raised by debt, who just wants to eat bread, sleep and be loved.", style: 'Chainsaw hybrid — pulls the cord, becomes a chainsaw-headed monster with blades from his arms.', weak: ['Terrible judgment', 'Driven by hunger and loneliness', 'Easily manipulated by affection'] },
+    antag: { name: 'Makima', look: 'a calm woman in a white shirt and black tie, braided red hair, golden eyes that never blink', desc: "the host world's main antagonist — the Control Devil, leader of Special Division 4, who owns everyone around her and smiles while she does it.", style: 'Control of anyone she deems lesser — absolute domination, plus her contract with the Prime Minister.', weak: ['Cannot control those she considers equal', 'Her obsession with Chainsaw Man blinds her'] },
+    ally: { name: 'Aki Hayakawa', role: 'Teammate', look: 'a topknot, a black suit, a cigarette and a quiet, tired scowl', desc: 'the senior hunter of Special Division 4 who hates devils and works with them anyway to avenge his family.', style: 'Fox Devil contract and sword work — precise and self-destructive.', weak: ['Driven by revenge', 'Smokes and pushes people away'], emotion: 'guarded', relation: 'Ally' },
+    extras: [
+      { name: 'Power', role: 'Ally', desc: 'Power — the Blood Fiend, loud, selfish and oddly loyal, with horns and a cat named Meowy.', style: 'Blood manipulation — weapons made from her own blood.', weak: ['Dumb as a bag of hammers', 'Driven by fear and greed'], emotion: 'loud', relation: 'Ally', threat: 6, affinity: 18, note: 'Steals the lead\'s food and demands a fight.' },
+      { name: 'Kishibe', role: 'Captain', desc: 'Kishibe — the scarred, hard-drinking veteran of the Tokyo Special Division, the strongest normal hunter alive.', style: 'Knife work and devil contracts — utterly fearless.', weak: ['Half-drunk most days', 'Expects everyone to die'], emotion: 'grim', relation: 'Neutral', threat: 8, affinity: 2, note: 'Tosses the lead a knife and a bottle.' },
+      { name: 'Himeno', role: 'Ally', desc: 'Himeno — Aki\'s cheerful, hard-drinking partner with an eyepatch and a dangerous smile.', style: 'Ghost Devil contract — a spectral hand that crushes.', weak: ['Drinks too much', 'Dies for the job'], emotion: 'cheerful', relation: 'Ally', threat: 5, affinity: 12, note: 'Flirts with the lead and offers a drink.' },
+      { name: 'Hirofumi Yoshida', role: 'Rival', desc: 'Hirofumi Yoshida — a calm, polite student who is also a private devil hunter with the Octopus Devil.', style: 'Octopus Devil contract — tentacles from anywhere.', weak: ['Hides his motives', 'Works for the highest bidder'], emotion: 'polite', relation: 'Cautious', threat: 6, affinity: 0, note: 'Sits next to the lead and says he is watching.' }
+    ],
+    love: { name: 'Makima', role: 'Special Division 4 Leader', look: 'braided red hair, a white shirt and black tie, a calm smile and golden eyes', emotion: 'serene', partner: 'Denji' }
+  },
+  {
+    name: 'Hunter x Hunter', source: 'Anime / Manga', genre: 'Adventure / martial arts fantasy',
+    power: 'Nen — aura control through Ten, Zetsu, Ren and Hatsu, with six categories (Enhancer, Transmuter, Emitter, Conjurer, Manipulator, Specialist) and binding conditions that make powers stronger.',
+    timeline: 'Hunter Exam to early Heaven\'s Arena: Gon Freecss searches for his father Ging, meets Killua, Kurapika and Leorio, and learns Nen.',
+    tone: 'Seinen / Noir — clever, dangerous, morally grey adventure with real consequences.',
+    art: 'anime cel style, lush forests, Hunter Exam arenas, bright Nen aura, crisp action lines',
+    loc: ['the Hunter Exam swamp', 'Heaven\'s Arena in Yorknew', 'the Zoldyck family mountain gate', 'a Yorknew auction house', 'the airship deck above the clouds'],
+    times: ['Dawn on the exam trail', 'Midnight before the auction', 'Afternoon on the 200th floor'],
+    openTitle: 'The Hunter Exam',
+    names: ['hunter x hunter', 'hxh'],
+    factions: [
+      { name: 'the Hunter Association', goal: 'License Hunters and keep their dangerous freedom in check.', disposition: 'Neutral', description: 'The organisation that runs the Hunter Exam and its Zodiac leadership.' },
+      { name: 'the Phantom Troupe', goal: 'Take what they want and protect their own with steel and spider legs.', disposition: 'Hostile', description: 'Chrollo Lucilfer\'s thirteen thieves from Meteor City.' },
+      { name: 'the Zoldyck Family', goal: 'Maintain their name as the world\'s deadliest assassins.', disposition: 'Wary', description: 'The mountain estate of assassins who trained Killua.' },
+      { name: 'the Chimera Ants', goal: 'Build a kingdom of ants and devour humanity.', disposition: 'Hostile', description: 'The Queen\'s colony and its King, Meruem.' }
+    ],
+    protag: { name: 'Gon Freecss', look: 'spiky black hair with green tips, green jacket, shorts and a fishing rod, bright determined eyes', desc: "the host world's own hero — a cheerful, stubborn boy who became a Hunter to find his father.", style: 'Enhancement Nen and Jajanken — rock-paper-scissors charged with aura.', weak: ['Naive and reckless', 'Cannot forgive betrayal', 'Burns his own potential in rage'] },
+    antag: { name: 'Hisoka Morow', look: 'a tall magician with red-pink hair, face paint, a star and teardrop on his cheeks and a deck of cards', desc: "the host world's main antagonist and rival — a battle-obsessed magician who only wants to fight worthy opponents.", style: 'Bungee Gum and Texture Surprise — elastic aura and illusions; razor cards.', weak: ['His obsession with worthy prey', 'Never fights seriously until the end'] },
+    ally: { name: 'Killua Zoldyck', role: 'Best Friend', look: 'silver-white hair, blue eyes, a skateboard and a quiet, watchful calm', desc: 'the heir of the Zoldyck assassin family, who runs from his family to be a kid alongside Gon.', style: 'Assassination techniques and Godspeed — lightning-fast strikes and reactions.', weak: ['Programmed to flee from fights he cannot win', 'His family\'s needle still sits in his head'], emotion: 'calm', relation: 'Ally' },
+    extras: [
+      { name: 'Kurapika', role: 'Ally', desc: 'Kurapika — the last Kurta, chained red eyes and a cold purpose: recover his clan\'s eyes and kill the Phantom Troupe.', style: 'Conjurer chains and Emperor Time — absolute power at a terrible cost.', weak: ['Rage triggers his eyes and shortens his life', 'Obsessed with revenge'], emotion: 'cold', relation: 'Ally', threat: 8, affinity: 12, note: 'Warns the lead not to touch his chains.' },
+      { name: 'Leorio Paradinight', role: 'Ally', desc: 'Leorio — a loud, big-hearted aspiring doctor in a suit who complains his way into being a hero.', style: 'Not a fighter — a briefcase and a good heart; later a doctor.', weak: ['Money and temper', 'Weakest in a fight'], emotion: 'loud', relation: 'Ally', threat: 3, affinity: 18, note: 'Tries to charge the lead for medical advice.' },
+      { name: 'Chrollo Lucilfer', role: 'Troupe Leader', desc: 'Chrollo Lucilfer — the calm, dark-haired leader of the Phantom Troupe with a cross on his forehead and a stolen book of skills.', style: 'Skill Hunter — steals and wields others\' Nen abilities.', weak: ['Needs to see the ability and meet conditions', 'His troupe comes first'], emotion: 'serene', relation: 'Enemy', threat: 9, affinity: -30, note: 'Reads the lead like a page in his book.' },
+      { name: 'Illumi Zoldyck', role: 'Assassin', desc: 'Illumi Zoldyck — Killua\'s eldest brother, long black hair, dead eyes and a face that never changes.', style: 'Manipulation with needles — controls people and his own body.', weak: ['Fixated on controlling Killua', 'Cannot understand free will'], emotion: 'empty', relation: 'Enemy', threat: 8, affinity: -22, note: 'Plants a needle and tells the lead to walk away.' }
+    ],
+    love: { name: 'Kurapika', role: 'Ally', look: 'blond hair, a blue-and-white tabard, chained fingers and red eyes when angry', emotion: 'cold', partner: 'Gon Freecss' }
+  },
+  {
+    name: 'Dragon Ball Z', source: 'Anime / Manga', genre: 'Sci-fi martial arts / cosmic battles',
+    power: 'Ki — energy sensed, gathered and projected (Kamehameha, ki blasts, flight); Saiyan zenkai boosts and Super Saiyan transformations multiply strength; Dragon Balls can wish the dead back.',
+    timeline: 'Namek saga: Goku races to Planet Namek to revive his friends while Frieza hunts the Dragon Balls and Vegeta turns against his master.',
+    tone: 'Seinen / Noir — cosmic stakes, pride and redemption, brutal planet-scale battles.',
+    art: 'anime cel style, Namek\'s green sky, golden Super Saiyan aura, explosive ki blasts, speed lines',
+    loc: ['Planet Namek\'s rocky plain', 'Capsule Corp headquarters', 'King Kai\'s planet', 'Frieza\'s flagship', 'the wasteland where Vegeta first fought'],
+    times: ['Before Frieza\'s fleet arrives', 'Namek\'s last hours', 'Training at 100 times gravity'],
+    openTitle: 'The Battle for Namek',
+    names: ['dragon ball z', 'dragon ball', 'dbz'],
+    factions: [
+      { name: 'Dragon Team (Z Fighters)', goal: 'Protect Earth and its friends from every threat in the cosmos.', disposition: 'Wary', description: 'Goku, Vegeta, Gohan, Piccolo and the allies who stand with them.' },
+      { name: 'Frieza Force', goal: 'Sell planets to the highest bidder and rule through fear.', disposition: 'Hostile', description: 'The galactic emperor\'s army of Saiyan remnants and soldiers.' },
+      { name: 'Capsule Corporation', goal: 'Support the Z Fighters with technology and a home.', disposition: 'Neutral', description: 'Bulma\'s family company and the gravity room.' },
+      { name: 'the Red Ribbon Army', goal: 'Build weapons and dominate the world from the shadows.', disposition: 'Hostile', description: 'A remnant paramilitary organisation with eyes on the Dragon Balls.' }
+    ],
+    protag: { name: 'Goku', look: 'spiky black hair, an orange gi with a blue undershirt, a tail scar and a warm, simple grin', desc: "the host world's own hero — a Saiyan raised on Earth who loves fighting and protecting his friends in that order.", style: 'Martial arts and ki — Kamehameha, Instant Transmission and Super Saiyan transformations.', weak: ['Lets his opponent power up', 'Naive about people\'s intentions', 'Terrible with his family\'s expectations'] },
+    antag: { name: 'Frieza', look: 'a small, elegant humanoid with a white-and-purple body, red eyes and a polite, vicious smile', desc: "the host world's main antagonist — the tyrant who destroyed Planet Vegeta and rules the galaxy through fear.", style: 'Death Beam, Death Ball and multiple forms — overwhelming ki and cruelty.', weak: ['Cannot control his temper', 'Wastes energy showing off'] },
+    ally: { name: 'Vegeta', role: 'Rival', look: 'spiky black hair, a proud scowl and blue Saiyan armour with white gloves', desc: 'the Prince of Saiyans, arrogant and driven to surpass Goku, with a growing loyalty he hates admitting.', style: 'Galick Gun, Final Flash and relentless Saiyan training.', weak: ['Pride above all', 'Obsessed with Goku'], emotion: 'arrogant', relation: 'Rival' },
+    extras: [
+      { name: 'Gohan', role: 'Ally', desc: 'Gohan — Goku\'s half-Saiyan son, a gentle bookish boy with a hidden well of rage.', style: 'Bursts of incredible ki when angry; still learning to fight.', weak: ['Afraid of his own power', 'Gentle nature'], emotion: 'earnest', relation: 'Ally', threat: 6, affinity: 20, note: 'Asks the lead for help with training.' },
+      { name: 'Piccolo', role: 'Ally', desc: 'Piccolo — the green Namekian warrior, Gohan\'s first mentor and the team\'s grumpy conscience.', style: 'Ki blasts, regeneration and tactical fighting — Special Beam Cannon.', weak: ['Cares more than he shows', 'Sacrifices himself for the kids'], emotion: 'grim', relation: 'Ally', threat: 8, affinity: 10, note: 'Grudgingly offers the lead a spar.' },
+      { name: 'Bulma', role: 'Ally', desc: 'Bulma — the genius inventor, blue-haired and sharp-tongued, who can fix anything except her friends\' egos.', style: 'No fighting — gadgets, Dragon Radar and a mouth that never stops.', weak: ['Not a fighter', 'Vanity and temper'], emotion: 'wry', relation: 'Ally', threat: 2, affinity: 16, note: 'Sells the lead a Dragon Radar with a lecture.' },
+      { name: 'Captain Ginyu', role: 'Frieza\'s Elite', desc: 'Captain Ginyu — the vain, purple-skinned leader of the Ginyu Force, obsessed with posing and his body-swap technique.', style: 'Body Change — swaps bodies with anyone he can strike.', weak: ['Poser', 'Hates being ignored'], emotion: 'theatrical', relation: 'Enemy', threat: 7, affinity: -20, note: 'Strikes a pose and demands the lead join the Force.' }
+    ],
+    love: { name: 'Bulma', role: 'Ally', look: 'long blue-green hair, a red dress or lab coat, sharp eyes and a smirk', emotion: 'wry', partner: 'Vegeta' }
+  },
+  {
+    name: 'One Punch Man', source: 'Anime / Manga', genre: 'Superhero satire / action',
+    power: 'Superhuman strength, speed and durability; monster cells and mysterious evolution; heroes are ranked by the Hero Association from C to S class.',
+    timeline: 'Early One Punch Man: Saitama is a bored C-class hero who defeats everything in one punch, and the Monster Association is rising.',
+    tone: 'Seinen / Noir — deadpan comedy, brutal monster fights, hero-ranking bureaucracy.',
+    art: 'anime cel style, exaggerated action, bold ink, bright hero costumes, explosive impact frames',
+    loc: ['Z-City\'s abandoned district', 'the Hero Association headquarters', 'Saitama\'s tiny apartment', 'the monster-filled subway', 'a city street mid-evacuation'],
+    times: ['Sunday afternoon sale day', 'Midnight monster alert', 'Before the hero ranking announcement'],
+    openTitle: 'The Sale Day That Was Interrupted',
+    names: ['one punch man', 'one-punch man', 'opm'],
+    factions: [
+      { name: 'the Hero Association', goal: 'Rank and deploy heroes to keep the public calm.', disposition: 'Wary', description: 'The bureaucracy that decides who is a hero and who is not.' },
+      { name: 'the Monster Association', goal: 'Overthrow humanity and crown a monster king.', disposition: 'Hostile', description: 'Garou\'s allies and the monsters beneath Z-City.' },
+      { name: 'the Blizzard Group', goal: 'Expand Fubuki\'s influence among the heroes.', disposition: 'Neutral', description: 'Fubuki\'s group of B-class heroes.' },
+      { name: 'the Ninja Village remnants', goal: 'Sell their skills to the highest bidder.', disposition: 'Hostile', description: 'Speed-o\'-Sound Sonic and other escaped ninja.' }
+    ],
+    protag: { name: 'Saitama', look: 'a bald man in a yellow suit with a red cape, white gloves and a dead-eyed expression', desc: "the host world's own hero — a hero for fun who became so strong that no fight excites him anymore.", style: 'One Punch — literally one normal punch ends almost anything; otherwise normal human speed.', weak: ['Bored and lazy', 'Terrible at being recognised', 'Loves a supermarket sale more than saving the world'] },
+    antag: { name: 'Garou', look: 'spiky silver hair, a torn black martial arts uniform, sharp eyes and a scarred face', desc: "the host world's main antagonist — the Hero Hunter, a former disciple of Bang who wants to become the ultimate monster and destroy the hero system.", style: 'Martial arts that copy and refine techniques — Water Stream Rock Smashing Fist and monster evolution.', weak: ['His pride and obsession with heroes', 'Pushes his body past breaking'] },
+    ally: { name: 'Genos', role: 'Disciple', look: 'blond cyborg with mechanical arms, black sclera and a serious face', desc: 'the cyborg disciple who takes Saitama\'s every word as training and fights monsters to find the one who killed his family.', style: 'Incinerate, Machine Gun Blow and self-destruct — high-output cyborg weaponry.', weak: ['Reckless with his own body', 'Easily distracted by "sensei\'s wisdom"'], emotion: 'intense', relation: 'Ally' },
+    extras: [
+      { name: 'Speed-o\'-Sound Sonic', role: 'Rival', desc: 'Speed-o\'-Sound Sonic — a slender, flamboyant ninja in a black bodysuit who lives to test his speed against strong opponents.', style: 'Wind Blade Kick and ninja speed — afterimages and hidden weapons.', weak: ['Obsessed with Saitama', 'Vain'], emotion: 'smug', relation: 'Rival', threat: 7, affinity: -10, note: 'Appears behind the lead and asks if they are strong.' },
+      { name: 'Tatsumaki', role: 'S-Class Hero', desc: 'Tatsumaki — the Tornado of Terror, a tiny green-haired psychic in a black dress who treats everyone as a nuisance.', style: 'Telekinetic psychic power — lifts buildings and crushes monsters.', weak: ['Arrogant', 'Overuses her powers and gets nosebleeds'], emotion: 'haughty', relation: 'Rival', threat: 9, affinity: -6, note: 'Flicks the lead across the street for looking at her wrong.' },
+      { name: 'Mumen Rider', role: 'C-Class Hero', desc: 'Mumen Rider — the bicycle-riding hero with goggles and no powers at all, the bravest man in the association.', style: 'Bicycle and pure courage — Justice Crash.', weak: ['Ordinary human', 'Gets beaten every time'], emotion: 'earnest', relation: 'Ally', threat: 2, affinity: 22, note: 'Shows up first when everyone else is running.' },
+      { name: 'Bang', role: 'S-Class Hero', desc: 'Bang — Silver Fang, the old martial arts master of Water Stream Rock Smashing Fist and Garou\'s former teacher.', style: 'Water Stream Rock Smashing Fist — redirects force and shatters monsters.', weak: ['Old body', 'Hesitates against his former disciple'], emotion: 'calm', relation: 'Neutral', threat: 9, affinity: 6, note: 'Offers the lead a bowl of tea and a warning about Garou.' }
+    ],
+    love: { name: 'Fubuki', role: 'B-Class Hero', look: 'long green hair, a black fur-trimmed coat, dark dress and sharp eyes', emotion: 'composed', partner: 'Saitama' }
+  },
+  {
+    name: 'Genshin Impact', source: 'Video Game', genre: 'Open-world fantasy / elemental adventure',
+    power: 'Visions grant elemental control (Anemo, Geo, Electro, Dendro, Hydro, Pyro, Cryo); elemental reactions multiply damage; Archons hold Gnoses; the Abyss and the Fatui pursue the same secrets.',
+    timeline: 'Teyvat journey, early: the Traveler searches for their sibling while visiting Mondstadt and Liyue, with Paimon as companion and the Fatui closing in.',
+    tone: 'Seinen / Noir — a bright fantasy world with dark buried histories, political scheming and dangerous ruins.',
+    art: 'anime game style, Teyvat landscapes, elemental particle effects, ornate fantasy costumes, cel-shaded light',
+    loc: ['the streets of Mondstadt', 'the cliffs of Cape Oath', 'Liyue Harbor\'s docks', 'a domain ruin in the wilds', 'the Angel\'s Share tavern'],
+    times: ['Windrise at dawn', 'Lantern-lit evening in Liyue', 'Before the Rite of Descension'],
+    openTitle: 'The Stranger Without a Vision',
+    names: ['genshin impact', 'genshin', 'teyvat'],
+    factions: [
+      { name: 'Knights of Favonius', goal: 'Protect Mondstadt and its freedom.', disposition: 'Wary', description: 'Mondstadt\'s knights under Acting Grand Master Jean.' },
+      { name: 'the Fatui', goal: 'Advance the Tsaritsa\'s war against the gods by any means.', disposition: 'Hostile', description: 'The Snezhnayan organisation and its Harbingers.' },
+      { name: 'the Abyss Order', goal: 'Overturn the rule of the Archons and restore the fallen nation of Khaenri\'ah.', disposition: 'Hostile', description: 'Abyssal monsters and mages serving the Prince/Princess.' },
+      { name: 'the Adepti', goal: 'Guard Liyue\'s contracts and its people from the shadows.', disposition: 'Neutral', description: 'The illuminated beasts bound to Rex Lapis.' }
+    ],
+    protag: { name: 'Aether', look: 'long blond braid, a white-and-gold traveller\'s outfit, a scarf and eyes that have seen other worlds', desc: "the host world's own hero — the Traveler from beyond the stars, searching Teyvat for a lost twin.", style: 'A sword and borrowed elemental power from the Statues — adapts to whatever element the land offers.', weak: ['Power is tied to the land\'s elements', 'Memory of the sibling clouds every choice'] },
+    antag: { name: 'Tartaglia (Childe)', look: 'messy ginger hair, a grey Fatui uniform, a red mask and a wide, hungry grin', desc: "the host world's main antagonist — the Eleventh Harbinger, a battle-hungry Fatui agent who loves a good fight more than his orders.", style: 'Hydro blades and Foul Legacy — water weapons, then a monstrous Abyssal form.', weak: ['Fights for fun and drags it out', 'His loyalty to his family and the Tsaritsa conflict'] },
+    ally: { name: 'Paimon', role: 'Guide', look: 'tiny floating fairy with white hair, a golden crown and a starry cape', desc: 'the Traveler\'s floating companion — loud, proud, and secretly the best friend the Traveler has in Teyvat.', style: 'No combat — floats, eats, and notices what the Traveler misses.', weak: ['Easily distracted by food', 'Not taken seriously'], emotion: 'bright', relation: 'Ally' },
+    extras: [
+      { name: 'Venti', role: 'Bard', desc: 'Venti — the carefree bard of Mondstadt in green, who is secretly the Anemo Archon Barbatos.', style: 'Anemo bows and wind — Skyward Sonnet and Wind\'s Grand Ode.', weak: ['Weak without his Gnosis', 'Loves wine too much'], emotion: 'playful', relation: 'Ally', threat: 7, affinity: 16, note: 'Plays a tune that makes the lead forget their own name.' },
+      { name: 'Diluc', role: 'Bartender', desc: 'Diluc — the Dawn Winery heir who runs the Angel\'s Share by night and hunts Fatui as the Darknight Hero.', style: 'Pyro claymore — searing slashes and phoenix bursts.', weak: ['Cold and distant', 'Carries his father\'s death alone'], emotion: 'stoic', relation: 'Neutral', threat: 8, affinity: 4, note: 'Slides the lead a drink and a quiet warning.' },
+      { name: 'Zhongli', role: 'Consultant', desc: 'Zhongli — a refined Liyue consultant with amber eyes and a long coat, who is secretly the Geo Archon Morax.', style: 'Geo constructs and a spear — Planet Befall.', weak: ['No Mora', 'Bound by contracts'], emotion: 'composed', relation: 'Neutral', threat: 10, affinity: 6, note: 'Forgets his wallet and asks the lead to cover lunch.' },
+      { name: 'Raiden Shogun', role: 'Archon', desc: 'Raiden Shogun — the Electro Archon of Inazuma, a purple-haired ruler who pursues eternity with a lightning blade.', style: 'Musou no Hitotachi — a single lightning slash from her Plane of Euthymia.', weak: ['Her puppet body', 'Torn between eternity and her people'], emotion: 'cold', relation: 'Cautious', threat: 10, affinity: -6, note: 'Draws her sword at a single mention of change.' }
+    ],
+    love: { name: 'Childe (Tartaglia)', role: 'Harbinger', look: 'ginger hair, a grey uniform and a red mask, scarred hands and a dangerous grin', emotion: 'grinning', partner: 'Aether' }
+  }
+  ,
+  {
+    name: 'Honkai: Star Rail', source: 'Video Game', genre: 'Space fantasy / cosmic odyssey',
+    power: 'Paths and Aeons — characters follow a Path (Trailblaze, Hunt, Destruction, Preservation, Abundance, Harmony, Nihility, Erudition, Remembrance) and draw power from it; Stellarons are seeds of disaster.',
+    timeline: 'Early Astral Express journey: the Trailblazer wakes aboard the Herta Space Station, receives a Stellaron, and joins the crew to trace the Stellarons across the galaxy.',
+    tone: 'Seinen / Noir — space opera, corporate conspiracy, Aeon-scale stakes, wry crew banter.',
+    art: 'anime game style, neon space stations, star rails, ornate sci-fi fantasy costumes, cosmic glow',
+    loc: ['the Herta Space Station', 'the Astral Express parlor car', 'Jarilo-VI\'s frozen streets', 'the Xianzhou Luofu docks', 'a Stellaron-corrupted rift'],
+    times: ['Ship\'s night cycle', 'Docking hour at Jarilo-VI', 'Before the jump'],
+    openTitle: 'The Stellaron Inside',
+    names: ['honkai star rail', 'honkai: star rail', 'hsr'],
+    factions: [
+      { name: 'the Astral Express Crew', goal: 'Chart the Star Rail and heal the worlds scarred by Stellarons.', disposition: 'Wary', description: 'Himeko, Welt, March 7th, Dan Heng and the Trailblazer aboard the Express.' },
+      { name: 'the Stellaron Hunters', goal: 'Fulfil Destiny\'s Slave script, whatever the cost to others.', disposition: 'Wary', description: 'Kafka, Blade, Silver Wolf and their hunt for Stellarons.' },
+      { name: 'the Silvermane Guards', goal: 'Defend Belobog and the frozen city from the Fragmentum.', disposition: 'Neutral', description: 'Jarilo-VI\'s armoured guard under Gepard.' },
+      { name: 'the Interastral Peace Corporation', goal: 'Own every trade route and every debt in the galaxy.', disposition: 'Hostile', description: 'The IPC, the galaxy\'s largest corporation and creditor.' }
+    ],
+    protag: { name: 'Stelle', look: 'grey hair, golden eyes, a black-and-white coat, a baseball bat and a Stellaron glowing in her chest', desc: "the host world's own hero — the Trailblazer, a Stellaron vessel who woke with no past and a train full of strangers as family.", style: 'Destruction path with a bat and lance — raw force, plus whatever Path the trail offers.', weak: ['A Stellaron in her chest can consume her', 'Reckless curiosity', 'No memory of who she was'] },
+    antag: { name: 'Cocolia', look: 'a tall, elegant woman in a Supreme Guardian\'s white-and-blue coat, cold eyes and pale hair', desc: "the host world's main antagonist — the Supreme Guardian of Belobog, who made a deal with the Stellaron to save her city and lost herself to it.", style: 'Frost and the Stellaron\'s power — ice spears and a summoned monster.', weak: ['Her love for her daughter and city', 'The Stellaron has hollowed her out'] },
+    ally: { name: 'March 7th', role: 'Crewmate', look: 'short pink hair, a cheerful smile, a blue-and-white outfit and a camera around her neck', desc: 'a girl frozen in ice and thawed with no memories, who named herself after the day she woke and photographs everything.', style: 'Six-Phased Ice — a bow of ice and shields.', weak: ['Still learning her own past', 'Panics when things get too serious'], emotion: 'bright', relation: 'Ally' },
+    extras: [
+      { name: 'Dan Heng', role: 'Crewmate', desc: 'Dan Heng — the quiet archivist of the Express, calm and precise, with a past he never speaks about.', style: 'A spear and the power of a dragon he keeps sealed.', weak: ['Hides his true nature', 'Self-sacrificing'], emotion: 'calm', relation: 'Ally', threat: 7, affinity: 16, note: 'Hands the lead a file and says nothing.' },
+      { name: 'Kafka', role: 'Stellaron Hunter', desc: 'Kafka — a cool, dangerous woman in a dark coat with sunglasses and a smile that promises trouble.', style: 'Lightning and spirit whispers — controls and shocks.', weak: ['Her script and her "Destiny"', 'Her strange care for the Trailblazer'], emotion: 'cool', relation: 'Cautious', threat: 9, affinity: -8, note: 'Speaks to the lead as if she wrote their life.' },
+      { name: 'Himeko', role: 'Navigator', desc: 'Himeko — the Astral Express\'s navigator, a red-haired scientist with a coffee habit and a steady hand.', style: 'Fire and a satellite laser — overwhelming area firepower.', weak: ['Coffee before everything', 'Blames herself for every crash'], emotion: 'warm', relation: 'Ally', threat: 7, affinity: 14, note: 'Pours the lead a coffee and asks what they remember.' },
+      { name: 'Seele', role: 'Ally', desc: 'Seele — a fierce underworld girl from Belobog\'s Underworld with a scythe and a temper, fiercely loyal to Bronya.', style: 'Quantum scythe — fast, relentless strikes.', weak: ['Impulsive', 'Protects Bronya above all'], emotion: 'fierce', relation: 'Ally', threat: 7, affinity: 14, note: 'Points her scythe first and asks questions later.' }
+    ],
+    love: { name: 'March 7th', role: 'Crewmate', look: 'short pink hair, bright eyes, a camera and a blue-and-white outfit', emotion: 'bright', partner: 'Stelle' }
+  },
+  {
+    name: 'Elden Ring', source: 'Video Game', genre: 'Dark fantasy / souls-like',
+    power: 'Runes, Grace and Great Runes; weapons scale with Strength, Dexterity, Intelligence, Faith and Arcane; spells, incantations and summons cost FP; Sites of Grace guide the Tarnished.',
+    timeline: 'Early Elden Ring: a Tarnished of no renown arrives in the Lands Between, guided by Grace, to repair the Elden Ring and become Elden Lord.',
+    tone: 'Seinen / Noir — bleak, mythic, brutal combat and buried treachery.',
+    art: 'dark fantasy oil-painting style, gilded ruins, ash-grey skies, Erdtree glow, intricate armour',
+    loc: ['Limgrave\'s Church of Elleh', 'the Stormveil Castle ramparts', 'the Roundtable Hold', 'the misty Weeping Peninsula', 'the Altus Plateau road'],
+    times: ['Dusk under the Erdtree', 'The night before the castle gate', 'Dawn in the mist'],
+    openTitle: 'The First Site of Grace',
+    names: ['elden ring', 'the lands between'],
+    factions: [
+      { name: 'the Roundtable Hold', goal: 'Shelter the Tarnished and point them toward the Elden Ring.', disposition: 'Neutral', description: 'The hub of the Tarnished, its Finger Reader and its smith.' },
+      { name: 'the Golden Order', goal: 'Preserve the Erdtree\'s rule and the Greater Will\'s design.', disposition: 'Wary', description: 'The faith and bureaucracy of the Erdtree.' },
+      { name: 'the Shardbearers', goal: 'Hold their Great Runes and their thrones at any cost.', disposition: 'Hostile', description: 'Godrick, Rennala, Radahn, Rykard, Morgott and their demigod kin.' },
+      { name: 'Raya Lucaria', goal: 'Keep Carian sorcery and the Academy\'s independence.', disposition: 'Wary', description: 'The sorcerer academy of Liurnia.' }
+    ],
+    protag: { name: 'The Tarnished', look: 'a nameless warrior in scavenged armour, a weathered face and a weapon that has already died once', desc: "the host world's own hero — a Tarnished risen from death, guided by Grace toward the Elden Ring.", style: 'Whatever weapon and build the Tarnished carries — sword, sorcery or incantation, with a roll for every answer.', weak: ['Dies often and loses runes', 'Trusts no one completely', 'The Frenzied Flame whispers at the edge'] },
+    antag: { name: 'Morgott, the Omen King', look: 'a hunched, horned omen in a tattered royal cloak, a cursed sword and a crown he was never meant to wear', desc: "the host world's main antagonist — the veiled monarch of Leyndell, who guards the Erdtree out of bitter loyalty to a family that threw him away.", style: 'Cursed sword and holy daggers — fast, aggressive, overwhelming in his second phase.', weak: ['His devotion to the Golden Order', 'His hatred of his own blood'] },
+    ally: { name: 'Melina', role: 'Maiden', look: 'a spectral young woman with one eye closed, a dark travelling cloak and a gentle, tired voice', desc: 'the burned maiden who offers the Tarnished guidance, a level-up at Sites of Grace, and a pact tied to flame.', style: 'No combat — guides, grants grace, and ultimately burns.', weak: ['Bound to her purpose', 'Fades when her task is done'], emotion: 'gentle', relation: 'Ally' },
+    extras: [
+      { name: 'Ranni the Witch', role: 'Rival', desc: 'Ranni — the four-armed doll-witch of the Carian line, cold and graceful, pursuing the Age of Stars.', style: 'Full Moon sorcery and a doll body — frost magic and secrets.', weak: ['Her fate is tied to the Dark Moon', 'Hides her true self in a doll'], emotion: 'serene', relation: 'Cautious', threat: 8, affinity: 6, note: 'Offers the lead a ring and a question.' },
+      { name: 'Blaidd', role: 'Ally', desc: 'Blaidd — a towering wolf-man in armour, Ranni\'s loyal shadow and a warm voice in a cold land.', style: 'Greatsword and feral strength.', weak: ['Bound to Ranni\'s service', 'Hunts his own kind'], emotion: 'warm', relation: 'Ally', threat: 8, affinity: 16, note: 'Claps the lead on the shoulder and offers a flask.' },
+      { name: 'Alexander', role: 'Ally', desc: 'Alexander — a living jar warrior with a loud voice and a dream of becoming a champion, wedged in the ground when the lead finds him.', style: 'A pot and a fist — surprisingly tough.', weak: ['Stuck in holes', 'Overconfident'], emotion: 'booming', relation: 'Ally', threat: 5, affinity: 18, note: 'Asks the lead to smash him free.' },
+      { name: 'Malenia, Blade of Miquella', role: 'Boss', desc: 'Malenia — the undefeated swordswoman of the Haligtree, prosthetic arm and a scarlet rot that eats the land.', style: 'Waterfowl Dance and the Blade of Miquella — unstoppable flurries and lifesteal.', weak: ['Rots from within', 'Her devotion to Miquella'] , emotion: 'composed', relation: 'Enemy', threat: 10, affinity: -30, note: 'The air blooms with scarlet rot as she draws her blade.' }
+    ],
+    love: { name: 'Melina', role: 'Maiden', look: 'a spectral young woman, one eye closed, a dark cloak and embers in her hair', emotion: 'gentle', partner: 'The Tarnished' }
+  },
+  {
+    name: 'Cyberpunk 2077', source: 'Video Game', genre: 'Cyberpunk action / neon noir',
+    power: 'Cyberware, netrunning, quickhacks and firearms; chrome costs Humanity, and the Relic in V\'s head carries Johnny Silverhand\'s engram.',
+    timeline: 'Act 1: V, a Night City merc, takes the Konpeki Plaza heist job with Jackie Welles and ends up with a stolen Relic and a dead friend.',
+    tone: 'Seinen / Noir — neon, chrome, corporate violence, fast talk and sudden death.',
+    art: 'cyberpunk concept art, neon Night City, rain-slick streets, chrome and holograms, high-contrast lighting',
+    loc: ['Night City\'s Watson district', 'the Afterlife bar', 'a megabuilding apartment block', 'the Badlands edge', 'Arasaka Tower\'s shadow'],
+    times: ['3:12 AM, rain over neon', 'High noon in the Badlands', 'The night of the heist'],
+    openTitle: 'The Relic Heist',
+    names: ['cyberpunk 2077', 'cyberpunk', 'night city'],
+    factions: [
+      { name: 'Arasaka', goal: 'Dominate the world through corporate power and Soulkiller.', disposition: 'Hostile', description: 'The Japanese megacorporation and its enforcers.' },
+      { name: 'Militech', goal: 'Outgun Arasaka and profit from every war.', disposition: 'Wary', description: 'The rival arms megacorp.' },
+      { name: 'the Afterlife mercs', goal: 'Live fast, die loud and get a drink named after you.', disposition: 'Neutral', description: 'Night City\'s fixers and edgerunners who drink at the Afterlife.' },
+      { name: 'the Voodoo Boys', goal: 'Breach the Blackwall and side with whatever is beyond it.', disposition: 'Hostile', description: 'Pacifica\'s netrunner gang.' }
+    ],
+    protag: { name: 'V', look: 'a sharp-eyed merc with chrome lines at the temples, a jacket with a high collar and a Relic scar at the neck', desc: "the host world's own hero — a Night City merc carrying a dead rockerboy's engram and a countdown in their own head.", style: 'Guns, blades, quickhacks and cyberware — whatever the build, fast and lethal.', weak: ['The Relic is killing them', 'Johnny Silverhand\'s voice in their head', 'Trusts the wrong fixer'] },
+    antag: { name: 'Adam Smasher', look: 'a towering full-borg with a skull-like faceplate, red optics and a draconian coat', desc: "the host world's main antagonist — Arasaka's legendary solo, a man who traded his humanity for chrome and loves the work.", style: 'Full-body cyberware, rocket launchers and a Sandevistan — a walking war machine.', weak: ['Arrogant', 'Serves Arasaka without question'] },
+    ally: { name: 'Johnny Silverhand', role: 'Engram', look: 'a ghost of a man with aviators, a tactical vest, a silver arm and a cigarette', desc: 'the dead rockerboy terrorist living in V\'s head, loud, cynical and weirdly moral when it counts.', style: 'Not in control — talks, taunts and takes over when V\'s body fails.', weak: ['An engram who cannot touch anything', 'His own ego and old war'] },
+    extras: [
+      { name: 'Judy Alvarez', role: 'Ally', desc: 'Judy Alvarez — a brilliant braindance editor with a heart for the people the city throws away.', style: 'Techie — braindances, drones and fists when cornered.', weak: ['Too loyal to lost causes', 'Hates Arasaka more than she fears it'], emotion: 'warm', relation: 'Ally', threat: 3, affinity: 20, note: 'Edits a braindance the lead was never meant to see.' },
+      { name: 'Panam Palmer', role: 'Ally', desc: 'Panam Palmer — a hot-headed nomad with a rifle, a truck and a fierce code of loyalty.', style: 'Sniper rifle, driving and nomad tactics.', weak: ['Temper', 'Reckless in a vehicle'], emotion: 'fierce', relation: 'Ally', threat: 6, affinity: 16, note: 'Offers the lead a ride out of the city.' },
+      { name: 'Goro Takemura', role: 'Rival', desc: 'Goro Takemura — Saburo Arasaka\'s bodyguard, a man of old honour in a city with none.', style: 'Arasaka cyberware and a pistol — disciplined, deadly.', weak: ['Bound by his oath to Arasaka', 'Hates owing V'] , emotion: 'stern', relation: 'Rival', threat: 8, affinity: 0, note: 'Proposes a truce with a knife behind it.' },
+      { name: 'Rogue Amendiares', role: 'Fixer', desc: 'Rogue Amendiares — the queen of the Afterlife, an old solo with a drink named after her and a past with Johnny.', style: 'Information, favours and a pistol under the bar.', weak: ['Her history with Johnny', 'Night City\'s politics'], emotion: 'cool', relation: 'Neutral', threat: 7, affinity: 4, note: 'Offers a job with a price she does not name.' }
+    ],
+    love: { name: 'Judy Alvarez', role: 'Ally', look: 'dark hair in a messy bun, tattoos, an oversized jacket and tired, kind eyes', emotion: 'warm', partner: 'V' }
+  },
+  {
+    name: 'Batman', source: 'Western Comics', genre: 'Gothic crime noir / superhero detective',
+    power: 'No metahuman powers: peak human conditioning, detective genius, gadgetry, martial arts and the resources of Wayne Enterprises.',
+    timeline: 'Gotham City, early Batman years: Bruce Wayne has returned to Gotham and the Joker has just escaped Arkham again.',
+    tone: 'Seinen / Noir — rain-soaked gothic crime, moral lines, brutal violence and detective work.',
+    art: 'comic book noir style, Gotham rooftops, rain and neon, heavy ink shadows, gothic architecture',
+    loc: ['a Crime Alley rooftop', 'the Batcave', 'Arkham Asylum\'s corridor', 'the GCPD Major Crimes Unit', 'the Iceberg Lounge'],
+    times: ['2:00 AM over Gotham', 'Dawn through the Batcave', 'The night of the breakout'],
+    openTitle: 'The Signal in the Rain',
+    names: ['batman', 'gotham', 'bruce wayne'],
+    factions: [
+      { name: 'the Bat-Family', goal: 'Protect Gotham without crossing the line Bruce drew.', disposition: 'Wary', description: 'Batman, Alfred, Robin, Nightwing, Oracle and the allies who fight beside them.' },
+      { name: 'the GCPD', goal: 'Keep order in Gotham, whatever the cost to its cops.', disposition: 'Neutral', description: 'Commissioner Gordon\'s force, half honest and half bought.' },
+      { name: 'the League of Assassins', goal: 'Purify Gotham through Ra\'s al Ghul\'s brutal order.', disposition: 'Hostile', description: 'The immortal assassins and their Lazarus Pit.' },
+      { name: 'the Joker\'s crew', goal: 'Turn Gotham into one endless, laughing punchline.', disposition: 'Hostile', description: 'The Clown Prince\'s armed clowns and chaos.' }
+    ],
+    protag: { name: 'Bruce Wayne', look: 'tall, dark-haired, a tailored suit by day and a black cowl and cape by night', desc: "the host world's own hero — Gotham's Dark Knight, a brilliant detective who fights crime as Batman and funds it as Bruce Wayne.", style: 'Martial arts, gadgets and detective work — never kills, always prepared.', weak: ['Never kills, and his enemies know it', 'His parents\' death still drives him', 'Trusts almost no one'] },
+    antag: { name: 'The Joker', look: 'chalk-white skin, green hair, a purple suit and a smile carved too wide', desc: "the host world's main antagonist — the Clown Prince of Crime, an agent of chaos who exists to prove everyone is one bad day from becoming him.", style: 'Improvised chaos — acid, laughing gas, hidden guns and no plan at all.', weak: ['Needs an audience', 'Obsessed with Batman'] },
+    ally: { name: 'Alfred Pennyworth', role: 'Butler', look: 'a grey-haired, dignified English butler in a waistcoat, a tray in one hand and a shotgun in the other', desc: 'Bruce\'s butler, medic, strategist and the closest thing he has to a father.', style: 'Not a field fighter — a former actor and soldier who stitches wounds and keeps the Batcave running.', weak: ['Age', 'His love for Bruce'], emotion: 'dry', relation: 'Ally' },
+    extras: [
+      { name: 'Dick Grayson', role: 'Nightwing', desc: 'Dick Grayson — the first Robin, now Nightwing, the best natural athlete in Gotham and the heart of the Bat-Family.', style: 'Acrobatics and escrima sticks — fast and graceful.', weak: ['Too trusting of people', 'Hates secrets'], emotion: 'warm', relation: 'Ally', threat: 7, affinity: 20, note: 'Swing in to lend a hand and a joke.' },
+      { name: 'Selina Kyle', role: 'Catwoman', desc: 'Selina Kyle — the Catwoman, a master thief who flirts with danger and with Batman in equal measure.', style: 'Whips, claws and acrobatics — always lands on her feet.', weak: ['Temptation to steal', 'Her own code'], emotion: 'playful', relation: 'Cautious', threat: 7, affinity: 10, note: 'Steals the lead\'s wallet and blows a kiss.' },
+      { name: 'Commissioner Gordon', role: 'Police Commissioner', desc: 'James Gordon — the GCPD\'s last honest cop, tired, bespectacled and the one man Batman trusts.', style: 'A .38 and police authority — no match for costumed freaks.', weak: ['GCPD politics', 'His family is a target'], emotion: 'weary', relation: 'Neutral', threat: 4, affinity: 8, note: 'Lights the Bat-Signal and asks for a favour.' },
+      { name: 'Harley Quinn', role: 'Villain', desc: 'Harley Quinn — a former Arkham psychiatrist turned clown-mallet-wielding agent of chaos, funny until she is not.', style: 'Baseball bat, acrobatics and a talent for survival.', weak: ['Impulsive', 'Her obsession with the Joker'], emotion: 'manic', relation: 'Enemy', threat: 6, affinity: -24, note: 'Offers the lead a deal and a mallet behind her back.' }
+    ],
+    love: { name: 'Selina Kyle', role: 'Catwoman', look: 'short dark hair, a black catsuit and goggles pushed up, sharp green eyes', emotion: 'playful', partner: 'Bruce Wayne' }
+  },
+  {
+    name: 'Spider-Man', source: 'Western Comics', genre: 'Superhero / New York crime drama',
+    power: 'Spider-sense, superhuman strength and agility, wall-crawling and web-shooters; the Venom symbiote and other symbiotes are separate living entities.',
+    timeline: 'Early Amazing Spider-Man: Peter Parker balances high school, photography and crime-fighting in New York while the Green Goblin takes an interest in him.',
+    tone: 'Seinen / Noir — street-level crime, personal tragedy, quips under pressure.',
+    art: 'comic book style, New York skyline, red-and-blue web-slinger, dynamic swinging angles, bold ink',
+    loc: ['a Queens rooftop', 'the Daily Bugle newsroom', 'a Manhattan alley at night', 'Midtown High School', 'the Oscorp tower'],
+    times: ['After school, 4:30 PM', 'Midnight over Manhattan', 'Before the Bugle deadline'],
+    openTitle: 'The Goblin Over Queens',
+    names: ['spider-man', 'spiderman', 'spider man', 'peter parker'],
+    factions: [
+      { name: 'the Daily Bugle', goal: 'Sell papers by whatever headline works, especially "Spider-Man: Threat or Menace?".', disposition: 'Wary', description: 'J. Jonah Jameson\'s newspaper and Peter\'s day job.' },
+      { name: 'Oscorp', goal: 'Lead the world in weapons and genetics, whatever the cost.', disposition: 'Hostile', description: 'Norman Osborn\'s company and the Green Goblin\'s resources.' },
+      { name: 'the Sinister Six', goal: 'Take down Spider-Man together.', disposition: 'Hostile', description: 'Doctor Octopus\'s rotating alliance of Spider-Man\'s enemies.' },
+      { name: 'the Avengers', goal: 'Defend the world and decide whether a street hero belongs on the team.', disposition: 'Neutral', description: 'Earth\'s mightiest heroes.' }
+    ],
+    protag: { name: 'Peter Parker', look: 'brown hair, glasses, a skinny build and a red-and-blue suit with black web lines', desc: "the host world's own hero — a science nerd from Queens who learned that with great power comes great responsibility.", style: 'Spider powers and web-shooters — acrobatic, quick-witted, uses the environment.', weak: ['Guilt over Uncle Ben', 'Tries to save everyone alone', 'Terrible at asking for help'] },
+    antag: { name: 'Green Goblin (Norman Osborn)', look: 'a man in a green-and-purple goblin suit and mask, a glider under his feet and a maniacal laugh', desc: "the host world's main antagonist — Norman Osborn, the Oscorp CEO whose serum gave him power and a second, cruel self.", style: 'Pumpkin bombs, razor bats and a goblin glider — aerial chaos.', weak: ['His ego and need to be Spider-Man\'s greatest enemy', 'The Goblin serum\'s instability'] },
+    ally: { name: 'Mary Jane Watson', role: 'Ally', look: 'long red hair, a warm smile and a green jacket, a model\'s confidence and a steady gaze', desc: 'Peter\'s girlfriend and the one person who sees Peter before she sees Spider-Man.', style: 'Not a fighter — heart, courage and a talent for showing up.', weak: ['Targeted to hurt Peter', 'Gives him too many second chances'], emotion: 'warm', relation: 'Ally' },
+    extras: [
+      { name: 'Miles Morales', role: 'Ally', desc: 'Miles Morales — a bright, brave kid from Brooklyn who gets powers of his own and learns what it means to be Spider-Man.', style: 'Camouflage, venom blast and spider powers — a different kind of Spider-Man.', weak: ['Still learning', 'Overeager'], emotion: 'eager', relation: 'Ally', threat: 5, affinity: 20, note: 'Tries to help before he is ready.' },
+      { name: 'Doctor Octopus', role: 'Villain', desc: 'Doctor Octopus — Otto Octavius, a brilliant scientist fused to four mechanical tentacles, arrogant and dangerous.', style: 'Four tentacles and genius — out-thinks and out-grabs Spider-Man.', weak: ['Hubris', 'His arms feed his ego'], emotion: 'cold', relation: 'Enemy', threat: 8, affinity: -28, note: 'Offers the lead a place in his next experiment.' },
+      { name: 'Aunt May', role: 'Family', desc: 'Aunt May — Peter\'s aunt, warm, sharp and tougher than any supervillain knows.', style: 'No combat — kindness, moral clarity and a way of knowing when Peter is lying.', weak: ['Frail health', 'Worries herself sick over Peter'], emotion: 'kind', relation: 'Ally', threat: 1, affinity: 24, note: 'Makes the lead stay for dinner.' },
+      { name: 'Venom (Eddie Brock)', role: 'Villain', desc: 'Eddie Brock — a bitter journalist bonded to a symbiote that hates Spider-Man as much as he does.', style: 'Symbiote strength, webs and shape-shifting — a dark mirror of Spider-Man.', weak: ['Sound and fire', 'The symbiote\'s hunger'], emotion: 'hungry', relation: 'Enemy', threat: 8, affinity: -32, note: 'Smiles with teeth that are not all human.' }
+    ],
+    love: { name: 'Mary Jane Watson', role: 'Ally', look: 'long red hair, a green jacket and a confident smile', emotion: 'warm', partner: 'Peter Parker' }
+  },
+  {
+    name: 'Invincible', source: 'Western Comics', genre: 'Superhero / sci-fi epic',
+    power: 'Viltrumite physiology — superhuman strength, flight, speed, endurance and near-immortality; other heroes have their own powers (Atom Eve\'s matter manipulation, Robot\'s drones, Allen\'s resilience).',
+    timeline: 'Early Invincible: Mark Grayson has just gotten his Viltrumite powers and joined the Teen Team while his father Omni-Man hides a terrible secret.',
+    tone: 'Seinen / Noir — superhero optimism curdling into brutal cosmic violence, real consequences.',
+    art: 'comic book style, bold superhero colours, dynamic flight poses, heavy ink, sci-fi cityscapes',
+    loc: ['Chicago rooftops', 'the Teen Team headquarters', 'the Grayson family home', 'the GDA command centre', 'a battlefield under a red sky'],
+    times: ['Evening, the city lights coming on', 'Midnight, the GDA alert', 'Dawn over the crater'],
+    openTitle: 'The First Flight',
+    names: ['invincible'],
+    factions: [
+      { name: 'the Teen Team', goal: 'Train young heroes and keep them alive.', disposition: 'Neutral', description: 'Robot\'s young hero team, later reborn as the new Guardians of the Globe.' },
+      { name: 'the Global Defense Agency (GDA)', goal: 'Defend Earth from superhuman threats by any means.', disposition: 'Wary', description: 'Cecil Stedman\'s secretive defence organisation.' },
+      { name: 'the Viltrumite Empire', goal: 'Expand the Empire across the galaxy by conquering or purging worlds.', disposition: 'Hostile', description: 'The ruthless empire of flying superhumans — Omni-Man\'s true people.' },
+      { name: 'the Guardians of the Globe', goal: 'Protect Earth as its premier superhero team.', disposition: 'Wary', description: 'The old guard of heroes, shattered early on and rebuilt.' }
+    ],
+    protag: { name: 'Mark Grayson', look: 'short dark hair, a bright yellow-and-blue Invincible suit with goggles, a nervous grin and a bruised heart', desc: "the host world's own hero — a half-Viltrumite teenager trying to be a good man in a world that keeps testing what good means.", style: 'Viltrumite strength and flight — punches, grapples and holding back more than he lets on.', weak: ['Holds back his strength and still breaks people', 'Desperate to believe in his father', 'Inexperienced against real killers'] },
+    antag: { name: 'Omni-Man', look: 'a broad-shouldered man with a thick moustache, greying temples and a white-and-red Viltrumite suit', desc: "the host world's main antagonist — Mark's father, Earth's greatest hero, and a Viltrumite soldier who has been lying about everything.", style: 'Viltrumite strength and flight — fast, brutal, utterly without mercy once the mask comes off.', weak: ['His love for his family', 'His loyalty to the Empire conflicts with his humanity'] },
+    ally: { name: 'Atom Eve', role: 'Teammate', look: 'long pink-red hair, a bright pink-and-white costume, a steady, intelligent gaze', desc: 'Samantha Eve Wilkins — a matter-manipulating heroine who leaves the Teen Team over its compromises and becomes Mark\'s closest friend.', style: 'Matter manipulation — she can reshape anything at the atomic level, with limits she keeps breaking.', weak: ['A mental block on living matter', 'Cares too much for people who hurt her'], emotion: 'steady', relation: 'Ally' },
+    extras: [
+      { name: 'Allen the Alien', role: 'Ally', desc: 'Allen the Alien — a cheerful, one-eyed Coalition officer who tests Earth\'s heroes and becomes Mark\'s friend.', style: 'Superhuman strength and flight — a brawler who gets stronger each fight.', weak: ['Slightly out of his depth on Earth', 'Loyal to the Coalition'], emotion: 'friendly', relation: 'Ally', threat: 7, affinity: 16, note: 'Challenges the lead to a friendly test fight.' },
+      { name: 'Cecil Stedman', role: 'GDA Director', desc: 'Cecil Stedman — the GDA\'s director, a scarred older man in a white suit who believes the ends justify him.', style: 'No powers — teleporters, soldiers, secrets and leverage.', weak: ['Sees everyone as a resource', 'Hides the truth from allies'], emotion: 'cold', relation: 'Neutral', threat: 6, affinity: 2, note: 'Offers the lead a job and a tracking chip.' },
+      { name: 'Robot', role: 'Teammate', desc: 'Robot — a genius mind in a drone body, logical, calculating and secretly planning a better world.', style: 'Remote drone bodies and genius engineering.', weak: ['His body is a cage', 'His logic scares people'], emotion: 'flat', relation: 'Cautious', threat: 7, affinity: 4, note: 'Asks the lead to help with an experiment.' },
+      { name: 'Conquest', role: 'Enforcer', desc: 'Conquest — a scarred, grinning Viltrumite enforcer with a cybernetic arm, the Empire\'s cruelest hammer.', style: 'Viltrumite strength and savagery — takes hits and keeps coming.', weak: ['Overconfident', 'Enjoys the cruelty too much'], emotion: 'sadistic', relation: 'Enemy', threat: 10, affinity: -40, note: 'Laughs as he cracks his knuckles.' }
+    ],
+    love: { name: 'Atom Eve', role: 'Teammate', look: 'long pink-red hair, a pink-and-white suit and a quiet, steady smile', emotion: 'steady', partner: 'Mark Grayson' }
+  }
+  // __CANON_MORE__
+];
+
+function canonWorldKey(s) {
+  return String(s || '').toLowerCase()
+    .replace(/\(.*?\)|\[.*?\]/g, ' ')
+    .replace(/\b(season|part|arc|saga|manga|manhwa|webtoon|anime|comic|comics|game|series|the)\b/g, ' ')
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+/* Resolve a world title to a registry entry, or null for an original / unknown world. */
+function findCanonWork(worldName) {
+  const key = canonWorldKey(worldName);
+  if (!key || key.length < 3) return null;
+  let best = null, bestScore = 0;
+  for (const w of CANON_WORKS) {
+    const names = [w.name].concat(w.names || []);
+    for (const raw of names) {
+      const alias = canonWorldKey(raw);
+      if (!alias || alias.length < 3) continue;
+      let score = 0;
+      if (key === alias) score = 100 + alias.length;
+      else if (key.includes(alias) && alias.length >= 4) score = 60 + alias.length;
+      else if (alias.includes(key) && key.length >= 4) score = 50 + key.length;
+      if (score > bestScore) { bestScore = score; best = w; }
+    }
+  }
+  return best;
+}
+
+/* Build a full Lore Sync dossier from a registry entry — real canon cast only.
+   The user's crossover lead is the ONLY added named person. */
+function buildCanonLore(seed, work) {
+  const name = String(seed.character || 'The Drifter').trim();
+  const world = String(seed.world || work.name).trim() || work.name;
+  const artStyle = artStyleDirective() || work.art;
+  const rng = mulberry32(hashStr('canon|' + work.name + '|' + name + '|' + (seed.twist || '')));
+  const fac = work.factions;
+  const f1 = fac[0], f2 = fac[1] || fac[0], f3 = fac[2] || fac[0];
+  const loc = work.loc[Math.floor(rng() * work.loc.length)];
+  const twist = (seed.twist || '').trim();
+  const P = work.protag, A = work.antag, L = work.ally;
+  const leadStyle = ['Fights with native instinct sharpened by ' + (P.name || 'the host hero') + '\'s example - reads the room, picks the angle, never wastes a motion.', 'A close-range counter-fighter who turns every canon technique seen once into a habit.', 'Scrappy, adaptive and stubborn: survives the first exchange, owns the second.'][Math.floor(rng() * 3)];
+  const leadAbility = ['Reads an opponent\'s canon tell a half-beat early and steals the tempo.', 'Turns the host world\'s own rules (terrain, crowd, contracts, reputation) into a weapon.', 'Takes a beating that should end the fight, then stands up with a better plan.'];
+  const epithet = ['the Uninvited Variable', 'the Street\'s Own Alibi', 'the Name Not in the Script', 'the Fault Line'][Math.floor(rng() * 4)];
+  const openingHook = `At ${loc}, ${name} crosses ${P.name}'s path in the middle of a fight that belongs to the canon timeline - and walks away carrying something ${A.name} wants badly enough to break the story for.`;
+  const mk = (o, role, faction, relation, affinity, threat, emotion) => ({
+    name: o.name, role: role, faction: faction, relation: relation, affinity: affinity, threat: threat, status: 'Active', emotion: emotion || 'watchful',
+    description: o.desc, fightingStyle: o.style, weaknesses: (o.weak || ['Carries the weight of the canon plot']).slice(),
+    portraitPrompt: `${o.name}, ${o.look}, ${artStyle}, no text, no watermark`,
+    encounterNote: role === 'Crossover Lead' ? 'Native-born lead - already on the board before Chapter 1.' : (o === P ? `The host world's own hero - first crossed at ${loc}.` : (o === A ? `The host world's main antagonist - already aware of ${name}.` : 'A familiar face from the host world\'s canon.'))
+  });
+  const factions = fac.map((f, i) => ({ name: f.name, goal: f.goal, disposition: f.disposition || (i === 0 ? 'Wary' : i === 2 ? 'Hostile' : 'Neutral'), description: f.description }));
+  const result = {
+    character: {
+      name, source: work.source, canonicalEpithet: epithet,
+      personality: 'Dry, watchful and hard to rattle; loyal to the few who earn it, dangerous to the rest. A native of ' + world + ' who knows its rules because the rules were learned the hard way.',
+      fightingStyle: leadStyle,
+      signatureAbilities: leadAbility.map(a => a.charAt(0).toUpperCase() + a.slice(1)),
+      codexSummary: `${name}, reimagined by the Demo Engine as a native-born operator of ${work.name}; known on these streets as ${epithet}; ${leadStyle.charAt(0).toLowerCase() + leadStyle.slice(1)}`
+    },
+    world: {
+      name: work.name, source: work.source, genre: work.genre, powerSystem: work.power, canonTimeline: work.timeline,
+      majorFactions: factions.map(f => ({ name: f.name, stance: f.disposition, goal: f.goal })),
+      tone: work.tone, artStyle: artStyle
+    },
+    nativeIntegration: {
+      nativeIdentity: `${name}, unlicensed problem-solver moving between ${f1.name} and ${f2.name}`,
+      nativeOrigin: `Born and raised in ${work.name}, ${name} grew up on its streets and learned its rules before learning its names. No other world, no other memory - only the canon world that shaped them.`,
+      powerScaling: [
+        { ability: leadAbility[0].split(' ').slice(0, 3).join(' '), adaptedEffect: leadAbility[0], limitation: 'Only works while the lead stays calm enough to read the other side.' },
+        { ability: leadAbility[1].split(' ').slice(0, 3).join(' '), adaptedEffect: leadAbility[1], limitation: 'Needs the environment or the host world\'s own system to exploit - never works twice the same way.' },
+        { ability: leadAbility[2].split(' ').slice(0, 3).join(' '), adaptedEffect: leadAbility[2], limitation: 'Costs the body: one clean burst, then shaking hands and a debt the next chapter collects.' }
+      ],
+      startingPosition: `Caught at ${loc} between ${P.name}'s canon fight and ${A.name}'s plans, with ${L.name} the only person willing to vouch for them.`,
+      firstArc: work.openTitle,
+      openingHook
+    },
+    startingRoster: [
+      mk({ name, look: 'lean, weather-marked by ' + world + ', eyes that count exits before friends', desc: `${name} - ${epithet}. A native-born survivor of ${world} with a fighter's stillness and a talent for being where the script never looked.`, style: leadStyle, weak: ['Cares more than is safe', 'Refuses to leave a debt unpaid', 'Walks toward danger with a plan half-made'] }, 'Crossover Lead', f1.name, 'Ally', 88, 7, 'watchful'),
+      mk(P, 'Original Protagonist', f2.name, 'Cautious', 8, 7, 'suspicious'),
+      mk(A, 'Main Antagonist', f3.name, 'Enemy', -62, 9, 'amused'),
+      mk(L, L.role || 'Ally', f1.name, L.relation || 'Ally', 46, 5, L.emotion || 'wry')
+    ],
+    startingFactions: factions,
+    canonAnchor: `Canon entry: ${work.timeline} ${P.name} is the story's hero, ${A.name} is its main threat, and the canon cast - ${work.name}'s real figures and factions - is already in motion. Only ${name} was never in the script.`,
+    syncSummary: `${name} was not summoned into ${work.name}; ${name} was born there, raised on its streets and its rules. Now the canon timeline has one more variable in it: ${name}, carrying ${epithet}'s luck and ${A.name}'s attention.${twist ? ' Creator directive locked in: ' + twist : ''}`
+  };
+  if (seed && seed.romance) {
+    const love = work.love || { name: P.name, role: P.role || 'Heartline', look: P.look, emotion: 'guarded', partner: P.name };
+    const liName = String(seed.loveInterest || '').trim() || love.name;
+    const partner = love.partner || P.name;
+    const li = {
+      name: liName, role: love.role + ' — Heartline', faction: f2.name, relation: 'Cautious', affinity: 14, threat: 4, status: 'Active', emotion: love.emotion || 'guarded',
+      description: `${liName} — ${love.look}. In canon, her heart was tied to ${partner}; in this timeline the old thread is fraying the first time she looks at ${name}.`,
+      fightingStyle: 'Knows how to survive her world; talks first, keeps a blade or a plan where it counts.', weaknesses: ['Still loyal to ' + partner + ' in canon - and hates that she hesitates', 'Cannot walk past someone bleeding'],
+      portraitPrompt: `${liName}, ${love.look}, ${artStyle}, no text, no watermark`,
+      encounterNote: `Crosses ${name}'s path while looking for ${partner} - and stays for the lead instead.`
+    };
+    result.startingRoster.push(li);
+    result.romance = {
+      enabled: true, loveInterest: liName, loveInterestRole: love.role,
+      canonAttachment: `In canon, ${liName} was tied to ${partner} - one of the fixed points of ${work.name}.`,
+      canonPartner: `${partner} - the canon figure ${liName} was written to love`,
+      whyTheyFall: `${name} reads ${liName} as a person first, not as ${partner}'s love interest - and keeps choosing her when the canon plot keeps choosing the mission.`,
+      firstSpark: `At ${loc}, ${liName} looks past ${partner} for the first time, and her eyes find ${name}.`
+    };
+  } else {
+    result.romance = { enabled: false, loveInterest: '', loveInterestRole: '', canonAttachment: '', canonPartner: '', whyTheyFall: '', firstSpark: '' };
+  }
+  return result;
+}
+
+/* Canon-aware casts for the Demo Engine turn loop (offline parity with the online law). */
+function canonNewCharacters(work) {
+  if (!work || !work.extras) return null;
+  return work.extras.map(e => ({
+    name: e.name, role: e.role, fightingStyle: e.style, weaknesses: (e.weak || ['Canon flaw']).slice(),
+    description: e.desc, emotion: e.emotion || 'watchful', threat: e.threat || 6, affinity: e.affinity || 0, relation: e.relation || 'Cautious', note: e.note || 'Steps onto the board from the host world\'s canon.'
+  }));
+}
+function canonFactionPool(work) {
+  if (!work || !work.factions) return null;
+  return work.factions.map(f => ({ name: f.name, goal: f.goal, disposition: f.disposition || 'Wary', description: f.description }));
+}
+function canonLocations(work, fallback) {
+  return (work && work.loc && work.loc.length) ? work.loc : fallback;
+}
+function canonTimes(work, fallback) {
+  return (work && work.times && work.times.length) ? work.times : fallback;
+}
+
 
 /* ════════════════════════════════════════════════════════════════════
    5. UI shell — art frames, Pollinations URLs, topbar, Lobby Hub
@@ -5496,11 +6391,15 @@ function renderView() {
   if (route.view === 'room') {
     const room = getRoom(route.roomId);
     if (!room) {
+      cancelTypewriter(); ui.tw.key = null;
       el.innerHTML = `<div class="hub-page"><div class="empty-lobby"><div class="empty-icon">${icon('door-closed')}</div><h3>That lobby is gone</h3><p>No saved room matches this address. It may have been deleted, or the save came from another browser profile.</p><button type="button" class="btn btn-primary" data-action="go-hub">${icon('arrow-left')} Back to Lobby Hub</button></div></div>`;
       return;
     }
     el.innerHTML = room.current ? renderRoomDashboard(room) : renderReadyRoom(room);
+    if (room.current) afterRoomRender(room);
+    else { cancelTypewriter(); ui.tw.key = null; }
   } else {
+    cancelTypewriter(); ui.tw.key = null;
     el.innerHTML = renderHub();
   }
 }
@@ -5677,6 +6576,190 @@ function renderProse(text) {
   if (blocks.length <= 1) blocks = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
   return blocks.map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
+/* ── Typewriter reveal — letter/beat reveal, playback controls, choice gating ── */
+function typewriterKey(room) {
+  const cur = (room && room.current) || {};
+  return [room && room.id || '', room && room.chapter || 0, room && room.currentNodeId || '', cur.chapterTitle || '', cur.sceneLocation || '', String(cur.narrative || '').length].join('|');
+}
+function typewriterEnabled() {
+  const s = store.settings || {};
+  return s.typewriter !== false && normalizeTypeSpeed(s.typeSpeed) !== 'instant';
+}
+function typewriterCanAnimate() {
+  if (ui.tw && ui.tw.force) return true;
+  try {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (/jsdom/i.test(String((typeof navigator !== 'undefined' && navigator.userAgent) || ''))) return false;
+  } catch (e) { /* animation is optional */ }
+  return true;
+}
+function typewriterWanted() { return typewriterEnabled() && typewriterCanAnimate(); }
+function typewriterPendingFor(room) {
+  const key = typewriterKey(room);
+  if (ui.tw.key === key) return !!(ui.tw.active && !ui.tw.done);
+  return typewriterWanted();
+}
+function typewriterArabicUnits() { try { return typeof isAr === 'function' && isAr(); } catch (e) { return false; } }
+function typewriterCps() {
+  const speed = normalizeTypeSpeed(store.settings && store.settings.typeSpeed);
+  const base = (TYPE_SPEEDS[speed] && TYPE_SPEEDS[speed].cps) || TYPE_SPEEDS.normal.cps;
+  // Arabic is revealed by word to preserve cursive joining; 5.5 words ≈ one 46-cps letter stream.
+  return typewriterArabicUnits() ? Math.max(1, base / 5.5) : Math.max(1, base);
+}
+function renderProseTyped(text) {
+  const raw = String(text || '').replace(/\r\n/g, '\n').trim();
+  let blocks = raw.split(/\n\s*\n+/).map(x => x.trim()).filter(Boolean);
+  if (blocks.length <= 1) blocks = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const wordMode = typewriterArabicUnits();
+  return blocks.map(p => {
+    let out = '';
+    if (wordMode) {
+      String(p).split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) out += tok.replace(/\n/g, '<br>');
+        else out += `<span class="tw-ch">${esc(tok)}</span>`;
+      });
+    } else {
+      Array.from(String(p)).forEach(ch => {
+        if (ch === '\n') out += '<br>';
+        else if (/\s/.test(ch)) out += ' ';
+        else out += `<span class="tw-ch">${esc(ch)}</span>`;
+      });
+    }
+    return `<p>${out}</p>`;
+  }).join('');
+}
+function typewriterBar(room, pending) {
+  if (!typewriterEnabled() && !(ui.tw.active && !ui.tw.done)) return '';
+  const speed = normalizeTypeSpeed(store.settings && store.settings.typeSpeed);
+  const active = !!(pending || (ui.tw.active && !ui.tw.done));
+  return `<div class="tw-bar ${active ? 'is-active' : ''}" data-tw-bar>
+    <div class="tw-status"><span class="tw-dot"></span><span data-tw-status>${active ? 'Typing…' : 'Text ready'}</span></div>
+    <div class="tw-controls" role="group" aria-label="Text playback">
+      <span class="tw-label">Speed</span>
+      <button type="button" class="tw-btn ${speed === 'normal' ? 'active' : ''}" data-action="type-speed" data-speed="normal" aria-pressed="${speed === 'normal'}">1x</button>
+      <button type="button" class="tw-btn ${speed === 'fast' ? 'active' : ''}" data-action="type-speed" data-speed="fast" aria-pressed="${speed === 'fast'}">2x</button>
+      <button type="button" class="tw-btn ${speed === 'instant' ? 'active' : ''}" data-action="type-speed" data-speed="instant" aria-pressed="${speed === 'instant'}">Instant</button>
+      <button type="button" class="tw-btn tw-skip" data-action="type-skip" ${active ? '' : 'hidden'}>Skip</button>
+    </div>
+  </div>`;
+}
+function setChoicesGate(choices, gated) {
+  if (!choices) return;
+  choices.classList.toggle('is-gated', !!gated);
+  if (gated) { choices.setAttribute('hidden', ''); choices.setAttribute('aria-hidden', 'true'); }
+  else { choices.removeAttribute('hidden'); choices.removeAttribute('aria-hidden'); }
+}
+function applyTypewriterPos(pos) {
+  const prose = document.querySelector('#view .story-prose');
+  if (!prose) return;
+  const spans = prose.querySelectorAll('.tw-ch');
+  const n = Math.min(Math.max(0, pos), spans.length);
+  for (let i = 0; i < spans.length; i++) spans[i].classList.toggle('on', i < n);
+  ui.tw.pos = n;
+  ui.tw.total = spans.length;
+}
+function updateTypewriterBar(active) {
+  const bar = document.querySelector('#view [data-tw-bar]');
+  if (!bar) return;
+  bar.classList.toggle('is-active', !!active);
+  const st = bar.querySelector('[data-tw-status]');
+  if (st) st.textContent = active ? 'Typing…' : 'Text ready';
+  const skip = bar.querySelector('[data-action="type-skip"]');
+  if (skip) { if (active) skip.removeAttribute('hidden'); else skip.setAttribute('hidden', ''); }
+}
+function cancelTypewriter() {
+  if (ui.tw.timer) { clearInterval(ui.tw.timer); ui.tw.timer = null; }
+  ui.tw.active = false; ui.tw.done = true;
+}
+function finishTypewriterDom(prose, choices) {
+  if (prose) {
+    prose.classList.remove('is-typing');
+    prose.removeAttribute('aria-busy');
+    prose.querySelectorAll('.tw-ch').forEach(s => s.classList.add('on'));
+  }
+  setChoicesGate(choices, false);
+}
+function finishTypewriter(playSound) {
+  const wasActive = !!(ui.tw.active && !ui.tw.done);
+  if (ui.tw.timer) { clearInterval(ui.tw.timer); ui.tw.timer = null; }
+  const prose = document.querySelector('#view .story-prose');
+  const choices = document.querySelector('#view .choices-panel');
+  if (prose) ui.tw.total = prose.querySelectorAll('.tw-ch').length;
+  ui.tw.pos = ui.tw.total;
+  ui.tw.active = false; ui.tw.done = true;
+  finishTypewriterDom(prose, choices);
+  updateTypewriterBar(false);
+  if (wasActive && playSound !== false) { try { audio.playSfx('advance'); } catch (e) { /* audio optional */ } }
+}
+function typewriterTick() {
+  if (!ui.tw.active || ui.tw.done) return;
+  const cps = typewriterCps();
+  const elapsed = Math.max(0, (Date.now() - ui.tw.startedAt) / 1000);
+  let target = Math.floor(elapsed * cps);
+  if (target > ui.tw.total) target = ui.tw.total;
+  if (target > ui.tw.pos) {
+    applyTypewriterPos(target);
+    const now = Date.now();
+    if (now - ui.tw.lastBlip >= 55) {
+      ui.tw.lastBlip = now;
+      try { audio.playSfx('type'); } catch (e) { /* audio optional */ }
+    }
+  }
+  if (ui.tw.pos >= ui.tw.total) finishTypewriter(false);
+}
+function afterRoomRender(room) {
+  const prose = document.querySelector('#view .story-prose');
+  const key = typewriterKey(room);
+  if (!prose) { cancelTypewriter(); ui.tw.key = null; return; }
+  const choices = document.querySelector('#view .choices-panel');
+  if (ui.tw.key !== key) {
+    cancelTypewriter();
+    ui.tw.key = key; ui.tw.pos = 0;
+    if (typewriterWanted()) {
+      ui.tw.total = prose.querySelectorAll('.tw-ch').length;
+      if (!ui.tw.total) { finishTypewriter(false); return; }
+      ui.tw.active = true; ui.tw.done = false;
+      ui.tw.startedAt = Date.now(); ui.tw.lastBlip = 0; ui.tw.cps = typewriterCps();
+      prose.classList.add('is-typing'); prose.setAttribute('aria-busy', 'true');
+      setChoicesGate(choices, true);
+      ui.tw.timer = setInterval(typewriterTick, 24);
+      applyTypewriterPos(0);
+    } else {
+      finishTypewriterDom(prose, choices);
+    }
+  } else if (ui.tw.active && !ui.tw.done) {
+    ui.tw.total = prose.querySelectorAll('.tw-ch').length;
+    prose.classList.add('is-typing'); prose.setAttribute('aria-busy', 'true');
+    setChoicesGate(choices, true);
+    applyTypewriterPos(ui.tw.pos);
+    if (!ui.tw.timer) ui.tw.timer = setInterval(typewriterTick, 24);
+  } else {
+    finishTypewriterDom(prose, choices);
+  }
+}
+function setTypewriterSpeed(speed) {
+  const s = normalizeTypeSpeed(speed);
+  store.settings.typeSpeed = s;
+  try { persistSettings(); } catch (e) { /* persistence optional */ }
+  if (s === 'instant') {
+    finishTypewriter(true);
+    renderAll();
+    return;
+  }
+  if (ui.tw.active && !ui.tw.done) {
+    ui.tw.cps = typewriterCps();
+    ui.tw.startedAt = Date.now() - (ui.tw.pos / Math.max(1, ui.tw.cps)) * 1000;
+  }
+  document.querySelectorAll('#view [data-action="type-speed"]').forEach(b => {
+    const on = b.getAttribute('data-speed') === s;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  try { audio.playSfx('select'); } catch (e) { /* audio optional */ }
+}
+
 function renderWorldPulse(events, chapter) {
   const list = asArray(events).length ? asArray(events) : [{ faction: 'World Signal', headline: 'The board shifts while backs are turned', detail: 'Rumours move through the old channels faster than truth can follow.', severity: 'low' }];
   return `<div class="pulse-ticker" aria-label="World Pulse news feed at the start of Chapter ${chapter}">
@@ -5747,7 +6830,8 @@ function renderStage(room) {
         </div>
       </div>
       ${renderWorldPulse(cur.worldPulse, room.chapter)}
-      <article class="story-prose">${renderProse(cur.narrative)}</article>
+      ${typewriterBar(room, typewriterPendingFor(room))}
+      <article class="story-prose${typewriterPendingFor(room) ? ' is-typing' : ''}"${typewriterPendingFor(room) ? ' aria-busy="true"' : ''}>${typewriterPendingFor(room) ? renderProseTyped(cur.narrative) : renderProse(cur.narrative)}</article>
       ${romBeat ? `<div class="heartline-beat">
         <div class="hb-top">
           <span class="hb-title">${icon('heart')} HEARTLINE${heartName ? ' · ' + esc(heartName) : ''}</span>
@@ -5807,7 +6891,8 @@ function renderChoices(room) {
   const cur = room.current, choices = asArray(cur.choices);
   const staged = room.stagedAction;
   const tacticalUnlocked = !!cur.tacticalUnlocked || choices.some(c => c.tactical);
-  return `<section class="choices-panel">
+  const gated = typewriterPendingFor(room);
+  return `<section class="choices-panel${gated ? ' is-gated' : ''}"${gated ? ' hidden aria-hidden="true"' : ''}>
     <div class="choices-head">
       <h3>${icon('swords')} Choose Your Move</h3>
       <span class="sub">${tacticalUnlocked ? 'Tactical read applied — exploit the opening.' : 'Pick one. The world will answer.'}</span>
@@ -6076,6 +7161,19 @@ function renderSettingsModal() {
       </div>
       <div class="field"><label>Sound effects volume <output data-out-for="sfxVolume">${Math.round((Number(d.sfxVolume) || 0) * 100)}%</output></label><div class="range-row"><input type="range" min="0" max="1" step="0.05" data-sdraft="sfxVolume" data-out="sfxVolume" value="${Number(d.sfxVolume) || 0}" aria-label="SFX volume"></div></div>
       <div class="field"><label>Ambient score volume <output data-out-for="ambienceVolume">${Math.round((Number(d.ambienceVolume) || 0) * 100)}%</output></label><div class="range-row"><input type="range" min="0" max="1" step="0.05" data-sdraft="ambienceVolume" data-out="ambienceVolume" value="${Number(d.ambienceVolume) || 0}" aria-label="Ambience volume"></div></div>
+    </div>
+    <div class="settings-section">
+      <h4>${icon('play')} Story Playback</h4>
+      <div class="switch-row">
+        <div class="sw-text"><strong>Typewriter reveal</strong><span>Reveal each new chapter letter by letter with a soft visual-novel blip. Click the story or press Space to finish instantly; choices appear when the text lands.</span></div>
+        <button type="button" class="switch ${d.typewriter !== false ? 'on' : ''}" data-action="toggle-draft-bool" data-key="typewriter" role="switch" aria-checked="${d.typewriter !== false ? 'true' : 'false'}" aria-label="Toggle typewriter reveal"></button>
+      </div>
+      <div class="field"><label>Reveal speed</label>
+        <div class="tw-seg" role="group" aria-label="Typewriter reveal speed">
+          ${['normal', 'fast', 'instant'].map(k => `<button type="button" class="tw-btn ${normalizeTypeSpeed(d.typeSpeed) === k ? 'active' : ''}" data-action="set-type-speed" data-speed="${k}" aria-pressed="${normalizeTypeSpeed(d.typeSpeed) === k}">${esc(TYPE_SPEEDS[k].label)}</button>`).join('')}
+        </div>
+        <div class="form-note" style="margin-top:5px">1x reads at a natural pace · 2x doubles the speed · Instant shows the full chapter at once. Playback also has Skip and speed buttons above every chapter.</div>
+      </div>
     </div>
     <div class="settings-section">
       <h4>${icon('thermometer')} Narrative Behaviour</h4>
@@ -6862,7 +7960,7 @@ async function runChapter(room) {
     room.stagedAction = null;
     ui.customActionDraft = '';
     const saved = commitRoom(room);
-    audio.setMood(current.mood);
+    audio.setScene(roomMusicVibe(room), current.mood);
     audio.playSfx(isOpening ? 'chapter' : (current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : 'chapter'));
     if (saved) showToast(isOpening ? 'Chapter 1 is live — the canon timeline has begun to bend.' : 'Chapter ' + nextChapter + ' written. The board has shifted.', 'success');
   } catch (err) {
@@ -6993,7 +8091,7 @@ function rewindToNode(room, nodeId) {
   ui.tacticalLoading = false;
   ui.customActionDraft = '';
   saveRoom(room);
-  audio.setMood(room.current.mood || 'Tension');
+  audio.setScene(roomMusicVibe(room), room.current.mood || 'Tension');
   audio.playSfx('chapter');
   return true;
 }
@@ -7160,8 +8258,18 @@ function saveSettingsFromModal() {
   if (next.provider === 'local' || next.localUrl !== DEFAULT_SETTINGS.localUrl || next.localKey) next.localConfigured = true;
   store.settings = next;
   persistSettings();
+  if (next.typewriter === false || next.typeSpeed === 'instant') finishTypewriter(false);
+  else if (ui.tw.active && !ui.tw.done) {
+    ui.tw.cps = typewriterCps();
+    ui.tw.startedAt = Date.now() - (ui.tw.pos / Math.max(1, ui.tw.cps)) * 1000;
+  }
   audio.configure(next);
   if (next.soundEnabled) audio.unlock();
+  try {
+    const activeRoom = activeRoomFromRoute();
+    if (activeRoom) audio.setScene(roomMusicVibe(activeRoom), activeRoom.current ? activeRoom.current.mood || 'Tension' : 'Calm');
+    else audio.setScene('noir', 'Calm');
+  } catch (e) { /* audio optional */ }
   const blocked = next.provider === 'gemini' && !next.apiKey;
   if (blocked) showToast('Settings saved. Add a free Gemini API key before generating — or switch to Demo Engine.', 'warning');
   else showToast('Settings saved. Engine: ' + providerInfo().name + '.', 'success');
@@ -7196,6 +8304,12 @@ function onDocClick(ev) {
   const target = ev.target;
   if (!(target instanceof Element)) return;
 
+  // Clicking the story while it is still revealing finishes the chapter immediately.
+  if (target.closest('.story-prose') && ui.tw.active && !ui.tw.done) {
+    finishTypewriter(true);
+    return;
+  }
+
   // Cinema / speaker / dossier portrait → open the full image lightbox.
   const artImg = target.closest('.cinema-art img.is-loaded, .speaker-art img.is-loaded, .member-portrait img.is-loaded');
   if (artImg && !target.closest('[data-action]')) {
@@ -7217,6 +8331,10 @@ function onDocClick(ev) {
   const room = activeRoomFromRoute();
 
   switch (action) {
+    /* typewriter playback */
+    case 'type-skip': if (ui.tw.active && !ui.tw.done) finishTypewriter(true); break;
+    case 'type-speed': setTypewriterSpeed(el.getAttribute('data-speed')); break;
+
     /* navigation */
     case 'go-hub': closeModal(); audio.playSfx('click'); goHash('#/hub'); break;
     case 'open-room': {
@@ -7262,7 +8380,12 @@ function onDocClick(ev) {
       store.settings.soundEnabled = on;
       persistSettings();
       audio.setEnabled(on);
-      if (on) { audio.configure(store.settings); audio.playSfx('click'); }
+      if (on) {
+        audio.configure(store.settings);
+        const ar = activeRoomFromRoute();
+        audio.setScene(ar ? roomMusicVibe(ar) : 'noir', ar && ar.current ? ar.current.mood || 'Tension' : 'Calm');
+        audio.playSfx('click');
+      }
       showToast(on ? 'Sound on — procedural audio live.' : 'Sound muted.', 'info');
       renderTopbar(); refreshIcons();
       break;
@@ -7285,10 +8408,17 @@ function onDocClick(ev) {
       if (['auto', 'gemini', 'local', 'demo'].includes(p)) ui.settingsDraft.provider = p;
       audio.playSfx('select'); renderModalKeepScroll(); break;
     }
+    case 'set-type-speed': {
+      captureSettingsFromDom();
+      const sp = normalizeTypeSpeed(el.getAttribute('data-speed'));
+      ui.settingsDraft.typeSpeed = sp;
+      if (sp !== 'instant') ui.settingsDraft.typewriter = true;
+      audio.playSfx('select'); renderModalKeepScroll(); break;
+    }
     case 'toggle-draft-bool': {
       captureSettingsFromDom();
       const k = el.getAttribute('data-key');
-      if (k === 'imageEnabled' || k === 'soundEnabled') ui.settingsDraft[k] = !ui.settingsDraft[k];
+      if (k === 'imageEnabled' || k === 'soundEnabled' || k === 'typewriter') ui.settingsDraft[k] = !ui.settingsDraft[k];
       audio.playSfx('select'); renderModalKeepScroll(); break;
     }
     case 'toggle-create-romance': {
@@ -7562,17 +8692,29 @@ function onRouteChange() {
   ui.pov = null; ui.timelineSelectedId = null; ui.confirmRewindId = null; ui.deleteRoomId = null;
   ui.dossierSelected = null; ui.customActionDraft = ''; ui.createError = '';
   const room = activeRoomFromRoute();
-  if (room) { try { ensureRoomIntegrity(room); } catch (e) { /* keep room playable */ } }
-  audio.setMood(room && room.current ? room.current.mood || 'Tension' : 'Calm');
+  if (room) {
+    try { ensureRoomIntegrity(room); } catch (e) { /* keep room playable */ }
+    audio.setScene(roomMusicVibe(room), room.current ? room.current.mood || 'Tension' : 'Calm');
+  } else {
+    audio.setScene('noir', 'Calm');
+  }
   renderAll();
   try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
 }
 
 function onKeyDown(ev) {
-  if (ev.key !== 'Escape') return;
-  if (ui.loading) return;
-  if (ui.modal) { closeModal(); ev.preventDefault(); return; }
-  if (ui.drawerOpen) { ui.drawerOpen = false; renderDrawerRoot(); syncBodyLock(); }
+  if (ev.key === 'Escape') {
+    if (ui.loading) return;
+    if (ui.modal) { closeModal(); ev.preventDefault(); return; }
+    if (ui.drawerOpen) { ui.drawerOpen = false; renderDrawerRoot(); syncBodyLock(); }
+    return;
+  }
+  if (ev.code === 'Space' || ev.key === ' ') {
+    if (ui.loading || ui.modal || ui.drawerOpen) return;
+    const t = ev.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (ui.tw.active && !ui.tw.done) { ev.preventDefault(); finishTypewriter(true); }
+  }
 }
 
 let audioUnlockedOnce = false;
@@ -7619,7 +8761,7 @@ function initApp() {
   try { loadSettings(); } catch (e) { store.settings = Object.assign({}, DEFAULT_SETTINGS); }
   consumeUrlKey();
   try { loadIndex(); } catch (e) { store.index = []; }
-  try { audio.configure(store.settings); audio.setMood('Calm'); } catch (e) { /* audio optional */ }
+  try { audio.configure(store.settings); audio.setScene('noir', 'Calm'); } catch (e) { /* audio optional */ }
   try { applyLangDom(); installLangObserver(); } catch (e) { /* localization is an enhancement */ }
   bindGlobalEvents();
   if (!location.hash) {
