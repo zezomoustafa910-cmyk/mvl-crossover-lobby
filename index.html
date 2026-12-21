@@ -3771,10 +3771,11 @@ function hydrateChronicle(raw, room) {
   }).filter(e => e.chapter <= CHRONICLE_PINNED).sort((a, b) => a.chapter - b.chapter).slice(0, CHRONICLE_PINNED);
   chr.recent = asArray(raw.recent).map(cleanChronicleEntry).filter(Boolean).slice(-CHRONICLE_RECENT);
   const seenAnchor = new Set();
-  chr.anchors = asArray(raw.anchors).map(cleanAnchor).filter(Boolean).filter(a => {
+  // Reload must keep the same selection the runtime kept: prune by score, never by insertion tail.
+  chr.anchors = pruneAnchors(asArray(raw.anchors).map(cleanAnchor).filter(Boolean).filter(a => {
     const k = a.kind + '|' + normName(a.text).slice(0, 96);
     if (seenAnchor.has(k)) return false; seenAnchor.add(k); return true;
-  }).slice(-CHRONICLE_ANCHORS);
+  }));
   chr.eras = asArray(raw.eras).map(cleanEra).filter(Boolean).sort((a, b) => a.from - b.from).slice(-CHRONICLE_ERA_MAX);
   chr.ledger = asArray(raw.ledger).map(e => e && typeof e === 'object' && Math.round(asNumber(e.chapter, 0)) > 0 ? {
     chapter: Math.max(1, Math.round(asNumber(e.chapter, 1))),
@@ -3782,10 +3783,24 @@ function hydrateChronicle(raw, room) {
     line: truncate(asText(e.line, e.summary || ''), 200)
   } : null).filter(Boolean).slice(-CHRONICLE_LEDGER);
   const seenThread = new Set();
-  chr.threads = asArray(raw.threads).map(cleanThread).filter(Boolean).filter(t => {
+  const loadedThreads = asArray(raw.threads).map(cleanThread).filter(Boolean).filter(t => {
     const k = normName(t.text).slice(0, 100);
     if (seenThread.has(k)) return false; seenThread.add(k); return true;
-  }).slice(-CHRONICLE_THREADS);
+  });
+  // Same drop order as runtime: resolved threads leave first; a dropped open hook becomes a permanent anchor.
+  while (loadedThreads.length > CHRONICLE_THREADS) {
+    const idx = loadedThreads.findIndex(t => t.resolved);
+    const dropAt = idx >= 0 ? idx : 0;
+    const dropped = loadedThreads.splice(dropAt, 1)[0];
+    if (dropped && !dropped.resolved) {
+      const opened = Math.max(1, Math.round(asNumber(dropped.openedChapter, 1) || 1));
+      if (!chr.anchors.some(a => a.kind === 'thread' && normName(a.text).slice(0, 96) === normName('Still open since CH ' + opened + ': ' + dropped.text).slice(0, 96))) {
+        chr.anchors.push(cleanAnchor({ chapter: opened, kind: 'thread', text: 'Still open since CH ' + opened + ': ' + dropped.text, core: false }));
+      }
+    }
+  }
+  chr.anchors = pruneAnchors(chr.anchors);
+  chr.threads = loadedThreads;
   chr.cast = asArray(raw.cast).map(cleanCastMember).filter(Boolean).slice(-CHRONICLE_CAST);
   chr.updatedAt = Math.max(0, asNumber(raw.updatedAt, 0));
   if (!chr.firstChapter) chr.firstChapter = chr.pinned.length ? chr.pinned[0].chapter : (chr.lastChapter || 0);
@@ -4084,7 +4099,9 @@ function recordChronicleChapter(room, input) {
       chr.eras.push(tail);
     } else {
       tail.to = ch; tail.chapters = asNumber(tail.chapters, 0) + 1;
-      tail.summary = truncate((tail.summary ? tail.summary + '\n' : '') + line, CHRONICLE_ERA_CHARS);
+      // A long era keeps its opening and its newest lines; the middle facts stay in anchors.
+      tail.summary = (tail.summary ? tail.summary + '\n' : '') + line;
+      if (tail.summary.length > CHRONICLE_ERA_CHARS) tail.summary = condenseText(tail.summary, CHRONICLE_ERA_CHARS);
       tail.facts = normStringList(asArray(tail.facts).concat([line]), 8, 190);
     }
     enforceEraBounds(chr);
