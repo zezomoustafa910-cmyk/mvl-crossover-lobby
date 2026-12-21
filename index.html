@@ -3768,7 +3768,7 @@ function hydrateChronicle(raw, room) {
   chr.pinned = asArray(raw.pinned).map(cleanChronicleEntry).filter(Boolean).filter(e => {
     const k = e.chapter + '|' + normName(e.title);
     if (seenPinned.has(k)) return false; seenPinned.add(k); return true;
-  }).sort((a, b) => a.chapter - b.chapter).slice(0, CHRONICLE_PINNED);
+  }).filter(e => e.chapter <= CHRONICLE_PINNED).sort((a, b) => a.chapter - b.chapter).slice(0, CHRONICLE_PINNED);
   chr.recent = asArray(raw.recent).map(cleanChronicleEntry).filter(Boolean).slice(-CHRONICLE_RECENT);
   const seenAnchor = new Set();
   chr.anchors = asArray(raw.anchors).map(cleanAnchor).filter(Boolean).filter(a => {
@@ -4060,10 +4060,14 @@ function recordChronicleChapter(room, input) {
     heartline: input.heartline || null
   }) || { chapter: ch, title: title, summary: '', outcome: '', consequences: [], threads: [], resolved: [], deaths: [], heartline: null };
 
-  if (chr.pinned.length < CHRONICLE_PINNED) {
-    // A jump in chapter numbers still only pins real early chapters.
-    chr.pinned.push(entry);
+  if (ch <= CHRONICLE_PINNED) {
+    // A jump in chapter numbers never pins: only the real opening 1..12 are exact forever.
+    // A retried chapter replaces its own pinned slot instead of duplicating it.
+    const at = chr.pinned.findIndex(p => p.chapter === ch);
+    if (at >= 0) chr.pinned[at] = entry;
+    else if (chr.pinned.length < CHRONICLE_PINNED) chr.pinned.push(entry);
     chr.pinned.sort((a, b) => a.chapter - b.chapter);
+    chr.pinned = chr.pinned.slice(0, CHRONICLE_PINNED);
   }
   chr.recent.push(entry);
   chr.recent = chr.recent.filter(e => !(e.chapter <= CHRONICLE_PINNED && chr.pinned.some(p => p.chapter === e.chapter))).slice(-CHRONICLE_RECENT);
