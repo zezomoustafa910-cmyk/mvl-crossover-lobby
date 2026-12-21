@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="mvl-build" content="pin-rtl-20261221-v1">
+<meta name="mvl-build" content="reader-20261221-v2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07090f">
@@ -1020,6 +1020,73 @@ html[lang="en"] .lang-en,html[lang="ar"] .lang-arabic{opacity:1;color:#f5b94e}
 .pin-tools>*{display:inline-flex;align-items:center;min-height:36px}
 .pin-tools :hover{text-decoration:underline}
 
+/* Lobby and reading preferences */
+.hub-hero{position:relative;isolation:isolate}
+.hub-hero::before{content:"";position:absolute;inset:-20px 0 0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 80% 52%,#33548425,transparent 57%)}
+.horizon-map{position:absolute;inset:-7% -15%;width:130%;height:114%;mask-image:radial-gradient(ellipse 52% 51%,black 65%,transparent 100%);pointer-events:none}
+.mv-dial .dial-core{display:none}
+.mv-dial .ring-3{inset:17%;border-color:#ffcf7055!important}
+.mv-dial .ring-2{inset:5%}
+.mv-dial .ring-1{inset:-5%}
+.mv-dial .dial-chip{font-size:10px;border-color:#ffffff24;min-height:32px}
+.hub-visual{overflow:clip;overflow-clip-margin:20px}
+.hero-stat strong{font-variant-numeric:tabular-nums;color:#ffd08a}
+.hub-page .hero-stat span{font-size:10px;letter-spacing:.06em}
+.empty-lobby{border-style:solid;background:radial-gradient(ellipse at top,#1d2b4066,transparent 76%),#0c111b}
+.library-tools,.reader-tools,.settings-jump,.library-input,.reader-tools>*{display:flex;align-items:center;gap:10px}
+.library-tools{margin:0 0 18px;flex-wrap:wrap}
+.library-input{flex:1 1 240px;border:1px solid var(--line2);border-radius:11px;background:#090d16;padding-inline:14px;color:#9aaac0}
+.library-input:focus-within{border-color:var(--amber)}
+.library-input input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:16px;min-height:44px}
+.library-input svg,.reader-tools svg,.library-star svg{width:16px;height:16px;flex:none}
+.library-tools .select{width:auto;min-height:44px}
+.library-star{margin-inline-start:auto;display:grid;place-items:center;width:36px;height:36px;background:#070b14da;border:1px solid var(--line2);border-radius:50%;color:#d6dce9;cursor:pointer}
+.library-star[aria-pressed=true] svg,.library-tools [aria-pressed=true] svg{fill:var(--amber);color:var(--amber)}
+.library-empty{text-align:center;padding:26px;color:#c2cedd}
+.library-empty button{color:var(--amber);margin-inline-start:8px}
+.room-card[hidden],.library-empty[hidden]{display:none!important}
+.settings-jump{flex:none;gap:5px;padding:9px 15px;overflow-x:auto;border-bottom:1px solid var(--line);background:#0a101b;scrollbar-width:thin}
+.settings-jump button,.reader-tools button{flex:none;cursor:pointer;font-size:13px;font-weight:600;border-radius:8px;border:1px solid #ffffff16;background:#172133;color:#cfd8e8;padding:6px 10px;min-height:36px}
+.settings-jump button:hover,.reader-tools button:hover,.reader-tools [aria-pressed=true],.library-tools [aria-pressed=true]{background:#382b19;color:#ffca73;border-color:#f5a52466}
+.settings-body .settings-section{border:1px solid #ffffff15;padding:16px;border-radius:14px;background:#151e2c66;margin:0 0 14px}
+.settings-body .settings-section:focus{outline:1px solid #f5a52488;outline-offset:-1px}
+.settings-body .settings-section>h4{font-size:12px;letter-spacing:.06em}
+.settings-body .settings-section>h4 svg{width:17px;height:17px}
+.settings-body .switch-row>strong{font-size:13px}
+.reader-preview{font:18px/1.86 var(--font-serif);padding:16px;background:#0f1522;border-radius:10px;margin-block:12px;color:#dcd7ca}
+html[lang=ar] .reader-preview{font-family:'Noto Naskh Arabic',serif;font-size:20px}
+html[data-size=small] .story-prose,html .reader-preview[data-size=small]{font-size:16px}
+html[data-size=large] .story-prose,html .reader-preview[data-size=large]{font-size:21px}
+html[data-size=xl] .story-prose,html .reader-preview[data-size=xl]{font-size:24px}
+html[data-air=true] .story-prose,html .reader-preview[data-air=true]{line-height:2.35}
+html[data-tone=warm] .chapter-card,.reader-preview[data-tone=warm]{background:#241c19;border-color:#61422e;color:#ffe4ba}
+html[data-tone=warm] .story-prose{color:#ffe4ba}
+html[data-tone=contrast] .chapter-card,.reader-preview[data-tone=contrast]{background:#000;color:white}
+html[data-tone=contrast] .story-prose{color:#fff}
+.reader-tools{flex-wrap:wrap;margin-block:12px 6px;gap:6px}
+.reader-tools>span{margin-inline-end:auto;font-size:12px;color:#afbacb;gap:5px}
+.reader-tools button{gap:6px}
+html.reading-focus .room-layout:has(.reader-tools){display:block;max-width:840px;margin:auto}
+html.reading-focus .room-layout:has(.reader-tools)>.sidebar-scroll{display:none}
+html.quiet-motion *,html.quiet-motion *::before,html.quiet-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:700px){
+.settings-body.modal-body{padding:10px}
+.settings-body .settings-section{padding:12px}
+.settings-jump{padding:7px 10px}
+.settings-jump button,.reader-tools button{min-height:40px}
+.library-input{flex-basis:100%;min-width:0}
+.library-tools .select{flex:1;min-width:0;font-size:16px}
+.library-tools .btn{min-height:44px}
+.library-star{width:42px;height:42px}
+.hub-hero::before{background:radial-gradient(ellipse at 75% 26%,#714e252b,transparent 70%)}
+}
+@media(min-width:769px){.topbar .icon-btn.btn-settings{width:auto;gap:7px}}
+.topbar .icon-btn.btn-settings svg{flex:none}
+html[lang=ar] .settings-body .settings-section>h4{letter-spacing:normal;font-family:Cairo,sans-serif;font-size:14px}
+.settings-jump button:focus-visible,.reader-tools button:focus-visible,.library-star:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+@media(max-width:700px){.settings-jump{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:5px 8px}.settings-jump button{min-height:33px;padding:3px;font-size:12px}}
+@media(max-height:610px){.settings-jump{display:flex;overflow:auto}.settings-jump button{padding-inline:9px}}
+
 </style>
 </head>
 <body>
@@ -1588,6 +1655,7 @@ const DEFAULT_SETTINGS = {
   maturity: 'canon',
   typewriter: true,
   typeSpeed: 'normal',
+  readerSize:'auto', readerTone:'auto', readerAir:false, quietMotion:false,
   lang: 'en'
 };
 const TYPE_SPEEDS = {
@@ -6507,8 +6575,97 @@ function renderTopbar() {
 }
 
 /* ── Hub ──────────────────────────────────────────────── */
+/* Library preferences stay separate from story snapshots. */
+function uiText(en,ar){return isAr()?ar:en}
+function loadLibrary(){
+  try {
+    const saved=JSON.parse(localStorage.getItem('mvl_library_v1')||'{}');
+    return {pins:new Set(Array.isArray(saved.pins)?saved.pins:[]),sort:['recent','title','chapters'].includes(saved.sort)?saved.sort:'recent'};
+  } catch {return {pins:new Set(),sort:'recent'}}
+}
+const library=loadLibrary();
+function rememberLibrary(){
+  try { localStorage.setItem('mvl_library_v1',JSON.stringify({pins:[...library.pins],sort:library.sort})) }
+  catch {showToast(uiText('Library preferences are temporary.','تفضيلات المكتبة مؤقتة.'),'warning')}
+}
+function libraryTools(){
+  const label=uiText('Search rooms, characters or worlds','ابحث عن غرفة أو شخصية أو عالم');
+  return `<div class="library-tools">
+    <label class="library-input">${icon('search')}<input type="search" id="room-search" aria-label="${label}" placeholder="${label}" autocomplete="off"></label>
+    <select class="select" id="room-sort" aria-label="${uiText('Sort rooms','ترتيب الغرف')}">
+    ${[['recent','Recently played','الأحدث نشاطًا'],['title','Title','العنوان'],['chapters','Most chapters','الأكثر فصولًا']].map(([k,en,ar])=>`<option value="${k}" ${library.sort===k?'selected':''}>${uiText(en,ar)}</option>`).join('')}</select>
+    <button type="button" class="btn btn-ghost" data-action="favorites" aria-pressed="false">${icon('star')}${uiText('Favorites','المفضلة')}</button>
+  </div><div class="library-empty" role="status" hidden>${uiText('No matching rooms.','لا توجد غرف مطابقة.')} <button type="button" data-action="clear-search">${uiText('Show all','عرض الكل')}</button></div>`;
+}
+function filterLibrary(){
+  const input=document.getElementById('room-search');
+  if(!input)return;
+  const clean=s=>normName(s).normalize('NFKD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'');
+  const q=clean(input.value),favorites=document.querySelector('[data-action="favorites"]').getAttribute('aria-pressed')==='true';
+  const cards=[...document.querySelectorAll('.room-grid .room-card')];
+  const sorted=sortLibrary(store.index);
+  const ranks=new Map(sorted.map((r,i)=>[r.id,i]));
+  let count=0;
+  cards.forEach(card=>{
+    const id=card.dataset.roomId;
+    card.hidden=(favorites&&!library.pins.has(id))||!clean(card.dataset.search).includes(q);
+    card.style.order=ranks.get(id);
+    if(!card.hidden)count++;
+  });
+  const grid=document.querySelector('.room-grid'),focused=document.activeElement;
+  cards.sort((a,b)=>ranks.get(a.dataset.roomId)-ranks.get(b.dataset.roomId)).forEach((card,i)=>{
+    if(grid.children[i]!==card)grid.insertBefore(card,grid.children[i]);
+  });
+  if(grid.contains(focused)&&!focused.closest('[hidden]'))focused.focus({preventScroll:true});
+  document.querySelector('.library-empty').hidden=!!count;
+}
+function sortLibrary(list){
+  return list.slice().sort((a,b)=>Number(library.pins.has(b.id))-Number(library.pins.has(a.id))||
+    (library.sort==='title'?String(a.title).localeCompare(String(b.title),currentLang()):library.sort==='chapters'?(b.chapter||0)-(a.chapter||0):0)||
+    (b.updatedAt||0)-(a.updatedAt||0));
+}
+function libraryStar(id){
+  const label=uiText('Favorite room','إضافة الغرفة إلى المفضلة');
+  return `<button type="button" class="library-star" data-action="star-room" data-id="${escapeAttr(id)}" aria-pressed="${library.pins.has(id)}" title="${label}" aria-label="${label}">${icon('star')}</button>`;
+}
+/* Hand-drawn orbital map with a seeded city skyline. */
+function horizonMap(){
+  const rng=mulberry32(5301);
+  const stars=Array.from({length:155},()=>`<circle cx="${Math.round(rng()*480)}" cy="${Math.round(rng()*370)}" r="${(.35+rng()*1.15).toFixed(2)}" opacity="${(.18+rng()*.8).toFixed(2)}"/>`).join('');
+  const skyline=[0,1,2].map(layer=>{
+    let city='',x=0;
+    while(x<480){
+      const w=7+Math.floor(rng()*19),y=Math.round(304+layer*32-rng()*(44+Math.abs(x-240)*.31));
+      city+=`<path d="M${x} 425V${y}h${w}V425Z"/>`;
+      if(rng()>.62)city+=`<path d="M${x+3} ${y}v-9h3v-13h1v22Z"/>`;
+      for(let j=y+5;j<385;j+=7)if(rng()>.6)city+=`<rect x="${x+3}" y="${j}" width="${rng()>.7?w-6:2}" height="1.4" fill="${rng()>.45?'#f4b45b':'#81ddec'}" opacity=".62"/>`;
+      x+=w;
+    }
+    return `<g fill="${['#36374b','#171f32','#0a101d'][layer]}">${city}</g>`;
+  }).join('');
+  return `<svg class="horizon-map" viewBox="0 0 480 420" aria-hidden="true">
+    <defs>
+      <radialGradient id="haze"><stop stop-color="#f8a341" stop-opacity=".64"/><stop offset=".48" stop-color="#93422e" stop-opacity=".37"/><stop offset="1" stop-color="#0b1322" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sun" x2=".22" y2="1"><stop stop-color="#fff1af"/><stop offset=".44" stop-color="#ffae45"/><stop offset="1" stop-color="#b03d37"/></linearGradient>
+      <clipPath id="sun-clip"><circle cx="240" cy="203" r="113"/></clipPath>
+    </defs>
+    <ellipse cx="240" cy="212" rx="245" ry="205" fill="url(#haze)"/>
+    <g fill="#fff4c3">${stars}</g>
+    <circle cx="240" cy="203" r="113" fill="url(#sun)"/>
+    <g clip-path="url(#sun-clip)" fill="#251d32" opacity=".72">${Array.from({length:15},(_,i)=>`<rect x="100" y="${179+i*10}" width="280" height="${1+i*.48}"/>`).join('')}</g>
+    <circle cx="250" cy="200" r="96" fill="#0c1220"/>
+    <path d="M171 242L222 197L234 204L270 164L300 209L332 190L395 275H90Z" fill="#373448"/>
+    <path d="M80 288L188 221L214 239L256 207L283 239L301 227L408 294Z" fill="#242337"/>
+    <g fill="none" stroke="#ffd187"><ellipse cx="240" cy="205" rx="227" ry="45" transform="rotate(-26 240 205)" opacity=".76"/><circle cx="240" cy="205" r="131" stroke-dasharray="1 6"/></g>
+    ${skyline}
+    <path d="M207 355V270H222V235H230V180L236 169L240 110L244 169L250 180V235H258V270H273V355" fill="#0a101d"/>
+    <path d="M240 172V274M234 191V242M246 191V242" stroke="#ffc160" opacity=".85"/>
+    <circle cx="240" cy="110" r="3" fill="#fff2b0"/>
+  </svg>`;
+}
+
 function renderHub() {
-  const rooms = store.index.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const rooms = sortLibrary(store.index);
   const totalChapters = rooms.reduce((a, r) => a + Math.max(0, Number(r.chapter) || 0), 0);
   const highest = rooms.reduce((m, r) => Math.max(m, Number(r.divergence) || 0), 0);
   const pi = providerInfo();
@@ -6533,7 +6690,7 @@ function renderHub() {
         </div>
       </div>
       <div class="hub-visual" aria-hidden="true">
-        <div class="mv-dial">
+        <div class="mv-dial">${horizonMap()}
           <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
           <div class="dial-core">${icon('globe-2')}</div>
           <div class="dial-chip chip-1">${icon('zap')} POWER SCALED</div>
@@ -6555,7 +6712,7 @@ function renderHub() {
         <div><div class="eyebrow"><span class="live-dot"></span> SEPARATE STORY ROOMS</div><h2>Active Lobbies</h2></div>
         <span class="count-pill">${rooms.length} ${rooms.length === 1 ? 'ROOM' : 'ROOMS'} · ${esc(pi.name)}</span>
       </div>
-      ${rooms.length ? `<div class="room-grid">${rooms.map(renderRoomCard).join('')}</div>` : renderEmptyHub()}
+      ${rooms.length ? `${libraryTools()}<div class="room-grid">${rooms.map(renderRoomCard).join('')}</div>` : renderEmptyHub()}
     </section>
   </div>`;
 }
@@ -6576,28 +6733,28 @@ function renderEmptyHub() {
 
 function renderRoomCard(room) {
   const l = room.lore || {};
-  const char = (room.seed && room.seed.character) || (l.character && l.character.name) || 'Unknown';
-  const world = (room.seed && room.seed.world) || (l.world && l.world.name) || 'Unknown';
+  const char = room.character || (room.seed && room.seed.character) || (l.character && l.character.name) || 'Unknown';
+  const world = room.world || (room.seed && room.seed.world) || (l.world && l.world.name) || 'Unknown';
   const ch = Number(room.chapter) || 0;
   const div = clamp(Math.round(asNumber(room.state && room.state.divergence, room.divergence || 0)), 0, 100);
   const art = l.world && l.world.artStyle || 'gritty cinematic crossover noir key art';
-  const prompt = room.current
+  const prompt = room.current || ch
     ? `${art}, ${truncate(char, 40)} standing in ${truncate(world, 40)}, dramatic crossover key visual, cinematic composition, no text, no watermark`
     : `${art}, ${truncate(world, 50)}, atmospheric establishing key visual, no text, no watermark`;
   const accent = paletteFor(room.id + room.title);
-  return `<article class="room-card" style="--g1:${accent.a};--g2:${accent.b}">
+  return `<article class="room-card" data-room-id="${escapeAttr(room.id)}" data-search="${escapeAttr([room.title,char,world].join(' '))}" style="--g1:${accent.a};--g2:${accent.b}">
     <div class="room-card-banner">
       ${artFrame({ prompt, width: 720, height: 400, className: 'banner-art', icon: 'image', seedKey: room.id + '|banner|' + ch, alt: char + ' x ' + world, noNote: true })}
       <div class="banner-shade"></div>
       <div class="banner-top">
         <span class="tag ${ch > 0 ? 'tag-amber' : 'tag-teal'}">${icon(ch > 0 ? 'book-open' : 'check-circle-2')} ${ch > 0 ? 'CH ' + pad2(ch) : 'LORE SYNCED'}</span>
-        <span class="tag ${div > 60 ? 'tag-red' : ''}">${div}% DRIFT</span>
+        ${libraryStar(room.id)}<span class="tag ${div > 60 ? 'tag-red' : ''}">${div}% DRIFT</span>
       </div>
-      <div class="banner-caption"><span class="chars">${esc(char)} × ${esc(world)}</span></div>
+      <div class="banner-caption"><span class="chars ar-keep">${esc(char)} × ${esc(world)}</span></div>
     </div>
     <div class="room-card-body">
       <h3 class="ar-keep" title="${escapeAttr(room.title)}">${esc(room.title)}</h3>
-      <div class="room-card-cross"><span>${esc(char)}</span>${icon('swords')}<span>${esc(world)}</span></div>
+      <div class="room-card-cross ar-keep"><span>${esc(char)}</span>${icon('swords')}<span>${esc(world)}</span></div>
       <p class="room-card-desc">${esc(truncate((l.syncSummary) || 'Lore synced. The board is set.', 170))}</p>
       <div class="room-progress"><div class="meter ${div > 60 ? 'red' : ''}"><i style="width:${div}%"></i></div><span>CANON ${100 - div}%</span></div>
       <div class="room-card-meta"><span>${icon('clock')} ${esc(timeAgo(room.updatedAt))}</span><span>${icon('layers')} ${ch} ${ch === 1 ? 'chapter' : 'chapters'}</span><span>${icon('network')} ${esc((providerInfo().name))}</span></div>
@@ -7092,6 +7249,7 @@ function renderStage(room) {
         </div>
       </div>
       ${renderWorldPulse(cur.worldPulse, room.chapter)}
+      ${readerTools(cur)}
       ${typewriterBar(room, typewriterPendingFor(room))}
       <article class="story-prose${typewriterPendingFor(room) ? ' is-typing' : ''}"${typewriterPendingFor(room) ? ' aria-busy="true"' : ''}>${typewriterPendingFor(room) ? renderProseTyped(cur.narrative) : renderProse(cur.narrative)}</article>
       ${romBeat ? `<div class="heartline-beat">
@@ -7385,8 +7543,8 @@ function renderSettingsModal() {
     activeFields = `<div class="form-note teal"><strong>Demo Engine is active.</strong> ${isAr() ? 'يعمل توليد الفصول والقراءات التكتيكية وتبديل المنظور ومزامنة العالم والأنظمة الثلاثة عشر على جهازك من دون مفتاح أو اتصال. تحتاج الصور إلى الإنترنت.' : 'All 13 story systems run locally without a key. Artwork needs an internet connection.'}</div>`;
   }
 
-  const body = `<div class="modal-body">
-    <div class="settings-section">
+  const body = `${settingsNav()}<div class="modal-body settings-body">
+    <div class="settings-section" tabindex="-1" id="set-lang">
       <h4>${icon('languages')} Language / اللغة</h4>
       <div class="field">
         <label for="sd-lang">Interface &amp; AI story language</label>
@@ -7397,12 +7555,12 @@ function renderSettingsModal() {
         <div class="form-note" style="margin-top:5px">Applies to the interface, right-to-left layout, and the language Gemini writes the story in. The offline Demo Engine also writes in Arabic.</div>
       </div>
     </div>
-    <div class="settings-section">
+    <div class="settings-section" tabindex="-1" id="set-engine">
       <h4>${icon('plug-zap')} Narrative Engine</h4>
       <div class="provider-grid">${providerCards}</div>
       ${activeFields}
     </div>
-    <div class="settings-section">
+    <div class="settings-section" tabindex="-1" id="set-media">
       <h4>${icon('clapperboard')} Visuals — Zero-Key Pollinations</h4>
       <div class="switch-row">
         <div class="sw-text"><strong>Dynamic AI artwork</strong><span>${isAr() ? 'تُرسل أسماء الشخصيات والأعمال إلى بنترست عبر جينا للبحث عن الصور، وتُنشأ المشاهد واللافتات عبر بولينيشنز.' : 'Portrait search sends names and titles to Pinterest via Jina Reader. Pollinations creates scenes and banners.'}</span></div>
@@ -7415,7 +7573,7 @@ function renderSettingsModal() {
         <div class="field"><label>Fallback behaviour</label><div class="form-note" style="padding:9px 10px">If an image is slow or fails, a styled palette fallback stays in place — layout never breaks.</div></div>
       </div>
     </div>
-    <div class="settings-section">
+    <div class="settings-section" tabindex="-1" id="set-sound">
       <h4>${icon('audio-lines')} Procedural Web Audio</h4>
       <div class="switch-row">
         <div class="sw-text"><strong>Synthesised soundtrack &amp; SFX</strong><span>Drone pads follow scene mood (Calm / Investigation / Tension / Combat / Climax). Zero audio files.</span></div>
@@ -7424,7 +7582,7 @@ function renderSettingsModal() {
       <div class="field"><label>Sound effects volume <output data-out-for="sfxVolume">${Math.round((Number(d.sfxVolume) || 0) * 100)}%</output></label><div class="range-row"><input type="range" min="0" max="1" step="0.05" data-sdraft="sfxVolume" data-out="sfxVolume" value="${Number(d.sfxVolume) || 0}" aria-label="SFX volume"></div></div>
       <div class="field"><label>Ambient score volume <output data-out-for="ambienceVolume">${Math.round((Number(d.ambienceVolume) || 0) * 100)}%</output></label><div class="range-row"><input type="range" min="0" max="1" step="0.05" data-sdraft="ambienceVolume" data-out="ambienceVolume" value="${Number(d.ambienceVolume) || 0}" aria-label="Ambience volume"></div></div>
     </div>
-    <div class="settings-section">
+    ${readerSettings(d)}<div class="settings-section" tabindex="-1" id="set-play">
       <h4>${icon('play')} Story Playback</h4>
       <div class="switch-row">
         <div class="sw-text"><strong>Typewriter reveal</strong><span>Reveal each new chapter letter by letter with a soft visual-novel blip. Click the story or press Space to finish instantly; choices appear when the text lands.</span></div>
@@ -7437,12 +7595,12 @@ function renderSettingsModal() {
         <div class="form-note" style="margin-top:5px">1x reads at a natural pace · 2x doubles the speed · Instant shows the full chapter at once. Playback also has Skip and speed buttons above every chapter.</div>
       </div>
     </div>
-    <div class="settings-section">
+    <div class="settings-section" tabindex="-1" id="set-story">
       <h4>${icon('thermometer')} Narrative Behaviour</h4>
       <div class="field"><label>Creativity / temperature <output data-out-for="temperature">${Number(d.temperature).toFixed(2)}</output></label><div class="range-row"><input type="range" min="0.2" max="1.3" step="0.05" data-sdraft="temperature" data-out="temperature" data-fixed="2" value="${Number(d.temperature) || 0.9}" aria-label="Temperature"></div></div>
       <div class="form-note">0.7–1.0 keeps Seinen/Noir prose sharp and JSON reliable. Higher values take bigger narrative swings.</div>
     </div>
-    <div class="settings-section">
+    <div class="settings-section" tabindex="-1" id="set-cut">
       <h4>${icon('clapperboard')} Showrunner's Cut — Story Directives</h4>
       <div class="field-row">
         <div class="field"><label for="sd-chapterLength">Chapter length</label>
@@ -7474,7 +7632,7 @@ function renderSettingsModal() {
       </div>
       <div class="form-note">Adult-only romance and intimacy: every character in a romantic or sexual situation is an adult. Maturity and Heartline apply to the next chapter you generate; rooms keep their own Heartline once forged.</div>
     </div>
-    <div class="settings-section">
+    <div class="settings-section" tabindex="-1" id="set-data">
       <h4>${icon('database')} Save Data</h4>
       <div class="data-actions">
         <button type="button" class="btn btn-ghost btn-sm" data-action="export-all">${icon('download')} Export All Rooms</button>
@@ -7572,6 +7730,48 @@ function renderDeleteModal() {
     <button type="button" class="btn btn-danger" data-action="confirm-delete" data-id="${esc(room.id)}">${icon('trash-2')} Delete Room</button>
   </div>`;
   return modalShell(modalHead('trash-2', 'red', 'Delete Room', '', 'IRREVERSIBLE') + body, 'mw-sm');
+}
+function settingsNav(){
+  return `<nav class="settings-jump" aria-label="${uiText('Settings sections','أقسام الإعدادات')}">
+    ${[['lang','Language','اللغة'],['engine','Engine','المحرك'],['media','Art','الصور'],['sound','Audio','الصوت'],['reader','Reader','القراءة'],['play','Playback','التشغيل'],['story','Story','القصة'],['cut','Direction','الإخراج'],['data','Saves','الحفظ']].map(([k,en,ar])=>`<button type="button" data-action="jump-settings" data-section="${k}">${uiText(en,ar)}</button>`).join('')}
+  </nav>`;
+}
+function readerSettings(d) {
+  return `<div class="settings-section" id="set-reader" tabindex="-1">
+    <h4>${icon('book-open')}${uiText('Reading preferences','تفضيلات القراءة')}</h4>
+    <div class="field-row">
+      <div class="field"><label for="reader-size">${uiText('Text size','حجم النص')}</label>
+      <select class="select" data-sdraft="readerSize" id="reader-size">${[['auto','Original','الأصلي'],['small','Compact','صغير'],['large','Large','كبير'],['xl','Extra large','كبير جدًا']].map(([k,en,ar])=>`<option value="${k}" ${d.readerSize===k?'selected':''}>${uiText(en,ar)}</option>`).join('')}</select></div>
+      <div class="field"><label for="reader-tone">${uiText('Page color','لون الصفحة')}</label>
+      <select class="select" data-sdraft="readerTone" id="reader-tone">${[['auto','Midnight','منتصف الليل'],['warm','Warm ink','حبر دافئ'],['contrast','High contrast','تباين عالٍ']].map(([k,en,ar])=>`<option value="${k}" ${d.readerTone===k?'selected':''}>${uiText(en,ar)}</option>`).join('')}</select></div>
+    </div>
+    <div class="reader-preview" id="reader-preview" data-size="${esc(d.readerSize)}" data-tone="${esc(d.readerTone)}" data-air="${!!d.readerAir}">${uiText('The last train had left. Across the tracks, a stranger held up a photograph of tomorrow.','غادر آخر قطار. وعلى الرصيف المقابل، رفع غريب صورةً التُقطت غدًا.')}</div>
+    ${[['readerAir','Extra line spacing','تباعد أكبر بين السطور'],['quietMotion','Reduce interface motion','تقليل حركة الواجهة']].map(([k,en,ar])=>`<div class="switch-row"><strong>${uiText(en,ar)}</strong><button type="button" class="switch ${d[k]?'on':''}" data-action="toggle-draft-bool" data-key="${k}" role="switch" aria-checked="${!!d[k]}" aria-label="${uiText(en,ar)}"></button></div>`).join('')}
+    <button class="btn btn-ghost btn-sm" type="button" data-action="reader-reset">${icon('rotate-ccw')}${uiText('Reset reading preferences','استعادة إعدادات القراءة')}</button>
+  </div>`;
+}
+function applyReader(){
+  const root=document.documentElement,d=store.settings;
+  root.dataset.size=d.readerSize||'auto';
+  root.dataset.tone=d.readerTone||'auto';
+  root.dataset.air=String(!!d.readerAir);
+  root.classList.toggle('quiet-motion',!!d.quietMotion);
+}
+function readerTools(cur){
+  const minutes=Math.max(1,Math.ceil(String(cur.narrative||'').trim().split(/\s+/).length/210));
+  const focused=document.documentElement.classList.contains('reading-focus');
+  return `<div class="reader-tools">
+    <span>${icon('clock')}${isAr()?'مدة القراءة نحو '+minutes+' د':minutes+' min read'}</span>
+    <button type="button" data-action="reading-settings">${icon('type')}${uiText('Text','النص')}</button>
+    <button type="button" data-action="reading-focus" aria-pressed="${focused}">${icon('scan')}<span>${focusLabel(focused)}</span></button></div>`;
+}
+function focusLabel(on){return on?uiText('Exit focus','إنهاء التركيز'):uiText('Focus','تركيز')}
+function jumpSettings(id){
+  const section=document.getElementById('set-'+id);
+  if(!section)return;
+  const body=section.closest('.modal-body');
+  body.scrollTop+=section.getBoundingClientRect().top-body.getBoundingClientRect().top-8;
+  section.focus({preventScroll:true});
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -8520,6 +8720,7 @@ function saveSettingsFromModal() {
   if (!['auto', 'gemini', 'local', 'demo'].includes(next.provider)) next.provider = 'auto';
   if (next.provider === 'local' || next.localUrl !== DEFAULT_SETTINGS.localUrl || next.localKey) next.localConfigured = true;
   store.settings = next;
+  applyReader();
   persistSettings();
   if (next.typewriter === false || next.typeSpeed === 'instant') finishTypewriter(false);
   else if (ui.tw.active && !ui.tw.done) {
@@ -8594,6 +8795,34 @@ function onDocClick(ev) {
   const room = activeRoomFromRoute();
 
   switch (action) {
+    case 'jump-settings': jumpSettings(el.dataset.section); break;
+    case 'reading-settings': openSettingsModal(false);jumpSettings('reader');break;
+    case 'reader-reset':
+      captureSettingsFromDom();
+      Object.assign(ui.settingsDraft,{readerSize:'auto',readerTone:'auto',readerAir:false,quietMotion:false});
+      renderModalKeepScroll();jumpSettings('reader');break;
+    case 'reading-focus': {
+      const top=el.getBoundingClientRect().top;
+      const on=document.documentElement.classList.toggle('reading-focus');
+      el.setAttribute('aria-pressed',String(on));
+      el.querySelector('span').textContent=focusLabel(on);
+      window.scrollBy(0,el.getBoundingClientRect().top-top);
+      break;
+    }
+    case 'star-room': {
+      const id=el.dataset.id;
+      if(library.pins.has(id))library.pins.delete(id);else library.pins.add(id);
+      el.setAttribute('aria-pressed',String(library.pins.has(id)));
+      rememberLibrary();filterLibrary();break;
+    }
+    case 'favorites':
+      el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));
+      filterLibrary();break;
+    case 'clear-search':
+      document.getElementById('room-search').value='';
+      document.querySelector('[data-action="favorites"]').setAttribute('aria-pressed','false');
+      filterLibrary();break;
+
     /* typewriter playback */
     case 'type-skip': if (ui.tw.active && !ui.tw.done) finishTypewriter(true); break;
     case 'type-speed': setTypewriterSpeed(el.getAttribute('data-speed')); break;
@@ -8681,7 +8910,7 @@ function onDocClick(ev) {
     case 'toggle-draft-bool': {
       captureSettingsFromDom();
       const k = el.getAttribute('data-key');
-      if (k === 'imageEnabled' || k === 'soundEnabled' || k === 'typewriter') ui.settingsDraft[k] = !ui.settingsDraft[k];
+      if (k === 'readerAir' || k === 'quietMotion' || k === 'imageEnabled' || k === 'soundEnabled' || k === 'typewriter') ui.settingsDraft[k] = !ui.settingsDraft[k];
       audio.playSfx('select'); renderModalKeepScroll(); break;
     }
     case 'toggle-create-romance': {
@@ -8822,6 +9051,11 @@ function ensureDrawerIfRoom() {
 }
 
 function onDocInput(ev) {
+  if(ev.target.id==='room-search'){filterLibrary();return}
+  if(ev.target.id==='room-sort'){library.sort=ev.target.value;rememberLibrary();filterLibrary();return}
+  const preview=document.getElementById('reader-preview');
+  if(preview&&ev.target.id==='reader-size')preview.dataset.size=ev.target.value;
+  if(preview&&ev.target.id==='reader-tone')preview.dataset.tone=ev.target.value;
   const t = ev.target;
   if (!t || !t.dataset) return;
   if (t.dataset.sdraft && ui.settingsDraft) {
@@ -8848,6 +9082,7 @@ function onDocInput(ev) {
 }
 
 function onDocChange(ev) {
+  if(ev.target.id==='room-sort')return onDocInput(ev);
   const t = ev.target;
   if (!t || !t.dataset) return;
   if (t.dataset.sdraft || t.dataset.langSelect) {
@@ -8948,6 +9183,7 @@ async function onDocSubmit(ev) {
 function lockBody() { syncBodyLock(); }
 
 function onRouteChange() {
+  document.documentElement.classList.remove('reading-focus');
   if (!ui.loading) {
     ui.modal = null; ui.settingsDraft = null; ui.settingsShowKey = false;
   }
@@ -9023,6 +9259,7 @@ function consumeUrlKey() {
 
 function initApp() {
   try { loadSettings(); } catch (e) { store.settings = Object.assign({}, DEFAULT_SETTINGS); }
+  applyReader();
   consumeUrlKey();
   try { loadIndex(); } catch (e) { store.index = []; }
   try { audio.configure(store.settings); audio.setScene('noir', 'Calm'); } catch (e) { /* audio optional */ }
