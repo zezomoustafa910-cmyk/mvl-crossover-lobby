@@ -1191,6 +1191,73 @@ html[dir="rtl"] .start-opt{align-items:flex-start}
   .start-point-card .sp-row{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.spin-soft svg{animation:none}.start-opt,.btn-end-story{transition:none}}
+
+/* ── Expanded audio / FX settings ───────────────────────── */
+.af-two{gap:10px}
+.af-two .field{margin-bottom:10px;min-width:0}
+.af-range output{float:right;color:var(--amber2);font-family:var(--font-mono);font-size:11px;font-weight:600}
+html[dir="rtl"] .af-range output{float:left}
+.fx-switch-row{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.fx-switch-row:last-of-type{border-bottom:0}
+.fx-switch-row .sw-text strong{color:#f3efe5}
+.fx-switch-row .sw-text span{color:#8e96a8}
+.sfx-head{display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.sfx-head strong{font-family:var(--font-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber2);font-weight:600}
+.sfx-head span{font-size:11.5px;line-height:1.45;color:#7f889b}
+.sfx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sfx-btn{display:flex;align-items:center;gap:5px;min-width:0;padding:7px 8px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.025);color:#d8dce6;font-size:11px;line-height:1.2;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s,color .15s}
+.sfx-btn svg{width:12px;height:12px;flex:none;color:var(--amber)}
+.sfx-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfx-btn:hover{border-color:rgba(245,165,36,.65);background:rgba(245,165,36,.09);color:#fff7e6;transform:translateY(-1px)}
+.sfx-btn:active{transform:scale(.97)}
+.af-reset-row{display:flex;justify-content:flex-end;margin-top:12px}
+.af-reset-row .btn{font-size:11.5px;padding:7px 11px}
+.fx-preview-row{display:flex;flex-wrap:wrap;gap:7px}
+.fx-preview-row .btn{font-size:11.5px;padding:7px 10px;gap:5px}
+#set-fx select.select{margin-bottom:8px}
+@media(max-width:680px){
+  .sfx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .sfx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .af-two{grid-template-columns:1fr}
+  .fx-preview-row .btn{flex:1 1 calc(50% - 7px);justify-content:center}
+  .af-reset-row .btn{width:100%;justify-content:center}
+}
+
+/* ── Visual FX overlays — inert unless html.fx-* classes are set ── */
+#fx-layer{position:fixed;inset:0;z-index:320;pointer-events:none;overflow:hidden;contain:layout style paint}
+#fx-layer .fx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fx-layer .fx-vignette{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(ellipse at 50% 42%,transparent 46%,rgba(245,165,36,.055) 78%,rgba(245,165,36,.12) 100%)}
+html.fx-glow-on #fx-layer .fx-vignette{opacity:1}
+#fx-layer .fx-scanlines{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.055) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+html.fx-scanlines-on #fx-layer .fx-scanlines{opacity:.5}
+#fx-layer .fx-flash{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:opacity}
+#fx-layer .fx-cursor{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .25s ease;will-change:transform}
+#fx-layer .fx-cursor::before{content:"";position:absolute;left:-240px;top:-240px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.09) 0,rgba(245,165,36,.035) 34%,transparent 68%);mix-blend-mode:screen}
+html.fx-cursor-on #fx-layer .fx-cursor.on{opacity:1}
+html.fx-glow-on .btn-primary{box-shadow:0 6px 26px rgba(245,165,36,.3),0 0 0 1px rgba(255,209,102,.14) inset}
+html.fx-glow-on .choice-btn:hover,html.fx-glow-on .choice-btn:focus-visible{border-color:rgba(245,165,36,.6);box-shadow:0 0 22px rgba(245,165,36,.14),0 0 0 1px rgba(245,165,36,.18) inset}
+html.fx-glow-on .provider-card.active{box-shadow:0 0 24px rgba(245,165,36,.18),0 0 0 1px rgba(245,165,36,.22) inset}
+html.fx-glow-on .panel{box-shadow:0 14px 42px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.015) inset}
+html.fx-typeglow-on .story-prose.is-typing .tw-ch.on{color:#fff5dc;text-shadow:0 0 10px rgba(255,209,102,.35)}
+@media(prefers-reduced-motion:reduce){
+  #fx-layer .fx-flash,html.fx-shaking #view,html.fx-shaking #topbar{animation:none!important}
+  .fx-view-enter{animation:none!important}
+}
+@keyframes fxFlash{0%{opacity:var(--fx-flash-a,.16)}100%{opacity:0}}
+@keyframes fxShake{
+  0%,100%{transform:translate3d(0,0,0)}
+  12%{transform:translate3d(calc(var(--fx-shake-x,4px) * -1),calc(var(--fx-shake-y,3px) * .6),0)}
+  24%{transform:translate3d(var(--fx-shake-x,4px),calc(var(--fx-shake-y,3px) * -.8),0)}
+  38%{transform:translate3d(calc(var(--fx-shake-x,4px) * -.7),var(--fx-shake-y,3px),0)}
+  54%{transform:translate3d(calc(var(--fx-shake-x,4px) * .55),calc(var(--fx-shake-y,3px) * -.45),0)}
+  70%{transform:translate3d(calc(var(--fx-shake-x,4px) * -.3),calc(var(--fx-shake-y,3px) * .25),0)}
+  86%{transform:translate3d(calc(var(--fx-shake-x,4px) * .14),0,0)}
+}
+html.fx-shaking #view,html.fx-shaking #topbar{animation:fxShake .42s linear}
+@keyframes fxViewEnter{0%{opacity:.35;transform:translate3d(0,9px,0) scale(.994)}100%{opacity:1;transform:none}}
+.fx-view-enter{animation:fxViewEnter .44s cubic-bezier(.2,.7,.2,1)}
 </style>
 </head>
 <body>
@@ -1763,8 +1830,28 @@ const DEFAULT_SETTINGS = {
   imageEnabled: true,
   imageModel: 'flux',
   soundEnabled: true,
+  masterVolume: 0.9,
+  sfxEnabled: true,
   sfxVolume: 0.55,
   ambienceVolume: 0.28,
+  musicEnabled: true,
+  musicVolume: 0.85,
+  uiSoundsEnabled: true,
+  ambientLayer: 'auto',
+  echoMix: 0.18,
+  muffle: false,
+  musicTempo: 'normal',
+  fxEnabled: true,
+  fxIntensity: 'normal',
+  fxParticles: true,
+  fxGlow: true,
+  fxShake: true,
+  fxFlash: true,
+  fxScanlines: false,
+  fxCursor: true,
+  fxTransitions: true,
+  fxTypeGlow: true,
+  fxCombatBurst: true,
   temperature: 0.9,
   chapterLength: 'standard',
   intensity: 'source',
@@ -2048,6 +2135,33 @@ function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return n
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 
+/* One clamp table for every audio / FX control, shared by loadSettings and the settings modal save. */
+function normalizeAudioFxSettings(s) {
+  s.soundEnabled = s.soundEnabled !== false;
+  s.masterVolume = clamp(s.masterVolume == null ? DEFAULT_SETTINGS.masterVolume : s.masterVolume, 0, 1);
+  s.sfxEnabled = s.sfxEnabled !== false;
+  s.sfxVolume = clamp(s.sfxVolume == null ? DEFAULT_SETTINGS.sfxVolume : s.sfxVolume, 0, 1);
+  s.ambienceVolume = clamp(s.ambienceVolume == null ? DEFAULT_SETTINGS.ambienceVolume : s.ambienceVolume, 0, 1);
+  s.musicEnabled = s.musicEnabled !== false;
+  s.musicVolume = clamp(s.musicVolume == null ? DEFAULT_SETTINGS.musicVolume : s.musicVolume, 0, 1);
+  s.uiSoundsEnabled = s.uiSoundsEnabled !== false;
+  if (!['auto', 'rain', 'wind', 'city', 'fire', 'space', 'off'].includes(s.ambientLayer)) s.ambientLayer = 'auto';
+  s.echoMix = clamp(s.echoMix == null ? DEFAULT_SETTINGS.echoMix : s.echoMix, 0, 0.6);
+  s.muffle = s.muffle === true;
+  if (!['slow', 'normal', 'fast'].includes(s.musicTempo)) s.musicTempo = 'normal';
+  s.fxEnabled = s.fxEnabled !== false;
+  if (!['subtle', 'normal', 'cinematic'].includes(s.fxIntensity)) s.fxIntensity = 'normal';
+  s.fxParticles = s.fxParticles !== false;
+  s.fxGlow = s.fxGlow !== false;
+  s.fxShake = s.fxShake !== false;
+  s.fxFlash = s.fxFlash !== false;
+  s.fxScanlines = s.fxScanlines === true;
+  s.fxCursor = s.fxCursor !== false;
+  s.fxTransitions = s.fxTransitions !== false;
+  s.fxTypeGlow = s.fxTypeGlow !== false;
+  s.fxCombatBurst = s.fxCombatBurst !== false;
+  return s;
+}
 function loadSettings() {
   let parsed = {};
   try { parsed = JSON.parse(lsGet(LS_SETTINGS) || '{}') || {}; } catch (e) { parsed = {}; }
@@ -2063,8 +2177,28 @@ function loadSettings() {
   s.imageEnabled = s.imageEnabled !== false;
   s.imageModel = s.imageModel === 'turbo' ? 'turbo' : 'flux';
   s.soundEnabled = s.soundEnabled !== false;
+  s.masterVolume = clamp(s.masterVolume == null ? DEFAULT_SETTINGS.masterVolume : s.masterVolume, 0, 1);
+  s.sfxEnabled = s.sfxEnabled !== false;
   s.sfxVolume = clamp(s.sfxVolume, 0, 1);
   s.ambienceVolume = clamp(s.ambienceVolume, 0, 1);
+  s.musicEnabled = s.musicEnabled !== false;
+  s.musicVolume = clamp(s.musicVolume == null ? DEFAULT_SETTINGS.musicVolume : s.musicVolume, 0, 1);
+  s.uiSoundsEnabled = s.uiSoundsEnabled !== false;
+  if (!['auto', 'rain', 'wind', 'city', 'fire', 'space', 'off'].includes(s.ambientLayer)) s.ambientLayer = 'auto';
+  s.echoMix = clamp(s.echoMix == null ? DEFAULT_SETTINGS.echoMix : s.echoMix, 0, 0.6);
+  s.muffle = s.muffle === true;
+  if (!['slow', 'normal', 'fast'].includes(s.musicTempo)) s.musicTempo = 'normal';
+  s.fxEnabled = s.fxEnabled !== false;
+  if (!['subtle', 'normal', 'cinematic'].includes(s.fxIntensity)) s.fxIntensity = 'normal';
+  s.fxParticles = s.fxParticles !== false;
+  s.fxGlow = s.fxGlow !== false;
+  s.fxShake = s.fxShake !== false;
+  s.fxFlash = s.fxFlash !== false;
+  s.fxScanlines = s.fxScanlines === true;
+  s.fxCursor = s.fxCursor !== false;
+  s.fxTransitions = s.fxTransitions !== false;
+  s.fxTypeGlow = s.fxTypeGlow !== false;
+  s.fxCombatBurst = s.fxCombatBurst !== false;
   s.temperature = clamp(s.temperature == null ? 0.9 : s.temperature, 0.2, 1.3);
   s.chapterLength = normalizeChapterLength(s.chapterLength);
   s.intensity = normalizeIntensity(s.intensity);
@@ -2336,19 +2470,56 @@ class SoundEngine {
     this.vibe = 'noir'; this.sfxVol = 0.55; this.ambVol = 0.28; this.typeAlt = false;
     this.bar = 0; this.chord = MUSIC_GENRES.noir.prog[0];
     this.pulseBus = null; this.beatCount = 0; this.lastBeatKind = 'dialogue';
+    // Extended mix controls (reader settings): master, music gate, UI blips, ambience beds, echo, muffle, tempo.
+    this.masterVol = 0.9; this.sfxEnabled = true; this.musicEnabled = true; this.musicVol = 0.85;
+    this.uiSounds = true; this.ambientLayer = 'auto'; this.echoMix = 0.18; this.muffle = false; this.tempoMult = 1;
+    this.muffleFilter = null; this.echoSend = null; this.echoDelay = null; this.echoFeedback = null; this.echoWet = null;
+    this.ambientBus = null; this.ambientNodes = []; this.builtAmbient = null; this.duck = 0; this.lastFxAt = 0;
+    this.sfxLog = []; this.mutedUi = false;
   }
   genre(vibe) { return MUSIC_GENRES[vibe || this.vibe] || MUSIC_GENRES.noir; }
   hz(m) { return musicHz(m); }
   configure(s) {
-    this.enabled = !!s.soundEnabled;
-    this.sfxVol = clamp(s.sfxVolume, 0, 1);
-    this.ambVol = clamp(s.ambienceVolume, 0, 1);
+    s = s || {};
+    this.enabled = s.soundEnabled !== false;
+    this.masterVol = clamp(s.masterVolume == null ? 0.9 : s.masterVolume, 0, 1);
+    this.sfxEnabled = s.sfxEnabled !== false;
+    this.sfxVol = clamp(s.sfxVolume == null ? 0.55 : s.sfxVolume, 0, 1);
+    this.ambVol = clamp(s.ambienceVolume == null ? 0.28 : s.ambienceVolume, 0, 1);
+    this.musicEnabled = s.musicEnabled !== false;
+    this.musicVol = clamp(s.musicVolume == null ? 0.85 : s.musicVolume, 0, 1);
+    this.uiSounds = s.uiSoundsEnabled !== false;
+    const layer = String(s.ambientLayer || 'auto');
+    const nextLayer = ['auto', 'rain', 'wind', 'city', 'fire', 'space', 'off'].includes(layer) ? layer : 'auto';
+    const layerChanged = nextLayer !== this.ambientLayer;
+    this.ambientLayer = nextLayer;
+    this.echoMix = clamp(s.echoMix == null ? 0.18 : s.echoMix, 0, 0.6);
+    this.muffle = s.muffle === true;
+    this.tempoMult = s.musicTempo === 'slow' ? 0.86 : s.musicTempo === 'fast' ? 1.16 : 1;
     if (this.ctx) {
       const t = this.ctx.currentTime;
-      this.sfxBus.gain.setTargetAtTime(this.sfxVol, t, 0.05);
-      this.ambBus.gain.setTargetAtTime(this.ambVol, t, 0.08);
-      this.master.gain.setTargetAtTime(this.enabled ? 1 : 0, t, 0.06);
+      this.sfxBus.gain.setTargetAtTime(this.sfxEnabled ? this.sfxVol : 0, t, 0.05);
+      this.applyMusicGain(t);
+      this.master.gain.setTargetAtTime(this.enabled ? this.masterVol : 0, t, 0.06);
+      if (this.muffleFilter) this.muffleFilter.frequency.setTargetAtTime(this.muffle ? 620 : 20000, t, 0.08);
+      if (this.echoWet) this.echoWet.gain.setTargetAtTime(this.echoMix * (this.sfxEnabled ? this.sfxVol : 0), t, 0.08);
+      if (layerChanged && this.enabled && this.ctx.state === 'running') this.buildAmbient();
     }
+  }
+  /* Music has two nested gates: the master music toggle and the cinematic duck (when a hard SFX lands). */
+  applyMusicGain(t) {
+    if (!this.ambBus) return;
+    const target = this.musicEnabled ? (this.ambVol * this.musicVol * (1 - Math.min(0.85, this.duck || 0))) : 0;
+    try { this.ambBus.gain.setTargetAtTime(target, t == null ? this.ctx.currentTime : t, 0.08); } catch (e) { /* mock */ }
+  }
+  duckMusic(amount) {
+    if (!this.ctx) return;
+    this.duck = Math.max(this.duck || 0, amount == null ? 0.55 : amount);
+    const t = this.ctx.currentTime;
+    this.applyMusicGain(t);
+    const token = ++this._duckToken;
+    clearTimeout(this._duckTimer);
+    this._duckTimer = setTimeout(() => { if (token === this._duckToken) { this.duck = 0; this.applyMusicGain(); } }, 520);
   }
   init() {
     if (this.ctx) return true;
@@ -2356,17 +2527,33 @@ class SoundEngine {
     if (!Ctx) return false;
     try {
       this.ctx = new Ctx();
-      this.master = this.ctx.createGain(); this.master.gain.value = this.enabled ? 1 : 0;
+      this.master = this.ctx.createGain(); this.master.gain.value = this.enabled ? this.masterVol : 0;
+      // User-controlled low-pass ("muffle") between the mix and the compressor.
+      if (this.ctx.createBiquadFilter) {
+        const mf = this.ctx.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = this.muffle ? 620 : 20000; mf.Q.value = 0.6;
+        this.muffleFilter = mf;
+      }
       // Gentle bus compression keeps layered percussion and 808s from clipping on phone speakers.
       if (this.ctx.createDynamicsCompressor) {
         const comp = this.ctx.createDynamicsCompressor();
         comp.threshold.value = -14; comp.knee.value = 22; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18;
-        this.master.connect(comp); comp.connect(this.ctx.destination);
-      } else {
-        this.master.connect(this.ctx.destination);
+        if (this.muffleFilter) { this.master.connect(this.muffleFilter); this.muffleFilter.connect(comp); } else this.master.connect(comp);
+        comp.connect(this.ctx.destination);
+      } else if (this.muffleFilter) { this.master.connect(this.muffleFilter); this.muffleFilter.connect(this.ctx.destination); }
+      else { this.master.connect(this.ctx.destination); }
+      this.ambBus = this.ctx.createGain(); this.ambBus.gain.value = this.musicEnabled ? this.ambVol * this.musicVol : 0; this.ambBus.connect(this.master);
+      this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxEnabled ? this.sfxVol : 0; this.sfxBus.connect(this.master);
+      // Feedback echo send on the SFX bus (feature-detected: test mocks and old engines may lack createDelay).
+      if (this.ctx.createDelay && this.ctx.createGain) {
+        try {
+          const send = this.ctx.createGain(); send.gain.value = 1;
+          const delay = this.ctx.createDelay(0.6); delay.delayTime.value = 0.19;
+          const fb = this.ctx.createGain(); fb.gain.value = 0.34;
+          const wet = this.ctx.createGain(); wet.gain.value = this.echoMix * (this.sfxEnabled ? this.sfxVol : 0);
+          this.sfxBus.connect(send); send.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(this.master);
+          this.echoSend = send; this.echoDelay = delay; this.echoFeedback = fb; this.echoWet = wet;
+        } catch (e) { this.echoSend = null; }
       }
-      this.ambBus = this.ctx.createGain(); this.ambBus.gain.value = this.ambVol; this.ambBus.connect(this.master);
-      this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxVol; this.sfxBus.connect(this.master);
       const len = Math.floor(this.ctx.sampleRate * 2);
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = this.noiseBuf.getChannelData(0);
@@ -2384,6 +2571,7 @@ class SoundEngine {
     if (!this.ctx || this.timer || !this.enabled) return;
     if (this.ctx.state !== 'running') return;
     if (this.builtMood !== this.mood || this.builtVibe !== this.vibe) this.buildDrone();
+    if (this.enabled && this.ambientLayer !== 'off' && this.builtAmbient === null) this.buildAmbient();
     this.nextTime = this.ctx.currentTime + 0.08; this.step = 0; this.bar = 0;
     this.timer = setInterval(() => this.tick(), 60);
   }
@@ -2397,14 +2585,21 @@ class SoundEngine {
     const v = MUSIC_VIBES.includes(vibe) ? vibe : 'noir';
     const m = normalizeMood(mood || this.mood);
     const changed = v !== this.vibe || m !== this.mood;
+    const vibeChanged = v !== this.vibe;
     this.vibe = v; this.mood = m;
-    if (changed && this.ctx && this.enabled && this.ctx.state === 'running') this.buildDrone();
+    if (changed && this.ctx && this.enabled && this.ctx.state === 'running') {
+      this.buildDrone();
+      if (vibeChanged && this.ambientLayer !== 'off') this.buildAmbient();
+    }
   }
   setVibe(vibe) {
     const v = MUSIC_VIBES.includes(vibe) ? vibe : 'noir';
     if (v === this.vibe) return;
     this.vibe = v;
-    if (this.ctx && this.enabled && this.ctx.state === 'running') this.buildDrone();
+    if (this.ctx && this.enabled && this.ctx.state === 'running') {
+      this.buildDrone();
+      if (this.ambientLayer !== 'off') this.buildAmbient();
+    }
   }
   setEnabled(on) {
     this.enabled = !!on;
@@ -2413,7 +2608,7 @@ class SoundEngine {
       const t = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(0, t, 0.05);
     } else {
-      this.master.gain.cancelScheduledValues(this.ctx.currentTime); this.master.gain.setTargetAtTime(1, this.ctx.currentTime, 0.05);
+      this.master.gain.cancelScheduledValues(this.ctx.currentTime); this.master.gain.setTargetAtTime(this.masterVol, this.ctx.currentTime, 0.05);
       this.nextTime = this.ctx.currentTime + 0.06;
       this.unlock();
     }
@@ -2429,6 +2624,54 @@ class SoundEngine {
       try { bus.disconnect(); } catch (e) { /* ignore */ }
     }, 1700);
     this.droneBus = null; this.droneNodes = [];
+  }
+  /* Ambient beds — a second noise layer under the harmonic drone. "auto" maps the host vibe to a texture. */
+  ambientProfile() {
+    let layer = this.ambientLayer || 'auto';
+    if (layer === 'auto') {
+      layer = ({ manhwa: 'city', comic: 'rain', anime: 'wind', game: 'space', noir: 'rain' })[this.vibe] || 'rain';
+    }
+    return ({
+      rain: { ftype: 'bandpass', freq: 1700, q: 0.5, gain: 0.085, lfo: 0.11, sweep: 260 },
+      wind: { ftype: 'bandpass', freq: 420, q: 0.9, gain: 0.11, lfo: 0.07, sweep: 180 },
+      city: { ftype: 'lowpass', freq: 260, q: 0.4, gain: 0.12, lfo: 0.05, sweep: 70 },
+      fire: { ftype: 'bandpass', freq: 720, q: 1.2, gain: 0.07, lfo: 0.45, sweep: 420 },
+      space: { ftype: 'lowpass', freq: 190, q: 0.8, gain: 0.1, lfo: 0.03, sweep: 40 }
+    })[layer] || null;
+  }
+  teardownAmbient() {
+    if (!this.ctx) { this.ambientBus = null; this.ambientNodes = []; return; }
+    const now = this.ctx.currentTime;
+    const bus = this.ambientBus;
+    if (bus) { try { bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(0.0001, now, 0.25); } catch (e) { /* ignore */ } }
+    this.ambientNodes.forEach(n => { try { n.stop(now + 0.8); } catch (e) { /* ignore */ } });
+    setTimeout(() => {
+      this.ambientNodes.forEach(n => { try { n.disconnect(); } catch (e) { /* ignore */ } });
+      if (bus) { try { bus.disconnect(); } catch (e) { /* ignore */ } }
+    }, 950);
+    this.ambientBus = null; this.ambientNodes = []; this.builtAmbient = null;
+  }
+  buildAmbient() {
+    if (!this.ctx || !this.noiseBuf || this.ctx.state !== 'running') return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    this.teardownAmbient();
+    const prof = this.ambientProfile();
+    if (!prof) { this.builtAmbient = null; return; }
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = prof.ftype; f.frequency.setValueAtTime(prof.freq, now); f.Q.value = prof.q;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.setTargetAtTime(prof.gain, now, 1.2);
+    src.connect(f); f.connect(g); g.connect(this.ambBus);
+    src.start(now);
+    const nodes = [src, f, g];
+    if (ctx.createOscillator) {
+      try {
+        const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(prof.lfo, now);
+        const lg = ctx.createGain(); lg.gain.setValueAtTime(prof.sweep * 0.35, now);
+        lfo.connect(lg); lg.connect(f.frequency); lfo.start(now);
+        nodes.push(lfo, lg);
+      } catch (e) { /* ignore */ }
+    }
+    this.ambientNodes = nodes; this.ambientBus = g; this.builtAmbient = this.ambientLayer + '|' + this.vibe;
   }
   buildDrone() {
     if (!this.ctx) return;
@@ -2493,7 +2736,7 @@ class SoundEngine {
   stepDur() {
     const g = this.genre();
     const bpm = g.bpm[this.mood] || g.bpm.Calm;
-    return 60 / bpm / 4;
+    return 60 / (bpm * (this.tempoMult || 1)) / 4;
   }
   tick() {
     if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
@@ -2736,10 +2979,12 @@ class SoundEngine {
     if (!this.ctx || !this.ambBus) return;
     const boost = kind === 'combat' ? 1.38 : (kind === 'reveal' || kind === 'triumph') ? 1.24 : (kind === 'threat' || kind === 'betrayal') ? 1.16 : 1.06;
     const g = this.ambBus.gain;
+    const base = this.musicEnabled ? this.ambVol * this.musicVol : 0;
+    const ducked = base * (1 - Math.min(0.85, this.duck || 0));
     try {
       g.cancelScheduledValues(t);
-      g.setTargetAtTime(this.ambVol * boost, t, 0.04);
-      g.setTargetAtTime(this.ambVol, t + 0.14, 0.45);
+      g.setTargetAtTime(ducked * boost, t, 0.04);
+      g.setTargetAtTime(ducked, t + 0.14, 0.45);
     } catch (e) { /* ignore */ }
   }
   scheduleBeatLayer(kind, t) {
@@ -2829,7 +3074,7 @@ class SoundEngine {
     if (out) g.connect(out);
     src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
   }
-  playSfx(name) {
+  playSfxCoreLegacy(name) {
     if (!this.enabled) return;
     if (!this.init()) return;
     if (this.ctx.state === 'suspended') { try { this.ctx.resume().catch(() => {}); } catch (e) { /* ignore */ } }
@@ -2865,6 +3110,232 @@ class SoundEngine {
         this.tone(660, t, 0.07, 0.05, 'sine', { dest: 'sfx' }); break;
       default: break;
     }
+  }
+  playSfx(name, opts) {
+    opts = opts || {};
+    if (!this.enabled && !opts.force) return;
+    // Micro UI ticks respect the UI sounds toggle; story/dramatic cues respect the SFX toggle only.
+    const UI_SFX = ['click', 'select', 'hover', 'toggle', 'tab', 'open', 'close', 'back', 'copy', 'scroll', 'page', 'save', 'confirm', 'type', 'advance', 'toggle-on', 'toggle-off', 'focus'];
+    if (UI_SFX.includes(name) && !this.uiSounds && !opts.force) return;
+    if (!this.sfxEnabled && !opts.force) return;
+    if (!this.init()) return;
+    if (this.ctx.state === 'suspended') { try { this.ctx.resume().catch(() => {}); } catch (e) { /* ignore */ } }
+    const t = this.ctx.currentTime + 0.012;
+    if (this.sfxLog) { this.sfxLog.push(String(name || '')); if (this.sfxLog.length > 60) this.sfxLog.shift(); }
+    switch (name) {
+      case 'click':
+        this.tone(620, t, 0.055, 0.075, 'triangle', { to: 440, dest: 'sfx' }); break;
+      case 'hover':
+        this.tone(1480, t, 0.028, 0.018, 'sine', { to: 1620, dest: 'sfx', attack: 0.001 }); break;
+      case 'focus':
+        this.tone(880, t, 0.04, 0.03, 'triangle', { to: 990, dest: 'sfx' }); break;
+      case 'select':
+        this.tone(480, t, 0.075, 0.085, 'triangle', { to: 560, dest: 'sfx' }); this.tone(720, t + 0.055, 0.09, 0.065, 'sine', { dest: 'sfx' }); break;
+      case 'open':
+        this.noise(t, 0.16, 0.07, 'bandpass', 900, 0.6, 'sfx'); this.tone(320, t, 0.12, 0.045, 'sine', { to: 480, dest: 'sfx' }); break;
+      case 'close':
+        this.tone(390, t, 0.11, 0.05, 'sine', { to: 240, dest: 'sfx' }); this.noise(t, 0.09, 0.035, 'bandpass', 700, 0.6, 'sfx'); break;
+      case 'back':
+        this.tone(560, t, 0.06, 0.055, 'triangle', { to: 430, dest: 'sfx' }); this.tone(380, t + 0.05, 0.08, 0.04, 'sine', { to: 300, dest: 'sfx' }); break;
+      case 'toggle-on':
+        this.tone(660, t, 0.05, 0.05, 'triangle', { to: 880, dest: 'sfx' }); this.tone(1100, t + 0.04, 0.05, 0.03, 'sine', { dest: 'sfx' }); break;
+      case 'toggle-off':
+        this.tone(660, t, 0.05, 0.045, 'triangle', { to: 440, dest: 'sfx' }); break;
+      case 'toggle':
+        this.tone(740, t, 0.045, 0.045, 'square', { lowpass: 1500, dest: 'sfx' }); break;
+      case 'tab':
+        this.tone(980, t, 0.035, 0.04, 'triangle', { to: 1180, dest: 'sfx' }); this.noise(t, 0.025, 0.02, 'highpass', 5000, 0.6, 'sfx'); break;
+      case 'page':
+        this.noise(t, 0.17, 0.055, 'bandpass', 2400, 0.5, 'sfx', 1200); this.tone(300, t, 0.07, 0.02, 'sine', { dest: 'sfx' }); break;
+      case 'scroll':
+        this.noise(t, 0.035, 0.018, 'bandpass', 1900, 0.7, 'sfx'); break;
+      case 'copy':
+        this.tone(1046.5, t, 0.05, 0.045, 'sine', { dest: 'sfx' }); this.tone(1318.5, t + 0.06, 0.07, 0.04, 'sine', { dest: 'sfx' }); break;
+      case 'save':
+        [587.33, 739.99, 880].forEach((f, i) => this.tone(f, t + i * 0.065, 0.16, 0.05, 'triangle', { dest: 'sfx' })); break;
+      case 'confirm':
+        [659.25, 880, 1108.73].forEach((f, i) => this.tone(f, t + i * 0.05, 0.2, 0.05, 'sine', { dest: 'sfx' })); break;
+      case 'success':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.07, 0.34, 0.05, 'triangle', { dest: 'sfx', attack: 0.012 })); this.noise(t + 0.24, 0.3, 0.022, 'highpass', 6000, 0.6, 'sfx'); break;
+      case 'warning':
+        this.tone(440, t, 0.12, 0.07, 'square', { lowpass: 1200, dest: 'sfx' }); this.tone(440, t + 0.16, 0.12, 0.07, 'square', { lowpass: 1200, dest: 'sfx' }); break;
+      case 'notify':
+        this.tone(880, t, 0.12, 0.06, 'sine', { dest: 'sfx' }); this.tone(1174.66, t + 0.1, 0.2, 0.055, 'sine', { dest: 'sfx' }); break;
+      case 'coin':
+        this.tone(987.77, t, 0.06, 0.06, 'square', { lowpass: 3200, dest: 'sfx' }); this.tone(1318.51, t + 0.06, 0.24, 0.045, 'square', { lowpass: 3200, dest: 'sfx' }); break;
+      case 'delete':
+        this.noise(t, 0.18, 0.09, 'bandpass', 420, 0.9, 'sfx', 180); this.tone(220, t, 0.16, 0.07, 'sawtooth', { to: 70, lowpass: 500, dest: 'sfx' }); break;
+      case 'undo':
+        this.tone(520, t, 0.06, 0.05, 'sine', { to: 700, dest: 'sfx' }); this.tone(700, t + 0.06, 0.07, 0.04, 'sine', { to: 560, dest: 'sfx' }); break;
+      case 'stage':
+        this.tone(165, t, 0.13, 0.18, 'sine', { to: 88, dest: 'sfx' }); this.noise(t, 0.06, 0.05, 'bandpass', 520, 0.8, 'sfx'); break;
+      case 'error':
+        this.tone(155, t, 0.22, 0.12, 'sawtooth', { to: 98, lowpass: 480, dest: 'sfx' }); this.tone(110, t + 0.11, 0.22, 0.09, 'sawtooth', { to: 82, lowpass: 420, dest: 'sfx' }); break;
+      case 'reveal':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.055, 0.55, 0.065, 'sine', { dest: 'sfx', attack: 0.015 })); break;
+      case 'combat':
+        this.noise(t, 0.2, 0.22, 'bandpass', 750, 0.8, 'sfx'); this.tone(140, t, 0.22, 0.36, 'sine', { to: 44, dest: 'sfx' }); this.tone(92, t + 0.06, 0.13, 0.09, 'sawtooth', { to: 52, lowpass: 420, dest: 'sfx' }); break;
+      case 'chapter':
+        this.tone(112, t, 0.55, 0.42, 'sine', { to: 42, dest: 'sfx' }); this.noise(t, 0.48, 0.07, 'highpass', 2000, 0.5, 'sfx');
+        this.tone(220, t + 0.05, 1.25, 0.07, 'triangle', { dest: 'sfx', attack: 0.03 }); this.tone(329.63, t + 0.13, 1.45, 0.05, 'sine', { dest: 'sfx', attack: 0.04 }); break;
+      case 'hurt':
+        this.tone(225, t, 0.2, 0.16, 'square', { to: 72, lowpass: 650, dest: 'sfx' }); break;
+      case 'hit':
+        this.noise(t, 0.09, 0.18, 'bandpass', 1100, 0.7, 'sfx'); this.tone(170, t, 0.12, 0.24, 'sine', { to: 60, dest: 'sfx' }); break;
+      case 'crit':
+        this.noise(t, 0.1, 0.2, 'bandpass', 1500, 0.6, 'sfx'); this.tone(190, t, 0.16, 0.28, 'sine', { to: 48, dest: 'sfx' });
+        this.tone(1568, t + 0.015, 0.24, 0.055, 'triangle', { to: 2093, dest: 'sfx' }); break;
+      case 'block':
+        this.noise(t, 0.08, 0.12, 'highpass', 2600, 0.8, 'sfx'); this.tone(310, t, 0.1, 0.12, 'square', { to: 220, lowpass: 1400, dest: 'sfx' }); break;
+      case 'dodge':
+        this.noise(t, 0.16, 0.085, 'bandpass', 620, 0.9, 'sfx', 2300); break;
+      case 'slash':
+        this.noise(t, 0.14, 0.12, 'bandpass', 1600, 0.5, 'sfx', 5200); this.tone(1240, t, 0.12, 0.045, 'triangle', { to: 620, dest: 'sfx' }); break;
+      case 'impact':
+        this.tone(96, t, 0.34, 0.4, 'sine', { to: 34, dest: 'sfx' }); this.noise(t, 0.22, 0.18, 'lowpass', 900, 0.6, 'sfx'); this.tone(210, t + 0.03, 0.14, 0.1, 'sawtooth', { to: 70, lowpass: 700, dest: 'sfx' }); break;
+      case 'whoosh':
+        this.noise(t, 0.26, 0.075, 'bandpass', 340, 0.7, 'sfx', 2200); break;
+      case 'explosion':
+        this.tone(70, t, 0.7, 0.48, 'sine', { to: 26, dest: 'sfx' }); this.noise(t, 0.6, 0.26, 'lowpass', 1200, 0.4, 'sfx', 140);
+        this.noise(t + 0.02, 0.2, 0.1, 'bandpass', 2400, 0.5, 'sfx'); break;
+      case 'thunder':
+        this.noise(t, 0.75, 0.24, 'lowpass', 420, 0.6, 'sfx', 110); this.tone(58, t, 0.6, 0.26, 'sine', { to: 30, dest: 'sfx' }); break;
+      case 'rain-swell':
+        this.noise(t, 0.9, 0.1, 'bandpass', 1600, 0.4, 'sfx', 1100); break;
+      case 'wind':
+        this.noise(t, 0.8, 0.09, 'bandpass', 520, 0.9, 'sfx', 300); break;
+      case 'heartbeat':
+        this.tone(64, t, 0.14, 0.3, 'sine', { to: 48, dest: 'sfx' }); this.tone(56, t + 0.19, 0.16, 0.22, 'sine', { to: 42, dest: 'sfx' }); break;
+      case 'heartbeat-big':
+        this.tone(60, t, 0.2, 0.38, 'sine', { to: 40, dest: 'sfx' }); this.tone(52, t + 0.24, 0.22, 0.3, 'sine', { to: 34, dest: 'sfx' });
+        this.tone(60, t + 0.5, 0.16, 0.26, 'sine', { to: 44, dest: 'sfx' }); break;
+      case 'whisper':
+        this.noise(t, 0.34, 0.05, 'bandpass', 2100, 1.2, 'sfx', 1300); break;
+      case 'ghost':
+        this.tone(392, t, 0.6, 0.05, 'sine', { to: 330, dest: 'sfx', attack: 0.08 }); this.tone(415.3, t + 0.08, 0.7, 0.035, 'sine', { to: 349, dest: 'sfx', attack: 0.08 }); break;
+      case 'shimmer':
+        [1318.5, 1568, 1975.5, 2637].forEach((f, i) => this.tone(f, t + i * 0.04, 0.38, 0.024, 'sine', { dest: 'sfx', attack: 0.01 })); break;
+      case 'heart-plus':
+        [698.46, 880, 1046.5, 1396.9].forEach((f, i) => this.tone(f, t + i * 0.06, 0.32, 0.05, 'sine', { dest: 'sfx', attack: 0.012 })); break;
+      case 'heart-min':
+        [880, 698.46, 587.33].forEach((f, i) => this.tone(f, t + i * 0.07, 0.3, 0.05, 'triangle', { to: f * 0.9, dest: 'sfx' })); break;
+      case 'bond':
+        this.tone(330, t, 0.5, 0.07, 'triangle', { to: 392, dest: 'sfx', attack: 0.04 }); this.tone(494, t + 0.12, 0.6, 0.055, 'sine', { to: 587.33, dest: 'sfx', attack: 0.04 }); break;
+      case 'kiss':
+        this.noise(t, 0.08, 0.07, 'bandpass', 1500, 0.8, 'sfx'); this.tone(720, t + 0.03, 0.09, 0.04, 'sine', { to: 980, dest: 'sfx' }); break;
+      case 'spark':
+        this.tone(1760, t, 0.09, 0.04, 'triangle', { to: 2640, dest: 'sfx' }); this.noise(t, 0.04, 0.03, 'highpass', 5200, 0.5, 'sfx'); break;
+      case 'magic':
+        [523.25, 783.99, 1046.5, 1568].forEach((f, i) => this.tone(f, t + i * 0.045, 0.42, 0.045, 'triangle', { to: f * 1.06, dest: 'sfx', attack: 0.02 })); break;
+      case 'power-up':
+        [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach((f, i) => this.tone(f * Math.pow(1.04, i), t + i * 0.055, 0.24, 0.07, 'sawtooth', { lowpass: 1800, dest: 'sfx', attack: 0.01 })); break;
+      case 'power-down':
+        [783.99, 659.25, 523.25, 392, 329.63, 261.63].forEach((f, i) => this.tone(f * 0.95, t + i * 0.06, 0.24, 0.06, 'sawtooth', { lowpass: 1300, dest: 'sfx' })); break;
+      case 'level-up':
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, t + i * 0.07, 0.42, 0.065, 'square', { lowpass: 2600, dest: 'sfx' })); break;
+      case 'quest':
+        this.tone(659.25, t, 0.16, 0.07, 'triangle', { dest: 'sfx' }); this.tone(880, t + 0.14, 0.16, 0.065, 'triangle', { dest: 'sfx' }); this.tone(1174.66, t + 0.28, 0.34, 0.06, 'sine', { dest: 'sfx' }); break;
+      case 'timeline':
+        this.tone(196, t, 0.4, 0.09, 'triangle', { to: 392, dest: 'sfx' }); this.noise(t, 0.3, 0.04, 'bandpass', 900, 0.7, 'sfx', 2400); break;
+      case 'branch':
+        this.tone(440, t, 0.1, 0.07, 'triangle', { dest: 'sfx' }); this.tone(554.37, t + 0.08, 0.12, 0.06, 'triangle', { dest: 'sfx' }); this.tone(659.25, t + 0.16, 0.22, 0.055, 'sine', { dest: 'sfx' }); break;
+      case 'rewind':
+        this.tone(880, t, 0.34, 0.055, 'sawtooth', { to: 180, lowpass: 1500, dest: 'sfx' }); this.noise(t, 0.3, 0.035, 'bandpass', 2200, 0.7, 'sfx', 500); break;
+      case 'seal':
+        this.tone(146.83, t, 0.55, 0.18, 'sine', { to: 73.42, dest: 'sfx' }); this.noise(t, 0.3, 0.09, 'lowpass', 600, 0.6, 'sfx');
+        this.tone(440, t + 0.08, 0.5, 0.045, 'triangle', { to: 220, dest: 'sfx' }); break;
+      case 'stats':
+        [392, 523.25, 659.25].forEach((f, i) => this.tone(f, t + i * 0.03, 0.09, 0.035, 'triangle', { dest: 'sfx' })); break;
+      case 'glitch':
+        this.tone(1240, t, 0.04, 0.05, 'square', { lowpass: 2600, dest: 'sfx' }); this.tone(180, t + 0.04, 0.06, 0.06, 'sawtooth', { lowpass: 900, dest: 'sfx' }); this.noise(t + 0.03, 0.05, 0.05, 'highpass', 3000, 0.5, 'sfx'); break;
+      case 'lock':
+        this.tone(240, t, 0.07, 0.09, 'square', { lowpass: 1100, dest: 'sfx' }); this.noise(t + 0.05, 0.06, 0.06, 'bandpass', 1500, 0.8, 'sfx'); break;
+      case 'unlock':
+        this.tone(660, t, 0.06, 0.06, 'triangle', { to: 990, dest: 'sfx' }); this.tone(990, t + 0.06, 0.12, 0.05, 'sine', { dest: 'sfx' }); break;
+      case 'door':
+        this.tone(120, t, 0.28, 0.16, 'sine', { to: 70, dest: 'sfx' }); this.noise(t + 0.04, 0.3, 0.06, 'bandpass', 520, 0.7, 'sfx', 300); break;
+      case 'teleport':
+        this.tone(140, t, 0.35, 0.1, 'sine', { to: 1600, dest: 'sfx' }); this.noise(t, 0.28, 0.07, 'bandpass', 800, 0.7, 'sfx', 4200); this.tone(2200, t + 0.26, 0.22, 0.04, 'triangle', { to: 440, dest: 'sfx' }); break;
+      case 'portal':
+        this.tone(110, t, 0.7, 0.12, 'triangle', { to: 220, dest: 'sfx', attack: 0.05 }); this.tone(330, t + 0.14, 0.8, 0.055, 'sine', { to: 660, dest: 'sfx', attack: 0.05 }); this.noise(t, 0.7, 0.05, 'bandpass', 700, 0.5, 'sfx', 2600); break;
+      case 'banish':
+        this.noise(t, 0.55, 0.12, 'bandpass', 2600, 0.7, 'sfx', 220); this.tone(740, t, 0.6, 0.07, 'triangle', { to: 110, dest: 'sfx', attack: 0.02 });
+        this.tone(370, t + 0.08, 0.55, 0.06, 'sine', { to: 58, dest: 'sfx' }); break;
+      case 'sword':
+        this.noise(t, 0.12, 0.11, 'highpass', 3600, 0.6, 'sfx'); this.tone(2093, t, 0.2, 0.035, 'triangle', { to: 1568, dest: 'sfx' }); break;
+      case 'gunshot':
+        this.noise(t, 0.16, 0.26, 'bandpass', 1100, 0.5, 'sfx'); this.tone(130, t, 0.2, 0.34, 'square', { to: 44, lowpass: 900, dest: 'sfx' }); break;
+      case 'beam':
+        this.tone(880, t, 0.28, 0.085, 'sawtooth', { to: 440, lowpass: 2400, dest: 'sfx' }); this.tone(1320, t, 0.22, 0.045, 'sine', { to: 660, dest: 'sfx' }); break;
+      case 'shield':
+        this.tone(294, t, 0.22, 0.075, 'triangle', { to: 588, dest: 'sfx' }); this.tone(440, t + 0.05, 0.24, 0.05, 'sine', { dest: 'sfx' }); break;
+      case 'heal':
+        [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => this.tone(f, t + i * 0.055, 0.35, 0.05, 'sine', { dest: 'sfx', attack: 0.012 })); break;
+      case 'poison':
+        this.tone(196, t, 0.36, 0.07, 'sawtooth', { to: 110, lowpass: 700, dest: 'sfx' }); this.noise(t, 0.26, 0.045, 'bandpass', 600, 1.4, 'sfx'); break;
+      case 'curse':
+        this.tone(103.83, t, 0.8, 0.13, 'sawtooth', { to: 77.78, lowpass: 420, dest: 'sfx', attack: 0.04 }); this.tone(207.65, t + 0.1, 0.65, 0.045, 'sine', { to: 164.81, dest: 'sfx', attack: 0.05 }); break;
+      case 'bless':
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.08, 0.7, 0.04, 'sine', { dest: 'sfx', attack: 0.04 })); break;
+      case 'omen':
+        this.tone(73.42, t, 1.1, 0.16, 'sine', { to: 55, dest: 'sfx', attack: 0.06 }); this.tone(110, t + 0.18, 0.9, 0.06, 'triangle', { to: 82.41, dest: 'sfx', attack: 0.08 }); break;
+      case 'sting':
+        this.tone(220, t, 0.09, 0.14, 'sawtooth', { lowpass: 1600, dest: 'sfx' }); this.tone(277.18, t + 0.02, 0.14, 0.1, 'sawtooth', { lowpass: 1600, dest: 'sfx' }); this.tone(329.63, t + 0.04, 0.28, 0.085, 'sawtooth', { lowpass: 1800, dest: 'sfx' }); break;
+      case 'riser':
+        this.tone(180, t, 0.8, 0.09, 'sawtooth', { to: 1440, lowpass: 2400, dest: 'sfx', attack: 0.2 }); this.noise(t, 0.8, 0.075, 'bandpass', 400, 0.6, 'sfx', 5200); break;
+      case 'boom':
+        this.tone(84, t, 0.9, 0.42, 'sine', { to: 30, dest: 'sfx' }); this.noise(t, 0.5, 0.12, 'lowpass', 500, 0.5, 'sfx', 80); break;
+      case 'drumroll':
+        for (let i = 0; i < 9; i++) this.noise(t + i * 0.07, 0.05, 0.035 + i * 0.008, 'bandpass', 1400, 0.6, 'sfx');
+        this.tone(140, t + 0.64, 0.3, 0.24, 'sine', { to: 50, dest: 'sfx' }); break;
+      case 'fanfare':
+        [[523.25, 0], [523.25, 0.13], [523.25, 0.26], [659.25, 0.4], [783.99, 0.55], [1046.5, 0.72]].forEach(([f, d]) => this.tone(f, t + d, d >= 0.7 ? 0.9 : 0.24, 0.095, 'sawtooth', { lowpass: 2200, dest: 'sfx', attack: 0.012 }));
+        this.noise(t + 0.72, 0.5, 0.045, 'highpass', 5200, 0.5, 'sfx'); break;
+      case 'sad':
+        [440, 415.3, 349.23, 329.63].forEach((f, i) => this.tone(f, t + i * 0.24, 0.55, 0.06, 'triangle', { dest: 'sfx', attack: 0.03 })); break;
+      case 'mystery':
+        [293.66, 349.23, 440, 523.25].forEach((f, i) => this.tone(f, t + i * 0.11, 0.5, 0.045, 'sine', { dest: 'sfx', attack: 0.04 })); break;
+      case 'romance':
+        [392, 493.88, 587.33, 739.99].forEach((f, i) => this.tone(f, t + i * 0.1, 0.8, 0.045, 'sine', { dest: 'sfx', attack: 0.05 })); break;
+      case 'ambient-bell':
+        this.tone(880, t, 1.1, 0.038, 'sine', { dest: 'sfx', attack: 0.008 }); this.tone(1320, t + 0.02, 0.8, 0.02, 'sine', { dest: 'sfx', attack: 0.01 }); break;
+      case 'chime':
+        [1046.5, 1318.5, 1568].forEach((f, i) => this.tone(f, t + i * 0.11, 0.9, 0.035, 'sine', { dest: 'sfx', attack: 0.01 })); break;
+      case 'pad-swell':
+        this.tone(174.61, t, 1.2, 0.05, 'sine', { dest: 'sfx', attack: 0.3 }); this.tone(261.63, t, 1.2, 0.035, 'triangle', { dest: 'sfx', attack: 0.3 }); break;
+      case 'drone-hum':
+        this.tone(55, t, 1.0, 0.09, 'sine', { dest: 'sfx', attack: 0.15 }); this.tone(82.41, t, 1.0, 0.04, 'triangle', { dest: 'sfx', attack: 0.2 }); break;
+      case 'whistle':
+        this.tone(1480, t, 0.22, 0.04, 'sine', { to: 980, dest: 'sfx' }); break;
+      case 'footsteps':
+        this.noise(t, 0.06, 0.045, 'bandpass', 520, 0.8, 'sfx'); this.noise(t + 0.22, 0.06, 0.038, 'bandpass', 470, 0.8, 'sfx'); break;
+      case 'punch':
+        this.tone(160, t, 0.1, 0.26, 'sine', { to: 60, dest: 'sfx' }); this.noise(t, 0.06, 0.14, 'bandpass', 1000, 0.7, 'sfx'); break;
+      case 'kick':
+        this.tone(120, t, 0.14, 0.28, 'sine', { to: 45, dest: 'sfx' }); this.noise(t, 0.1, 0.12, 'lowpass', 800, 0.6, 'sfx'); break;
+      case 'explosion-big':
+        this.tone(58, t, 1.2, 0.5, 'sine', { to: 22, dest: 'sfx' }); this.noise(t, 1.0, 0.28, 'lowpass', 1000, 0.4, 'sfx', 90); this.noise(t + 0.03, 0.3, 0.11, 'bandpass', 2000, 0.5, 'sfx'); break;
+      case 'flash':
+        this.noise(t, 0.12, 0.1, 'highpass', 5000, 0.5, 'sfx'); this.tone(2400, t, 0.06, 0.035, 'sine', { dest: 'sfx' }); break;
+      case 'shatter':
+        this.noise(t, 0.3, 0.12, 'highpass', 4200, 0.5, 'sfx'); [2093, 2637, 3136].forEach((f, i) => this.tone(f, t + i * 0.025, 0.18, 0.025, 'triangle', { dest: 'sfx' })); break;
+      case 'rumble':
+        this.noise(t, 0.8, 0.14, 'lowpass', 180, 0.8, 'sfx', 90); break;
+      case 'type': {
+        // Soft visual-novel blip: short sine/triangle tick, alternating pitch for rhythm.
+        this.typeAlt = !this.typeAlt;
+        const f = this.typeAlt ? 1180 : 1040;
+        this.tone(f, t, 0.018, 0.045, 'triangle', { to: f * 0.82, dest: 'sfx', attack: 0.001 });
+        break;
+      }
+      case 'advance':
+        this.tone(660, t, 0.07, 0.05, 'sine', { dest: 'sfx' }); break;
+      default: break;
+    }
+  }
+  uiSfx(name) {
+    if (this.mutedUi) return;
+    try { this.playSfx(name); } catch (e) { /* audio optional */ }
   }
 }
 const audio = new SoundEngine();
@@ -8942,6 +9413,339 @@ function renderStartSummaryCard(room, ni) {
 }
 
 /* ════════════════════════════════════════════════════════════════════
+   6c. Visual FX layer — procedural particles, flashes, screen shake,
+       scanlines, pointer aura and beat-synced story effects.
+       Every effect is local CSS/canvas, gated by settings and reduced-motion.
+   ════════════════════════════════════════════════════════════════════ */
+class FxEngine {
+  constructor() {
+    this.settings = {
+      fxEnabled: true, fxIntensity: 'normal', fxParticles: true, fxGlow: true,
+      fxShake: true, fxFlash: true, fxScanlines: false, fxCursor: true,
+      fxTransitions: true, fxTypeGlow: true, fxCombatBurst: true, quietMotion: false
+    };
+    this.layer = null; this.canvas = null; this.ctx = null; this.flashEl = null; this.cursorEl = null; this.scanEl = null;
+    this.parts = []; this.raf = 0; this.lastFrame = 0; this.dpr = 1;
+    this.lastHover = 0; this.lastMove = 0; this.lastScroll = 0; this.lastBurst = 0;
+    this.shakeTimer = 0; this.viewKey = ''; this.installed = false; this.pointer = { x: -999, y: -999 };
+    this.onFrame = this.onFrame.bind(this);
+  }
+  configure(s) {
+    s = Object.assign({}, this.settings, s || {});
+    const intensity = ['subtle', 'normal', 'cinematic'].includes(s.fxIntensity) ? s.fxIntensity : 'normal';
+    this.settings = {
+      fxEnabled: s.fxEnabled !== false,
+      fxIntensity: intensity,
+      fxParticles: s.fxParticles !== false,
+      fxGlow: s.fxGlow !== false,
+      fxShake: s.fxShake !== false,
+      fxFlash: s.fxFlash !== false,
+      fxScanlines: s.fxScanlines === true,
+      fxCursor: s.fxCursor !== false,
+      fxTransitions: s.fxTransitions !== false,
+      fxTypeGlow: s.fxTypeGlow !== false,
+      fxCombatBurst: s.fxCombatBurst !== false,
+      quietMotion: s.quietMotion === true
+    };
+    const root = document.documentElement;
+    const on = this.settings.fxEnabled && !this.reduced();
+    const cls = {
+      'fx-on': on,
+      'fx-particles-on': on && this.settings.fxParticles,
+      'fx-glow-on': on && this.settings.fxGlow,
+      'fx-shake-on': on && this.settings.fxShake,
+      'fx-flash-on': on && this.settings.fxFlash,
+      'fx-scanlines-on': on && this.settings.fxScanlines,
+      'fx-cursor-on': on && this.settings.fxCursor,
+      'fx-transitions-on': on && this.settings.fxTransitions,
+      'fx-typeglow-on': on && this.settings.fxTypeGlow,
+      'fx-combat-on': on && this.settings.fxCombatBurst
+    };
+    Object.keys(cls).forEach(k => { try { root.classList.toggle(k, !!cls[k]); } catch (e) { /* ignore */ } });
+    try { root.dataset.fxIntensity = intensity; } catch (e) { /* ignore */ }
+    if (on && document.body) { try { this.ensureLayer(); } catch (e) { /* ignore */ } }
+    if (!on && this.parts.length) this.clearParticles();
+  }
+  reduced() {
+    if (this.settings.quietMotion) return true;
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
+  active() { return !!(this.settings.fxEnabled && !this.reduced()); }
+  level() { return this.settings.fxIntensity === 'subtle' ? 0.55 : this.settings.fxIntensity === 'cinematic' ? 1.5 : 1; }
+  ensureLayer() {
+    if (this.layer && this.layer.isConnected) return this.layer;
+    if (!document || !document.body) return null;
+    let layer = document.getElementById('fx-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'fx-layer'; layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML = '<div class="fx-vignette"></div><div class="fx-scanlines"></div><div class="fx-cursor"></div><div class="fx-flash"></div><canvas class="fx-canvas"></canvas>';
+      document.body.appendChild(layer);
+    }
+    this.layer = layer;
+    this.canvas = layer.querySelector('.fx-canvas');
+    this.flashEl = layer.querySelector('.fx-flash');
+    this.cursorEl = layer.querySelector('.fx-cursor');
+    this.scanEl = layer.querySelector('.fx-scanlines');
+    return layer;
+  }
+  ensureCanvas() {
+    if (this.ctx) return true;
+    this.ensureLayer();
+    if (!this.canvas) return false;
+    // jsdom has no 2D backend; skip particles there without noisy console errors.
+    if (/jsdom/i.test((window.navigator && window.navigator.userAgent) || '')) return false;
+    try { this.ctx = this.canvas.getContext('2d'); } catch (e) { this.ctx = null; }
+    return !!this.ctx;
+  }
+  resize() {
+    if (!this.canvas) return;
+    const w = Math.max(1, window.innerWidth || 1280), h = Math.max(1, window.innerHeight || 720);
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (this.canvas.width !== Math.round(w * this.dpr) || this.canvas.height !== Math.round(h * this.dpr)) {
+      this.canvas.width = Math.round(w * this.dpr); this.canvas.height = Math.round(h * this.dpr);
+    }
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+  palette(kind) {
+    switch (kind) {
+      case 'combat': return ['#ff4d4d', '#ff8a3d', '#ffd166', '#ffffff'];
+      case 'threat': case 'betrayal': return ['#a78bfa', '#6366f1', '#38bdf8', '#1e1b4b'];
+      case 'reveal': return ['#ffd166', '#f5a524', '#fff3c4', '#ffb703'];
+      case 'triumph': return ['#ffd166', '#34d399', '#38bdf8', '#f5a524', '#ffffff'];
+      case 'heal': case 'magic': return ['#34d399', '#5eead4', '#a78bfa', '#f0abfc'];
+      case 'portal': return ['#38bdf8', '#a78bfa', '#f0abfc', '#818cf8'];
+      default: return ['#f5a524', '#ffd166', '#38bdf8', '#ffffff'];
+    }
+  }
+  spawn(x, y, opts) {
+    if (!this.ensureCanvas()) return;
+    opts = opts || {};
+    const lvl = this.level();
+    const palette = opts.palette || this.palette('default');
+    const colors = Array.isArray(palette) ? palette : [palette];
+    const count = Math.max(1, Math.min(140, Math.round((opts.count || 16) * lvl)));
+    if (this.parts.length > 420) this.parts.splice(0, this.parts.length - 420);
+    const defaultSpeed = opts.speed == null ? 180 : opts.speed;
+    const gravity = opts.gravity == null ? 160 : opts.gravity;
+    const life = opts.life == null ? 0.85 : opts.life;
+    const spread = opts.spread == null ? Math.PI * 2 : opts.spread;
+    const dir = opts.dir == null ? -Math.PI / 2 : opts.dir;
+    for (let i = 0; i < count; i++) {
+      const a = dir + (Math.random() - 0.5) * spread;
+      const v = defaultSpeed * (0.35 + Math.random() * 0.9);
+      const max = life * (0.65 + Math.random() * 0.7);
+      this.parts.push({
+        x: x + (Math.random() - 0.5) * (opts.jitter || 10),
+        y: y + (Math.random() - 0.5) * (opts.jitter || 10),
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        g: gravity * (opts.gravityScale == null ? 1 : opts.gravityScale),
+        drag: opts.drag == null ? 0.985 : opts.drag,
+        size: (opts.size || 3.2) * (0.5 + Math.random() * 0.9),
+        color: colors[(Math.random() * colors.length) | 0],
+        life: max, max, shape: opts.shape || (Math.random() < 0.3 ? 'line' : 'dot'),
+        rot: Math.random() * Math.PI, spin: (Math.random() - 0.5) * 9
+      });
+    }
+    if (!this.raf) {
+      this.lastFrame = performance.now();
+      this.raf = requestAnimationFrame(this.onFrame);
+    }
+  }
+  onFrame(now) {
+    this.raf = 0;
+    const dt = Math.min(0.04, Math.max(0.001, (now - this.lastFrame) / 1000));
+    this.lastFrame = now;
+    if (!this.active() || !this.settings.fxParticles) { this.clearParticles(); return; }
+    if (!this.ctx) return;
+    this.resize();
+    const ctx = this.ctx, w = Math.max(1, window.innerWidth || 1280), h = Math.max(1, window.innerHeight || 720);
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'lighter';
+    const alive = [];
+    for (const p of this.parts) {
+      p.life -= dt;
+      if (p.life <= 0) continue;
+      p.vy += p.g * dt; p.vx *= p.drag; p.vy *= p.drag;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+      if (p.y > h + 40 || p.x < -60 || p.x > w + 60) continue;
+      const a = Math.min(1, p.life / p.max) * 0.85;
+      ctx.globalAlpha = a; ctx.fillStyle = p.color; ctx.strokeStyle = p.color;
+      if (p.shape === 'line') {
+        ctx.lineWidth = Math.max(1, p.size * 0.42); ctx.beginPath();
+        ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke();
+      } else if (p.shape === 'ring') {
+        ctx.lineWidth = Math.max(1, p.size * 0.4); ctx.beginPath(); ctx.arc(p.x, p.y, p.size + (1 - p.life / p.max) * 18, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.6 + a * 0.5), 0, Math.PI * 2); ctx.fill();
+      }
+      alive.push(p);
+    }
+    this.parts = alive;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (this.parts.length) this.raf = requestAnimationFrame(this.onFrame);
+    else { ctx.clearRect(0, 0, w, h); }
+  }
+  clearParticles() {
+    this.parts = [];
+    if (this.raf) { try { cancelAnimationFrame(this.raf); } catch (e) { /* ignore */ } this.raf = 0; }
+    if (this.ctx) { try { this.resize(); this.ctx.clearRect(0, 0, window.innerWidth || 1280, window.innerHeight || 720); } catch (e) { /* ignore */ } }
+  }
+  burst(x, y, opts) {
+    if (!this.active() || !this.settings.fxParticles) return;
+    this.spawn(x, y, opts);
+  }
+  burstFrom(el, opts) {
+    if (!this.active() || !this.settings.fxParticles || !el || !el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect();
+    this.spawn(r.left + r.width / 2, r.top + r.height / 2, Object.assign({ jitter: Math.max(16, r.width * 0.5), count: 12, speed: 130, life: 0.6 }, opts || {}));
+  }
+  flash(color, strength, ms) {
+    if (!this.active() || !this.settings.fxFlash) return;
+    const lvl = this.level();
+    const layer = this.ensureLayer(); if (!layer || !this.flashEl) return;
+    const el = this.flashEl;
+    el.style.background = color || 'rgba(255, 209, 102, 1)';
+    el.style.setProperty('--fx-flash-a', String(Math.min(0.5, (strength == null ? 0.16 : strength) * lvl)));
+    el.style.animation = 'none';
+    try { void el.offsetWidth; } catch (e) { /* ignore */ }
+    el.style.animation = 'fxFlash ' + Math.max(120, Math.round((ms || 420) * (lvl > 1 ? 1.2 : 1))) + 'ms ease-out forwards';
+  }
+  shake(power, ms) {
+    if (!this.active() || !this.settings.fxShake) return;
+    const lvl = this.level();
+    const root = document.documentElement;
+    const p = Math.max(1, Math.min(14, (power || 4) * lvl));
+    try {
+      root.style.setProperty('--fx-shake-x', p.toFixed(1) + 'px');
+      root.style.setProperty('--fx-shake-y', (p * 0.7).toFixed(1) + 'px');
+      root.classList.remove('fx-shaking');
+      void root.offsetWidth;
+      root.classList.add('fx-shaking');
+    } catch (e) { /* ignore */ }
+    clearTimeout(this.shakeTimer);
+    this.shakeTimer = setTimeout(() => { try { root.classList.remove('fx-shaking'); } catch (e) { /* ignore */ } }, ms || 380);
+  }
+  ring(cx, cy, opts) {
+    if (!this.active() || !this.settings.fxParticles) return;
+    opts = opts || {};
+    const lvl = this.level();
+    const colors = opts.palette || this.palette('default');
+    const count = Math.max(6, Math.round((opts.count || 18) * lvl));
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + Math.random() * 0.2;
+      const r = opts.radius || 26;
+      this.spawn(cx + Math.cos(a) * r, cy + Math.sin(a) * r, {
+        count: 1, palette: colors, speed: opts.speed || 130, dir: a, spread: 0.35, gravity: 0, gravityScale: 0,
+        drag: 0.965, life: opts.life || 0.7, size: opts.size || 2.8, jitter: 3, shape: i % 3 ? 'dot' : 'line'
+      });
+    }
+  }
+  /* Story beat FX: the visual twin of SoundEngine.beat(). */
+  onNarrativeBeat(kind, meta) {
+    if (!this.active()) return;
+    meta = meta || {};
+    const lvl = this.level();
+    const w = window.innerWidth || 1280, h = window.innerHeight || 720;
+    if (kind === 'combat') {
+      if (!this.settings.fxCombatBurst) return;
+      this.ring(w / 2, h * 0.46, { palette: this.palette('combat'), count: Math.round(24 * lvl), radius: 22, speed: 260, life: 0.85, size: 3.4 });
+      this.burst(w / 2, h * 0.46, { palette: this.palette('combat'), count: Math.round(34 * lvl), speed: 360, life: 0.62, gravity: 360, size: 3.2, jitter: 70 });
+      this.flash('rgba(255, 76, 76, 1)', 0.2, 360);
+      this.shake(8, 420);
+    } else if (kind === 'threat' || kind === 'betrayal') {
+      this.burst(w / 2, h * 0.52, { palette: this.palette(kind), count: Math.round(16 * lvl), speed: 120, life: 0.95, gravity: -25, size: 2.6, jitter: 120 });
+      this.flash('rgba(139, 92, 246, 1)', 0.11, 520);
+      this.shake(3, 300);
+    } else if (kind === 'reveal') {
+      this.burst(w / 2, h * 0.42, { palette: this.palette('reveal'), count: Math.round(28 * lvl), speed: 230, life: 1.0, gravity: 120, size: 3.1, jitter: 45 });
+      this.ring(w / 2, h * 0.42, { palette: this.palette('reveal'), count: Math.round(14 * lvl), radius: 18, speed: 180, life: 0.8, size: 2.6 });
+      this.flash('rgba(255, 209, 102, 1)', 0.14, 520);
+    } else if (kind === 'triumph') {
+      const left = w * 0.22, right = w * 0.78, y = h * 0.38;
+      this.burst(left, y, { palette: this.palette('triumph'), count: Math.round(24 * lvl), speed: 250, life: 1.1, gravity: 190, size: 3.1, dir: -Math.PI * 0.35, spread: Math.PI * 0.7 });
+      this.burst(right, y, { palette: this.palette('triumph'), count: Math.round(24 * lvl), speed: 250, life: 1.1, gravity: 190, size: 3.1, dir: -Math.PI * 0.65, spread: Math.PI * 0.7 });
+      this.flash('rgba(255, 209, 102, 1)', 0.12, 560);
+    } else if (kind === 'magic' || kind === 'heal') {
+      this.ring(w / 2, h * 0.56, { palette: this.palette(kind), count: Math.round(20 * lvl), radius: 36, speed: 90, life: 0.9, size: 2.8 });
+      this.flash('rgba(52, 211, 153, 1)', 0.08, 440);
+    } else if (meta.mood === 'Climax') {
+      this.burst(w / 2, h * 0.46, { palette: this.palette('reveal'), count: Math.round(10 * lvl), speed: 150, life: 0.8, gravity: 100, size: 2.4, jitter: 60 });
+    }
+  }
+  preview(kind) {
+    const w = window.innerWidth || 1280, h = window.innerHeight || 720;
+    if (kind === 'portal') {
+      this.ring(w / 2, h / 2, { palette: this.palette('portal'), count: Math.round(28 * this.level()), radius: 58, speed: 170, life: 1.0, size: 3.2 });
+      this.burst(w / 2, h / 2, { palette: this.palette('portal'), count: Math.round(20 * this.level()), speed: 210, life: 0.8, gravity: -30, size: 3.0, jitter: 30 });
+      this.flash('rgba(56, 189, 248, 1)', 0.12, 520);
+      return;
+    }
+    if (kind === 'combat' || kind === 'threat' || kind === 'betrayal' || kind === 'reveal' || kind === 'triumph') {
+      this.onNarrativeBeat(kind, {});
+      return;
+    }
+    const pal = kind === 'fire' ? ['#ff4d4d', '#ff8a3d', '#ffd166']
+      : kind === 'rain' ? ['#38bdf8', '#60a5fa', '#bae6fd']
+      : kind === 'comet' ? ['#ffd166', '#fff3c4', '#f5a524']
+      : this.palette('magic');
+    this.ring(w / 2, h / 2, { palette: pal, count: Math.round(24 * this.level()), radius: 30, speed: 160, life: 0.9, size: 3.0 });
+    this.burst(w / 2, h / 2, { palette: pal, count: Math.round(18 * this.level()), speed: 190, life: 0.85, gravity: kind === 'fire' ? -80 : 100, size: 2.8, jitter: 25 });
+    this.flash(kind === 'rain' ? 'rgba(56, 189, 248, 1)' : 'rgba(255, 209, 102, 1)', 0.08, 420);
+  }
+  sparkAt(x, y) {
+    if (!this.active()) return;
+    const now = (window.performance && performance.now()) || Date.now();
+    if (now - this.lastBurst < 55) return;
+    this.lastBurst = now;
+    this.burst(x, y, { palette: this.palette('default'), count: 5, speed: 75, life: 0.38, gravity: 60, size: 2.0, jitter: 5 });
+  }
+  onViewRendered(key) {
+    if (!this.active() || !this.settings.fxTransitions) return;
+    if (!key || key === this.viewKey) return;
+    const first = !this.viewKey;
+    this.viewKey = key;
+    if (first) return;
+    const view = document.getElementById('view');
+    if (!view) return;
+    try {
+      view.classList.remove('fx-view-enter');
+      void view.offsetWidth;
+      view.classList.add('fx-view-enter');
+      setTimeout(() => { try { view.classList.remove('fx-view-enter'); } catch (e) { /* ignore */ } }, 520);
+    } catch (e) { /* ignore */ }
+  }
+  moveCursor(x, y) {
+    this.pointer.x = x; this.pointer.y = y;
+    if (!this.settings.fxEnabled || !this.settings.fxCursor || this.reduced()) return;
+    if (this.cursorEl && this.cursorEl.isConnected) this.cursorEl.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+  }
+  install() {
+    if (this.installed) return;
+    this.installed = true;
+    // Pointer aura + light click dust. All feedback respects the master toggles in configure().
+    document.addEventListener('pointermove', ev => {
+      if (!this.active() || !this.settings.fxCursor) return;
+      const now = (window.performance && performance.now()) || Date.now();
+      if (now - this.lastMove < 28) return;
+      this.lastMove = now;
+      if (!this.cursorEl) this.ensureLayer();
+      this.moveCursor(ev.clientX, ev.clientY);
+      if (this.cursorEl) this.cursorEl.classList.add('on');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { if (this.cursorEl) this.cursorEl.classList.remove('on'); }, { passive: true });
+    document.addEventListener('click', ev => {
+      const t = ev.target instanceof Element ? ev.target.closest('button, [role="button"], a, .choice-btn, .provider-card') : null;
+      if (!t || t.disabled) return;
+      this.sparkAt(ev.clientX, ev.clientY);
+    }, true);
+    window.addEventListener('resize', () => { if (this.ctx) this.resize(); }, { passive: true });
+  }
+}
+const fx = new FxEngine();
+
+/* ════════════════════════════════════════════════════════════════════
    7. Modals I — settings, forge lobby, rename, delete
    ════════════════════════════════════════════════════════════════════ */
 function modalShell(inner, size) {
@@ -9067,15 +9871,7 @@ function renderSettingsModal() {
         <div class="field"><label>Fallback behaviour</label><div class="form-note" style="padding:9px 10px">If an image is slow or fails, a styled palette fallback stays in place — layout never breaks.</div></div>
       </div>
     </div>
-    <div class="settings-section" tabindex="-1" id="set-sound">
-      <h4>${icon('audio-lines')} Procedural Web Audio</h4>
-      <div class="switch-row">
-        <div class="sw-text"><strong>Synthesised soundtrack &amp; SFX</strong><span>Drone pads follow scene mood (Calm / Investigation / Tension / Combat / Climax). Zero audio files.</span></div>
-        <button type="button" class="switch ${d.soundEnabled ? 'on' : ''}" data-action="toggle-draft-bool" data-key="soundEnabled" role="switch" aria-checked="${d.soundEnabled ? 'true' : 'false'}" aria-label="Toggle sound"></button>
-      </div>
-      <div class="field"><label>Sound effects volume <output data-out-for="sfxVolume">${Math.round((Number(d.sfxVolume) || 0) * 100)}%</output></label><div class="range-row"><input type="range" min="0" max="1" step="0.05" data-sdraft="sfxVolume" data-out="sfxVolume" value="${Number(d.sfxVolume) || 0}" aria-label="SFX volume"></div></div>
-      <div class="field"><label>Ambient score volume <output data-out-for="ambienceVolume">${Math.round((Number(d.ambienceVolume) || 0) * 100)}%</output></label><div class="range-row"><input type="range" min="0" max="1" step="0.05" data-sdraft="ambienceVolume" data-out="ambienceVolume" value="${Number(d.ambienceVolume) || 0}" aria-label="Ambience volume"></div></div>
-    </div>
+    ${audioFxSettings(d)}
     ${readerSettings(d)}<div class="settings-section" tabindex="-1" id="set-play">
       <h4>${icon('play')} Story Playback</h4>
       <div class="switch-row">
@@ -9275,8 +10071,84 @@ function renderDeleteModal() {
 }
 function settingsNav(){
   return `<nav class="settings-jump" aria-label="${uiText('Settings sections','أقسام الإعدادات')}">
-    ${[['lang','Language','اللغة'],['engine','Engine','المحرك'],['media','Art','الصور'],['sound','Audio','الصوت'],['reader','Reader','القراءة'],['play','Playback','التشغيل'],['story','Story','القصة'],['cut','Direction','الإخراج'],['data','Saves','الحفظ']].map(([k,en,ar])=>`<button type="button" data-action="jump-settings" data-section="${k}">${uiText(en,ar)}</button>`).join('')}
+    ${[['lang','Language','اللغة'],['engine','Engine','المحرك'],['media','Art','الصور'],['sound','Audio','الصوت'],['fx','Effects','المؤثرات'],['reader','Reader','القراءة'],['play','Playback','التشغيل'],['story','Story','القصة'],['cut','Direction','الإخراج'],['data','Saves','الحفظ']].map(([k,en,ar])=>`<button type="button" data-action="jump-settings" data-section="${k}">${uiText(en,ar)}</button>`).join('')}
   </nav>`;
+}
+function audioFxSettings(d) {
+  const cur = normalizeAudioFxSettings(Object.assign({}, DEFAULT_SETTINGS, d || {}));
+  const sw = (key, te, ta, de, da) => `<div class="switch-row fx-switch-row">
+    <div class="sw-text"><strong>${uiText(te, ta)}</strong>${de ? `<span>${uiText(de, da)}</span>` : ''}</div>
+    <button type="button" class="switch ${cur[key] ? 'on' : ''}" data-action="toggle-draft-bool" data-key="${key}" role="switch" aria-checked="${cur[key] ? 'true' : 'false'}" aria-label="${escapeAttr(uiText('Toggle ' + te, 'تبديل ' + ta))}"></button>
+  </div>`;
+  const range = (key, te, ta, min, max, step, def) => {
+    const v = Number(cur[key] == null ? def : cur[key]) || 0;
+    return `<div class="field af-range"><label for="af-${key}">${uiText(te, ta)} <output data-out-for="${key}">${Math.round(v * 100)}%</output></label><div class="range-row"><input id="af-${key}" type="range" min="${min}" max="${max}" step="${step}" data-sdraft="${key}" data-out="${key}" value="${v}" aria-label="${escapeAttr(uiText(te, ta))}"></div></div>`;
+  };
+  const sel = (key, te, ta, entries) => `<div class="field"><label for="af-${key}">${uiText(te, ta)}</label><select id="af-${key}" class="select" data-sdraft="${key}">${entries.map(([k, en, ar]) => `<option value="${k}" ${String(cur[key]) === k ? 'selected' : ''}>${uiText(en, ar)}</option>`).join('')}</select></div>`;
+  const sounds = [
+    ['click', 'Click', 'نقرة'], ['select', 'Select', 'اختيار'], ['hover', 'Hover', 'تحويم'], ['toggle-on', 'Toggle on', 'تشغيل'],
+    ['toggle-off', 'Toggle off', 'إيقاف'], ['confirm', 'Confirm', 'تأكيد'], ['save', 'Save', 'حفظ'], ['notify', 'Notify', 'إشعار'],
+    ['success', 'Success', 'نجاح'], ['warning', 'Warning', 'تحذير'], ['error', 'Error', 'خطأ'], ['coin', 'Coin', 'عملة'],
+    ['copy', 'Copy', 'نسخ'], ['delete', 'Delete', 'حذف'], ['undo', 'Undo', 'تراجع'], ['heartbeat', 'Heartbeat', 'نبضة قلب'],
+    ['thunder', 'Thunder', 'رعد'], ['rain-swell', 'Rain swell', 'مطر متصاعد'], ['wind', 'Wind', 'ريح'], ['whisper', 'Whisper', 'همسة'],
+    ['magic', 'Magic', 'سحر'], ['spark', 'Spark', 'شرارة'], ['shimmer', 'Shimmer', 'وميض'], ['level-up', 'Level up', 'ترقية'],
+    ['quest', 'Quest', 'مهمة'], ['sword', 'Sword', 'سيف'], ['gunshot', 'Gunshot', 'طلقة'], ['explosion', 'Explosion', 'انفجار'],
+    ['riser', 'Riser', 'تصاعد'], ['boom', 'Boom', 'قصف'], ['fanfare', 'Fanfare', 'أهازيج النصر'], ['mystery', 'Mystery', 'غموض'],
+    ['romance', 'Romance', 'رومانسية'], ['chime', 'Chime', 'رنين'], ['glitch', 'Glitch', 'خلل'], ['portal', 'Portal', 'بوابة'],
+    ['heal', 'Heal', 'شفاء'], ['shield', 'Shield', 'درع'], ['block', 'Block', 'صد'], ['crit', 'Critical', 'ضربة حاسمة'],
+    ['dodge', 'Dodge', 'مراوغة'], ['ghost', 'Ghost', 'شبح'], ['teleport', 'Teleport', 'انتقال'], ['banish', 'Banish', 'طرد']
+  ];
+  const soundboard = sounds.map(([name, en, ar]) => `<button type="button" class="sfx-btn" data-action="preview-sfx" data-sfx="${name}">${icon('volume-2')}<span>${uiText(en, ar)}</span></button>`).join('');
+  return `<div class="settings-section" tabindex="-1" id="set-sound">
+    <h4>${icon('audio-lines')} ${uiText('Procedural Web Audio', 'صوت الويب الإجرائي')}</h4>
+    ${sw('soundEnabled', 'Master sound', 'الصوت الرئيسي', 'Mute or enable the whole audio engine. The top-bar speaker toggles this too.', 'اكتم أو فعّل محرك الصوت بالكامل. زر السماعة في الشريط العلوي يبدّل هذا أيضًا.')}
+    ${sw('musicEnabled', 'Adaptive score', 'الموسيقى التكيفية', 'The synthesised soundtrack follows scene mood (Calm / Investigation / Tension / Combat / Climax). Zero audio files.', 'تتبع الموسيقى المولّدة أجواء المشهد (هادئ / تحقيق / توتر / قتال / ذروة). بلا ملفات صوتية.')}
+    ${sw('sfxEnabled', 'Sound effects', 'المؤثرات الصوتية', 'Dramatic hits, magic, impacts, heartbeats and story stingers.', 'ضربات درامية وسحر وارتطامات ونبضات قلب ولمسات قصصية.')}
+    ${sw('uiSoundsEnabled', 'UI micro-sounds', 'أصوات الواجهة الدقيقة', 'Soft hover ticks, focus blips, scroll noise, toggles and confirmations.', 'نقرات تحويم ناعمة ونبضات تركيز وضجيج تمرير ومفاتيح وتأكيدات.')}
+    <div class="field-row af-two">
+      ${range('masterVolume', 'Master volume', 'مستوى الصوت الرئيسي', 0, 1, 0.01, 0.9)}
+      ${range('musicVolume', 'Music volume', 'مستوى الموسيقى', 0, 1, 0.01, 0.85)}
+      ${range('sfxVolume', 'Sound effects volume', 'مستوى المؤثرات الصوتية', 0, 1, 0.01, 0.55)}
+      ${range('ambienceVolume', 'Ambient bed volume', 'مستوى الصوت المحيط', 0, 1, 0.01, 0.28)}
+      ${range('echoMix', 'Echo mix', 'خلط الصدى', 0, 0.6, 0.01, 0.18)}
+      ${sel('musicTempo', 'Music tempo', 'سرعة الموسيقى', [['slow', 'Slow', 'بطيء'], ['normal', 'Normal', 'عادي'], ['fast', 'Fast', 'سريع']])}
+    </div>
+    <div class="field-row af-two">
+      ${sel('ambientLayer', 'Ambient bed', 'الصوت المحيط', [['auto', 'Auto (follow vibe)', 'تلقائي (حسب الأجواء)'], ['rain', 'Rain', 'مطر'], ['wind', 'Wind', 'ريح'], ['city', 'City', 'مدينة'], ['fire', 'Fire', 'نار'], ['space', 'Deep space', 'فضاء عميق'], ['off', 'Off', 'إيقاف']])}
+      <div class="field">${' '}</div>
+    </div>
+    ${sw('muffle', 'Muffle filter', 'مرشح كتم الصوت', 'Low-pass the entire mix like a wall between you and the scene.', 'مرشح تمرير منخفض للمزيج كله كأن جدارًا يفصلك عن المشهد.')}
+    <div class="sfx-head"><strong>${uiText('Soundboard', 'لوحة الأصوات')}</strong><span>${uiText('Preview procedural effects with the saved mix. Save settings to hear slider changes.', 'عاين المؤثرات المولّدة بالمزيج المحفوظ. احفظ الإعدادات لتسمع تغييرات المنزلقات.')}</span></div>
+    <div class="sfx-grid">${soundboard}</div>
+    <div class="af-reset-row"><button type="button" class="btn" data-action="reset-audio-fx">${icon('rotate-ccw')} ${uiText('Reset audio and FX to defaults', 'إعادة الصوت والمؤثرات إلى الافتراضي')}</button></div>
+  </div>
+  <div class="settings-section" tabindex="-1" id="set-fx">
+    <h4>${icon('sparkles')} ${uiText('Visual effects', 'المؤثرات البصرية')}</h4>
+    ${sw('fxEnabled', 'Visual effects master', 'المؤثرات البصرية الرئيسية', 'Particle bursts, glow, flash, shake, scanlines and pointer aura. Automatically idles for reduced-motion users.', 'انفجارات الجسيمات والتوهج والوميض والاهتزاز وخطوط المسح وهالة المؤشر. تتوقف تلقائيًا لمن يفضّل تقليل الحركة.')}
+    ${sw('fxParticles', 'Particle bursts', 'انفجارات الجسيمات', 'Procedural embers, sparks and rings on beats and button clicks.', 'جمرات وشرارات وحلقات مولّدة على الإيقاعات ونقرات الأزرار.')}
+    ${sw('fxGlow', 'Glow ambience', 'توهج محيطي', 'Warm edge glow around cards, choices and controls.', 'توهج دافئ حول البطاقات والخيارات وعناصر التحكم.')}
+    ${sw('fxFlash', 'Screen flash', 'وميض الشاشة', 'Short tinted flashes on combat, reveals and triumphs.', 'ومضات ملوّنة قصيرة عند القتال والكشف والنصر.')}
+    ${sw('fxShake', 'Screen shake', 'اهتزاز الشاشة', 'Impact shake scaled by intensity. Disabled by reduced motion.', 'اهتزاز الارتطام بحسب الشدة. يتعطل مع تقليل الحركة.')}
+    ${sw('fxCombatBurst', 'Combat bursts', 'انفجارات القتال', 'Rings, sparks and embers when a chapter lands in Combat or Climax.', 'حلقات وشرارات وجمرات عند وصول فصل في القتال أو الذروة.')}
+    ${sw('fxScanlines', 'CRT scanlines', 'خطوط CRT', 'Subtle arcade scanline texture over the interface.', 'نسيج خطوط أركيد خفيف فوق الواجهة.')}
+    ${sw('fxCursor', 'Pointer aura', 'هالة المؤشر', 'A soft amber spotlight follows the pointer.', 'بقعة كهرمانية ناعمة تتبع المؤشر.')}
+    ${sw('fxTransitions', 'View transitions', 'انتقالات العرض', 'A quick fade-and-rise when the route or chapter changes.', 'ظهور واختفاء سريع عند تغيّر المسار أو الفصل.')}
+    ${sw('fxTypeGlow', 'Typewriter glow', 'توهج الآلة الكاتبة', 'Warm glow on freshly revealed glyphs while the story types out.', 'توهج دافئ على الحروف المكشوفة أثناء كتابة القصة.')}
+    <div class="field"><label for="af-fxIntensity">${uiText('Effect intensity', 'شدة المؤثرات')}</label>
+      <select id="af-fxIntensity" class="select" data-sdraft="fxIntensity">
+        ${[['subtle', 'Subtle', 'خفيفة'], ['normal', 'Normal', 'عادية'], ['cinematic', 'Cinematic', 'سينمائية']].map(([k, en, ar]) => `<option value="${k}" ${cur.fxIntensity === k ? 'selected' : ''}>${uiText(en, ar)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="sfx-head"><strong>${uiText('Preview effects', 'معاينة المؤثرات')}</strong><span>${uiText('Fire a sample burst with its paired sound using the saved mix.', 'أطلق دفعة تجريبية مع صوتها المرافق بالمزيج المحفوظ.')}</span></div>
+    <div class="fx-preview-row">
+      <button type="button" class="btn" data-action="preview-fx" data-fx="combat">${icon('swords')} ${uiText('Combat burst', 'انفجار القتال')}</button>
+      <button type="button" class="btn" data-action="preview-fx" data-fx="reveal">${icon('sparkles')} ${uiText('Golden reveal', 'كشف ذهبي')}</button>
+      <button type="button" class="btn" data-action="preview-fx" data-fx="triumph">${icon('trophy')} ${uiText('Triumph', 'نصر')}</button>
+      <button type="button" class="btn" data-action="preview-fx" data-fx="portal">${icon('orbit')} ${uiText('Portal', 'بوابة')}</button>
+      <button type="button" class="btn" data-action="preview-fx" data-fx="magic">${icon('wand-sparkles')} ${uiText('Magic', 'سحر')}</button>
+      <button type="button" class="btn" data-action="preview-fx" data-fx="fire">${icon('flame')} ${uiText('Embers', 'جمرات')}</button>
+    </div>
+  </div>`;
 }
 function readerSettings(d) {
   return `<div class="settings-section" id="set-reader" tabindex="-1">
@@ -9298,6 +10170,7 @@ function applyReader(){
   root.dataset.tone=d.readerTone||'auto';
   root.dataset.air=String(!!d.readerAir);
   root.classList.toggle('quiet-motion',!!d.quietMotion);
+  if(typeof fx!=='undefined') { try { fx.configure(d); } catch(e) { /* visual fx optional */ } }
 }
 function readerTools(cur){
   const minutes=Math.max(1,Math.ceil(String(cur.narrative||'').trim().split(/\s+/).length/210));
@@ -9980,7 +10853,9 @@ async function runChapter(room) {
     const saved = commitRoom(room);
     audio.setScene(roomMusicVibe(room), current.mood);
     audio.playSfx(isOpening ? 'chapter' : (current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : 'chapter'));
-    audio.beat(current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : (isOpening ? 'reveal' : 'triumph'));
+    const beatKind = current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : (isOpening ? 'reveal' : 'triumph');
+    audio.beat(beatKind);
+    try { if (typeof fx !== 'undefined') fx.onNarrativeBeat(beatKind, { mood: current.mood, isOpening }); } catch (e) { /* visual fx optional */ }
     if (wasEnding && room.ending && room.ending.requested) {
       // 4d: Ending Saga - the FINALE seals the story; earlier ending chapters auto-advance.
       if (room.ending.done) {
@@ -10185,7 +11060,7 @@ function exportRoomById(id) {
   const room = getRoom(id);
   if (!room) { showToast('Room not found for export.', 'error'); return; }
   const ok = downloadJson(slugify(room.title) + '-lobby.json', { app: APP_ID, version: SAVE_VERSION, kind: 'room', exportedAt: new Date().toISOString(), room });
-  if (ok) showToast('Room exported as JSON.', 'success');
+  if (ok) { showToast('Room exported as JSON.', 'success'); try { audio.playSfx('save'); } catch (e) { /* audio optional */ } }
 }
 function exportAllRooms() {
   const rooms = store.index.map(x => getRoom(x.id)).filter(Boolean);
@@ -10193,7 +11068,7 @@ function exportAllRooms() {
   const safeSettings = deepClone(store.settings);
   delete safeSettings.apiKey; delete safeSettings.localKey;
   const ok = downloadJson('multiverse-lobbies-' + new Date().toISOString().slice(0, 10) + '.json', { app: APP_ID, version: SAVE_VERSION, kind: 'all', exportedAt: new Date().toISOString(), settings: safeSettings, rooms });
-  if (ok) showToast(rooms.length + ' room' + (rooms.length === 1 ? '' : 's') + ' exported (API keys omitted).', 'success');
+  if (ok) { showToast(rooms.length + ' room' + (rooms.length === 1 ? '' : 's') + ' exported (API keys omitted).', 'success'); try { audio.playSfx('save'); } catch (e) { /* audio optional */ } }
 }
 function extractImportRooms(parsed) {
   if (!parsed) return [];
@@ -10225,7 +11100,7 @@ function importRoomsFromJson(text) {
     merged++;
   });
   if (imported) { showToast('Imported ' + imported + ' room' + (imported === 1 ? '' : 's') + ' into the lobby.', 'success'); audio.playSfx('reveal'); }
-  else showToast('Nothing could be imported — the save data was unreadable.', 'error');
+  else { showToast('Nothing could be imported - the save data was unreadable.', 'error'); try { audio.playSfx('error'); } catch (e) { /* audio optional */ } }
   return imported;
 }
 
@@ -10252,6 +11127,14 @@ function renderAll() {
   renderModal();
   renderDrawerRoot();
   if (typeof applyLangDom === 'function') applyLangDom();
+  if (typeof fx !== 'undefined') {
+    try {
+      fx.install();
+      const rt = getRoute();
+      const rm = rt.view === 'room' ? getRoom(rt.roomId) : null;
+      fx.onViewRendered(rt.view + ':' + (rt.roomId || '') + ':' + (rm ? (rm.chapter || 0) : '') + ':' + !!ui.modal);
+    } catch (e) { /* visual fx optional */ }
+  }
   refreshIcons();
 }
 
@@ -10324,6 +11207,7 @@ function saveSettingsFromModal() {
   next.imageModel = next.imageModel === 'turbo' ? 'turbo' : 'flux';
   next.sfxVolume = clamp(next.sfxVolume, 0, 1);
   next.ambienceVolume = clamp(next.ambienceVolume, 0, 1);
+  normalizeAudioFxSettings(next);
   next.temperature = clamp(next.temperature, 0.2, 1.3);
   next.chapterLength = normalizeChapterLength(next.chapterLength);
   next.intensity = normalizeIntensity(next.intensity);
@@ -10350,6 +11234,7 @@ function saveSettingsFromModal() {
     if (activeRoom) audio.setScene(roomMusicVibe(activeRoom), activeRoom.current ? activeRoom.current.mood || 'Tension' : 'Calm');
     else audio.setScene('noir', 'Calm');
   } catch (e) { /* audio optional */ }
+  try { audio.playSfx('save'); } catch (e) { /* audio optional */ }
   const blocked = next.provider === 'gemini' && !next.apiKey;
   if (blocked) showToast('Settings saved. Add a free Gemini API key before generating — or switch to Demo Engine.', 'warning');
   else showToast('Settings saved. Engine: ' + providerInfo().name + '.', 'success');
@@ -10412,8 +11297,28 @@ function onDocClick(ev) {
   const room = activeRoomFromRoute();
 
   switch (action) {
-    case 'jump-settings': jumpSettings(el.dataset.section); break;
+    case 'jump-settings': audio.playSfx('click'); jumpSettings(el.dataset.section); break;
     case 'reading-settings': openSettingsModal(false);jumpSettings('reader');break;
+    case 'reset-audio-fx': {
+      captureSettingsFromDom();
+      ['soundEnabled','masterVolume','sfxEnabled','sfxVolume','ambienceVolume','musicEnabled','musicVolume','uiSoundsEnabled','ambientLayer','echoMix','muffle','musicTempo','fxEnabled','fxIntensity','fxParticles','fxGlow','fxShake','fxFlash','fxScanlines','fxCursor','fxTransitions','fxTypeGlow','fxCombatBurst'].forEach(k => { ui.settingsDraft[k] = DEFAULT_SETTINGS[k]; });
+      audio.playSfx('undo', { force: true });
+      renderModalKeepScroll();
+      showToast(uiText('Audio and FX reset to defaults. Save settings to apply.', 'أُعيد ضبط الصوت والمؤثرات إلى الافتراضي. احفظ الإعدادات للتطبيق.'), 'success');
+      break;
+    }
+    case 'preview-sfx': {
+      const name = el.getAttribute('data-sfx') || 'click';
+      audio.playSfx(name, { force: true });
+      break;
+    }
+    case 'preview-fx': {
+      const kind = ['combat','threat','betrayal','reveal','triumph','portal','magic','fire'].includes(el.getAttribute('data-fx')) ? el.getAttribute('data-fx') : 'magic';
+      const pair = { combat: 'combat', threat: 'heartbeat', betrayal: 'curse', reveal: 'reveal', triumph: 'fanfare', portal: 'portal', magic: 'magic', fire: 'explosion' }[kind];
+      try { if (typeof fx !== 'undefined') fx.preview(kind); } catch (e) { /* fx optional */ }
+      audio.playSfx(pair, { force: true });
+      break;
+    }
     case 'reader-reset':
       captureSettingsFromDom();
       Object.assign(ui.settingsDraft,{readerSize:'auto',readerTone:'auto',readerAir:false,quietMotion:false});
@@ -10469,7 +11374,7 @@ function onDocClick(ev) {
       const route = getRoute();
       removeRoomRecord(id);
       ui.deleteRoomId = null; ui.modal = null;
-      audio.playSfx('click');
+      audio.playSfx('delete');
       showToast('Lobby deleted. Other rooms are untouched.', 'success');
       if (route.view === 'room' && route.roomId === id) goHash('#/hub');
       else { ensureDrawerIfRoom(); renderAll(); }
@@ -10488,14 +11393,15 @@ function onDocClick(ev) {
       const on = !store.settings.soundEnabled;
       store.settings.soundEnabled = on;
       persistSettings();
+      if (!on) audio.playSfx('toggle-off', { force: true });
       audio.setEnabled(on);
       if (on) {
         audio.configure(store.settings);
         const ar = activeRoomFromRoute();
         audio.setScene(ar ? roomMusicVibe(ar) : 'noir', ar && ar.current ? ar.current.mood || 'Tension' : 'Calm');
-        audio.playSfx('click');
+        audio.playSfx('toggle-on', { force: true });
       }
-      showToast(on ? 'Sound on — procedural audio live.' : 'Sound muted.', 'info');
+      showToast(on ? 'Sound on - procedural audio live.' : 'Sound muted.', 'info');
       renderTopbar(); refreshIcons();
       break;
     }
@@ -10527,8 +11433,8 @@ function onDocClick(ev) {
     case 'toggle-draft-bool': {
       captureSettingsFromDom();
       const k = el.getAttribute('data-key');
-      if (k === 'readerAir' || k === 'quietMotion' || k === 'imageEnabled' || k === 'soundEnabled' || k === 'typewriter') ui.settingsDraft[k] = !ui.settingsDraft[k];
-      audio.playSfx('select'); renderModalKeepScroll(); break;
+      if (['readerAir','quietMotion','imageEnabled','soundEnabled','typewriter','sfxEnabled','musicEnabled','uiSoundsEnabled','muffle','fxEnabled','fxParticles','fxGlow','fxShake','fxFlash','fxScanlines','fxCursor','fxTransitions','fxTypeGlow','fxCombatBurst'].includes(k)) ui.settingsDraft[k] = !ui.settingsDraft[k];
+      audio.playSfx(ui.settingsDraft[k] ? 'toggle-on' : 'toggle-off'); renderModalKeepScroll(); break;
     }
     case 'pick-start': {
       if (!ui.createDraft) break;
@@ -10639,16 +11545,17 @@ function onDocClick(ev) {
     }
     case 'tl-rewind': {
       ui.confirmRewindId = el.getAttribute('data-id');
-      renderModalKeepScroll(); break;
+      audio.playSfx('click'); renderModalKeepScroll(); break;
     }
     case 'tl-cancel-rewind': {
-      ui.confirmRewindId = null; renderModalKeepScroll(); break;
+      ui.confirmRewindId = null; audio.playSfx('back'); renderModalKeepScroll(); break;
     }
     case 'tl-confirm-rewind': {
       const id = el.getAttribute('data-id'); if (!room || !id) break;
       const ok = rewindToNode(room, id);
       if (ok) {
         ui.modal = null; ui.timelineSelectedId = null; ui.confirmRewindId = null;
+        audio.playSfx('confirm');
         showToast('Timeline rewound to Chapter ' + pad2(room.chapter) + '. Later nodes remain on the map as alternate branches.', 'success');
         renderAll();
         window.scrollTo(0, 0);
@@ -10883,6 +11790,29 @@ function bindGlobalEvents() {
   window.addEventListener('hashchange', onRouteChange);
   window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
   window.addEventListener('keydown', unlockAudioOnce);
+    try { if (typeof fx !== 'undefined') fx.install(); } catch (e) { /* visual fx optional */ }
+    // Hover and focus micro-sounds only once the user has unlocked the AudioContext.
+    let lastHoverSfx = 0, lastHoverEl = null, lastFocusSfx = 0;
+    document.addEventListener('pointerover', ev => {
+      try {
+        if (!audio.ctx || audio.ctx.state !== 'running') return;
+        const t = ev.target instanceof Element ? ev.target.closest('button, .choice-btn, .provider-card, .sfx-btn, a, [role="button"]') : null;
+        if (!t || t.disabled || t === lastHoverEl) return;
+        const now = Date.now(); if (now - lastHoverSfx < 60) return;
+        lastHoverEl = t; lastHoverSfx = now;
+        audio.uiSfx('hover');
+      } catch (e) { /* audio optional */ }
+    }, { passive: true });
+    document.addEventListener('focusin', ev => {
+      try {
+        if (!audio.ctx || audio.ctx.state !== 'running') return;
+        const t = ev.target instanceof Element ? ev.target.closest('button, .choice-btn, .provider-card, .sfx-btn, a, input, select, textarea, [tabindex]') : null;
+        if (!t) return;
+        const now = Date.now(); if (now - lastFocusSfx < 85) return;
+        lastFocusSfx = now;
+        audio.uiSfx('focus');
+      } catch (e) { /* audio optional */ }
+    }, { passive: true });
   window.addEventListener('error', ev => {
     if (ui.loading) { hideLoading(); busy.chapter = false; busy.lore = false; }
     if (ev && ev.message && /ResizeObserver/.test(ev.message)) return;
@@ -10910,6 +11840,7 @@ function initApp() {
   consumeUrlKey();
   try { loadIndex(); } catch (e) { store.index = []; }
   try { audio.configure(store.settings); audio.setScene('noir', 'Calm'); } catch (e) { /* audio optional */ }
+  try { if (typeof fx !== 'undefined') fx.configure(store.settings); } catch (e) { /* visual fx optional */ }
   try { applyLangDom(); installLangObserver(); } catch (e) { /* localization is an enhancement */ }
   bindGlobalEvents();
   if (!location.hash) {
