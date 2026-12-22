@@ -1094,6 +1094,103 @@ html[lang=ar] .settings-body .settings-section>h4{letter-spacing:normal;font-fam
 .card-pfp .art-fallback{gap:0}
 .card-pfp .art-fallback b{font-size:13px!important}
 
+/* ════════════════════════════════════════════════════════════════════
+   4d. Story engine UI — evolving skills, canon progress, ending saga,
+   start-position picker (create modal).
+   ════════════════════════════════════════════════════════════════════ */
+.skills-panel .skill-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.skill-item{padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.02)}
+.skill-item .sk-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sk-tier{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;font:800 11px/1 ui-monospace,monospace;letter-spacing:.02em;border:1px solid transparent}
+.sk-tier.tier-s{color:#fde68a;background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);box-shadow:0 0 10px rgba(251,191,36,.18)}
+.sk-tier.tier-a{color:#fca5a5;background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.4)}
+.sk-tier.tier-b{color:#93c5fd;background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.36)}
+.sk-tier.tier-c{color:#9ca3af;background:rgba(156,163,175,.1);border-color:rgba(156,163,175,.3)}
+.skill-item .sk-name{font-size:13px;color:#f3f4f6;letter-spacing:.01em;flex:1 1 auto;min-width:0}
+.skill-item .sk-kind{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd}
+.skill-item .sk-effect{margin:5px 0 0;font-size:12px;line-height:1.5;color:#cbd5e1}
+.skill-item .sk-note{display:block;margin-top:3px;font-size:11px;color:#94a3b8;line-height:1.45}
+.skill-item .sk-ch{display:block;margin-top:4px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+.sk-ledger{margin:8px 0 4px;padding:9px 10px;border-radius:11px;background:rgba(167,139,250,.05);border:1px solid rgba(167,139,250,.16)}
+.sk-ledger .eyebrow{margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.sk-change{padding:5px 0;border-top:1px dashed rgba(255,255,255,.07);font-size:11.5px;line-height:1.45}
+.sk-change:first-of-type{border-top:0}
+.sk-change .skc-top{color:#cbd5e1;display:block}
+.sk-change p{margin:2px 0 0;color:#94a3b8;font-size:11.5px}
+.sk-change.ch-gained .skc-top b{color:#86efac}.sk-change.ch-evolved .skc-top b{color:#7dd3fc}
+.sk-change.ch-fused .skc-top b{color:#c4b5fd}.sk-change.ch-lost .skc-top b,.sk-change.ch-sealed .skc-top b{color:#fca5a5}
+.skills-panel .hint{margin:6px 0 0;font-size:11px;color:#64748b;line-height:1.5}
+
+.canon-progress-panel .cp-rows{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.cp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#94a3b8}
+.cp-row strong{color:#e5e7eb;font-weight:700;font-size:12px;text-align:end}
+.cp-label{margin:0 0 8px;font-size:11.5px;line-height:1.55;color:#cbd5e1}
+.cp-start{padding:8px 10px;border-radius:10px;border:1px solid rgba(245,165,36,.22);background:rgba(245,165,36,.05);margin-bottom:7px}
+.cp-start .eyebrow{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.cp-start strong{display:block;font-size:12.5px;color:#fde68a}
+.cp-start small{display:block;font-size:11px;color:#94a3b8;margin-top:2px}
+.canon-progress-panel .hint{margin:0;font-size:10.5px;color:#64748b;line-height:1.5}
+
+.canon-edge-notice{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-bottom:12px;border:1px solid rgba(245,165,36,.42);background:linear-gradient(135deg,rgba(245,165,36,.13),rgba(245,165,36,.03));color:#fcd34d}
+.canon-edge-notice>svg{flex:0 0 auto;width:19px;height:19px;margin-top:1px}
+.canon-edge-notice strong{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
+.canon-edge-notice p{margin:0;font-size:12.5px;line-height:1.6;color:#fde68a}
+
+.ending-dock{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:15px 16px;border-radius:16px;margin-top:14px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,rgba(20,24,34,.94),rgba(12,15,22,.94))}
+.ending-dock .ed-icon{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(167,139,250,.12);color:#c4b5fd;border:1px solid rgba(167,139,250,.28)}
+.ending-dock .ed-icon svg{width:20px;height:20px}
+.ending-dock.idle .ed-icon{background:rgba(245,165,36,.1);color:#fbbf24;border-color:rgba(245,165,36,.3)}
+.ending-dock.active{border-color:rgba(167,139,250,.4);box-shadow:0 0 32px rgba(124,58,237,.14)}
+.ending-dock.active .ed-icon{background:rgba(167,139,250,.2);color:#ddd6fe}
+.ending-dock.ended{border-color:rgba(52,211,153,.4);background:linear-gradient(160deg,rgba(9,32,27,.92),rgba(8,18,17,.95))}
+.ending-dock.ended .ed-icon{background:rgba(251,191,36,.16);color:#fde68a;border-color:rgba(251,191,36,.45);box-shadow:0 0 20px rgba(251,191,36,.2)}
+.ending-dock .ed-copy{flex:1 1 260px;min-width:0}
+.ending-dock .eyebrow{display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#94a3b8}
+.ending-dock h3{margin:0 0 5px;font-size:15px;font-weight:700;color:#f3f4f6;letter-spacing:.01em}
+.ending-dock p{margin:0;font-size:12.5px;line-height:1.6;color:#a8b3c5}
+.ending-dock .ed-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-end-story{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:11px;font:700 12.5px/1 inherit;letter-spacing:.02em;cursor:pointer;color:#1a1206;background:linear-gradient(135deg,#fbbf24,#f97316);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(249,115,22,.28);transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.btn-end-story:hover{transform:translateY(-1px);box-shadow:0 9px 26px rgba(249,115,22,.4);filter:brightness(1.06)}
+.btn-end-story:active{transform:translateY(0)}
+.btn-end-story svg{width:15px;height:15px}
+.ending-dock .btn{display:inline-flex;align-items:center;gap:6px}
+.spin-soft svg{animation:spinSoft 1.8s linear infinite}
+@keyframes spinSoft{to{transform:rotate(360deg)}}
+
+.start-point-card .sp-row{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;margin-bottom:10px}
+.start-point-card .sp-badge{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 13px;border-radius:12px;background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.3);color:#fde68a;min-width:170px}
+.start-point-card .sp-badge strong{font-size:14px}
+.start-point-card .sp-badge small{font-size:11px;color:#cbd5e1}
+.start-point-card .sp-progress{flex:1 1 240px;min-width:0;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.05);border:1px solid rgba(56,189,248,.2)}
+.start-point-card .sp-progress .eyebrow{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.start-point-card .sp-progress p{margin:0 0 3px;font-size:12.5px;color:#e2e8f0;line-height:1.5}
+.start-point-card .sp-progress small{font-size:11px;color:#94a3b8}
+
+/* Create modal — start position picker */
+.start-field .start-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:6px}
+.start-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);color:#cbd5e1;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .15s ease,box-shadow .15s ease;font:inherit}
+.start-opt:hover{border-color:rgba(245,165,36,.4);background:rgba(245,165,36,.05);transform:translateY(-1px)}
+.start-opt.active{border-color:rgba(251,191,36,.7);background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(249,115,22,.06));box-shadow:0 0 0 1px rgba(251,191,36,.25),0 8px 22px rgba(249,115,22,.16);color:#fff7e6}
+.start-opt .so-ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.05);color:#fbbf24}
+.start-opt .so-ico svg{width:14px;height:14px}
+.start-opt strong{font-size:13px;font-weight:700;letter-spacing:.01em}
+.start-opt .so-ch{font-size:12px;font-weight:800;color:#fbbf24;letter-spacing:.02em}
+.start-opt small{font-size:11px;line-height:1.45;color:#94a3b8}
+.start-opt.active small{color:#d6d3d1}
+.start-field .start-note{margin-top:8px;display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.5;color:#94a3b8}
+.start-field .start-note svg{flex:0 0 auto;width:13px;height:13px;margin-top:2px;color:#fbbf24}
+.world-progress{margin-top:6px;font-size:11.5px;line-height:1.5;color:#7dd3fc}
+html[dir="rtl"] .start-opt{align-items:flex-start}
+@media(max-width:640px){
+  .start-field .start-picker{grid-template-columns:1fr}
+  .start-opt{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 9px}
+  .start-opt small{flex:1 1 100%}
+  .ending-dock{padding:13px}
+  .ending-dock .ed-actions{flex:1 1 100%}
+  .ending-dock .ed-actions .btn{flex:1 1 auto;justify-content:center}
+  .start-point-card .sp-row{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.spin-soft svg{animation:none}.start-opt,.btn-end-story{transition:none}}
 </style>
 </head>
 <body>
@@ -1440,7 +1537,20 @@ const AR_DICT = {
   'Toggle typewriter reveal': 'تشغيل/إيقاف الإظهار التدريجي', 'Reveal speed': 'سرعة الإظهار',
   '1x reads at a natural pace · 2x doubles the speed · Instant shows the full chapter at once. Playback also has Skip and speed buttons above every chapter.': '‏1x بإيقاع طبيعي · ‏2x يضاعف السرعة · فوري يعرض الفصل كاملًا دفعة واحدة. توجد أيضًا أزرار التخطي والسرعة أعلى كل فصل.',
   'Text ready': 'النص جاهز', 'Typing…': 'جارٍ الكتابة…', 'Speed': 'السرعة', 'Skip': 'تخطٍ', 'Instant': 'فوري', 'Text playback': 'تشغيل النص',
-  'Typewriter reveal speed': 'سرعة الإظهار التدريجي', '1x': '1x', '2x': '2x'
+  'Typewriter reveal speed': 'سرعة الإظهار التدريجي', '1x': '1x', '2x': '2x',
+  'Calm': 'هدوء', 'Investigation': 'تحقيق', 'Tension': 'توتر', 'Combat': 'قتال', 'Climax': 'ذروة',
+  'Rising': 'صاعد', 'Rattled': 'متزعزع', 'Fallen': 'ساقط', 'Feared': 'مَرهوب', 'Unbroken': 'لا يُكسر',
+  'Action panel': 'لوحة الحركة', 'amused': 'ماكرٌ مرتاح', 'furious': 'غاضب', 'tense': 'متوتر', 'cold': 'بارد', 'calm': 'هادئ',
+  'EVOLVING SKILLS': 'المهارات المتطوّرة', 'CANON PROGRESS': 'تقدّم الكانون', 'ENDING SAGA': 'ملحمة النهاية',
+  'End the Story': 'أنهِ القصة', 'Cancel Ending': 'إلغاء النهاية', 'STORY COMPLETE': 'الحكاية اكتملت',
+  'Begin Chapter': 'ابدأ الفصل', 'Begin Version': 'ابدأ الإصدار',
+  'Manhwa (Webtoon)': 'مانهوا (ويبتون)', 'Manhwa': 'مانهوا', 'Manga': 'مانغا', 'Manhua': 'مانهوا صينية',
+  'Anime': 'أنمي', 'Video Game': 'لعبة فيديو', 'Comics': 'قصص مصوّرة', 'Light Novel': 'رواية خفيفة', 'Novel': 'رواية',
+  'the Iljin street crews': 'عصابات إيلجين', 'Munseong High School': 'مدرسة مونسونغ الثانوية',
+  'Newtuber Producer · Newtuber': 'منتج نيوتيوبر · نيوتيوبر', 'Newtuber Producer': 'منتج نيوتيوبر',
+  'Seinen / Noir - brutal street fights, internet fame, extortion and revenge, grounded consequences.': 'سينين / نوار - معارك شوارع وحشية، شُهرة إنترنت، ابتزاز وانتقام، وعواقب واقعة.',
+  'Seinen / Noir — brutal street fights, internet fame, extortion and revenge, grounded consequences.': 'سينين / نوار — معارك شوارع وحشية، شُهرة إنترنت، ابتزاز وانتقام، وعواقب واقعة.',
+  'COMBAT': 'قتال', 'CALM': 'هدوء', 'TENSION': 'توتر', 'CLIMAX': 'ذروة', 'INVESTIGATION': 'تحقيق'
 };
 const AR_RULES = [
   [/^Settings saved\. Engine: (.+)\.$/, (m, e) => 'حُفظت الإعدادات. المحرك: ' + (arLookup(e) || e) + '.'],
@@ -1765,7 +1875,7 @@ const ui = {
   dossierSelected: null,
   loading: null,
   settingsDraft: null,
-  createDraft: { character: '', world: '', twist: '', romance: false, loveInterest: '', error: '' },
+  createDraft: { character: '', world: '', twist: '', romance: false, loveInterest: '', startPosition: 'beginning', error: '' },
   createError: '',
   renameDraft: { roomId: null, title: '', error: '' },
   deleteRoomId: null,
@@ -2144,6 +2254,30 @@ function sanitizeRoom(raw) {
     canonPartnerReaction: asText(hRaw.canonPartnerReaction, '')
   };
   room.state = st;
+  // Story engine (4d): evolving skills ledger + chosen canon start point + Ending Saga state.
+  st.skills = asArray(st.skills).map(x => (typeof normalizeSkillItem === 'function' ? normalizeSkillItem(x, 0) : x)).filter(Boolean).slice(0, 24);
+  if (!st.skills.length) {
+    if (typeof skillsOf === 'function') st.skills = skillsOf({ powerScaling: st.powerScaling }, room.lore);
+    else st.skills = asArray(st.powerScaling).map(x => ({ name: asText(x && x.name || x, ''), kind: 'Signature', tier: 'B', effect: '', note: '', chapter: 0 })).filter(x => x.name);
+  }
+  st.skillHistory = asArray(st.skillHistory).filter(x => x && typeof x === 'object').map(x => ({
+    chapter: Math.max(0, Math.round(asNumber(x.chapter, 0))), change: asText(x.change, 'Changed'),
+    skill: asText(x.skill, ''), detail: asText(x.detail, '')
+  })).slice(-40);
+  if (typeof resolveStartPoint === 'function') {
+    room.startPoint = resolveStartPoint(room.seed, room.lore, room.seed.startPoint || (room.startPoint && room.startPoint.point));
+  }
+  if (room.ending && typeof room.ending === 'object') {
+    const e = room.ending;
+    room.ending = {
+      requested: !!e.requested, done: !!e.done,
+      stage: clamp(Math.round(asNumber(e.stage, 0)), 0, 2),
+      reason: asText(e.reason, 'End the story on the lead\'s own terms.'),
+      startedAt: asNumber(e.startedAt, 0),
+      endedChapter: e.endedChapter == null ? null : Math.max(0, Math.round(asNumber(e.endedChapter, 0)))
+    };
+    if (room.ending.done && room.ending.endedChapter == null) room.ending.endedChapter = room.chapter || null;
+  } else room.ending = null;
   const tl = room.timeline && typeof room.timeline === 'object' ? room.timeline : {};
   tl.nodes = asArray(tl.nodes).filter(n => n && n.id);
   tl.currentId = tl.currentId || (tl.nodes.length ? tl.nodes[tl.nodes.length - 1].id : null);
@@ -2773,6 +2907,10 @@ function sArr(items) { return { type: 'ARRAY', items }; }
 function sObj(props) { return { type: 'OBJECT', properties: props, required: Object.keys(props) }; }
 
 const powerScaleSchema = sObj({ ability: S_STR, adaptedEffect: S_STR, limitation: S_STR });
+const skillSchema = sObj({ name: S_STR, kind: S_STR, tier: S_STR, effect: S_STR, note: S_STR });
+const skillChangeSchema = sObj({ skill: S_STR, change: S_STR, detail: S_STR });
+const endingSchema = sObj({ epilogue: S_STR, closingLine: S_STR, threadsClosed: sArr(S_STR), fate: S_STR });
+const canonProgressSchema = sObj({ latestChapter: S_STR, status: S_STR, latestLabel: S_STR });
 const factionSchema = sObj({ name: S_STR, goal: S_STR, disposition: S_STR, description: S_STR });
 const rosterMemberSchema = sObj({
   name: S_STR, role: S_STR, faction: S_STR, relation: S_rel, affinity: S_INT, threat: S_INT,
@@ -2803,7 +2941,8 @@ const loreSchema = sObj({
   }),
   world: sObj({
     name: S_STR, source: S_STR, genre: S_STR, powerSystem: S_STR, canonTimeline: S_STR,
-    majorFactions: sArr(sObj({ name: S_STR, stance: S_STR, goal: S_STR })), tone: S_STR, artStyle: S_STR
+    majorFactions: sArr(sObj({ name: S_STR, stance: S_STR, goal: S_STR })), tone: S_STR, artStyle: S_STR,
+    canonProgress: canonProgressSchema
   }),
   nativeIntegration: sObj({
     nativeIdentity: S_STR, nativeOrigin: S_STR, powerScaling: sArr(powerScaleSchema),
@@ -2820,7 +2959,9 @@ const turnSchema = sObj({
   chapterTitle: S_STR, sceneLocation: S_STR, timeMarker: S_STR, mood: S_mood, narrative: S_STR,
   worldPulse: sArr(sObj({ faction: S_STR, headline: S_STR, detail: S_STR, severity: S_sev })),
   butterflyEvents: sArr(sObj({ event: S_STR, consequence: S_STR })),
-  state: sObj({ divergence: S_INT, reputation: S_INT, status: S_STR, condition: S_STR, powerScaling: sArr(powerScaleSchema) }),
+  state: sObj({ divergence: S_INT, reputation: S_INT, status: S_STR, condition: S_STR, powerScaling: sArr(powerScaleSchema), skills: sArr(skillSchema) }),
+  skillChanges: sArr(skillChangeSchema),
+  ending: endingSchema,
   roster: sArr(rosterMemberSchema),
   newFactions: sArr(factionSchema),
   inventory: sArr(sObj({ name: S_STR, detail: S_STR })),
@@ -2832,6 +2973,11 @@ const turnSchema = sObj({
   memory: memorySchema,
   choices: sArr(choiceSchema),
   recap: recapSchema
+});
+/* ending + skillChanges are only populated when relevant: optional in the Gemini schema. */
+['ending', 'skillChanges'].forEach(k => {
+  const i = turnSchema.required.indexOf(k);
+  if (i >= 0) turnSchema.required.splice(i, 1);
 });
 
 const tacticalSchema = sObj({
@@ -2878,7 +3024,7 @@ const SYSTEM_TURN = [
   '3. AGENCY: The chosen action lands immediately in the opening paragraph and produces visible, consequential results. Never undo it with coincidence or reset it. The lead is competent and proactive — they drive events rather than being rescued by luck.',
   '4. LIVING WORLD: worldPulse lists 2-3 off-screen moves by real canon factions, bosses, rival crews or the host world\'s canon protagonist during this chapter. Each is specific and tied to canon — these forces act on their own agendas and their moves should resurface in later chapters. Never invent a faction or named actor to fill a worldPulse slot.',
   '5. PROGRESSIVE EXPANSION: Return every currently tracked roster character (carry unchanged ones forward), then introduce at most 2 new named characters and at most 1 new faction in a chapter — fewer in early chapters (Ch 1-2: at most 1 new face unless the beat truly demands two; Ch 3-4: at most 1 new faction; Ch 5+: larger players enter as reputation grows). Every introduced character and faction MUST be real canon from the host work (CANON CAST LOCK). Never dump the full cast.',
-  '6. POWER SCALING: The lead\'s abilities must obey host-world rules. Do not grant out-of-setting powers. Update powerScaling only when the story changes it.',
+  '6. DYNAMIC SKILLS - INFINITE AND STORY-DRIVEN: the lead has NO fixed kit. state.skills is the living set of abilities (up to 24 active; each { name, kind, tier, effect, note }) with tier S/A/B/C and kind Signature/Evolved/Latent/Borrowed/Story. Every chapter MUST change the kit as a consequence of what happened: evolve or upgrade a skill (new effect, higher tier), gain a new skill learned from the world, an enemy, a canon technique or a hard-won insight, fuse two skills into one, or lose/seal one under injury, sacrifice or story cost. Never repeat the same unchanged kit chapter after chapter; never grant out-of-setting powers - every new or evolved skill obeys host-world physics and costs. Return the full updated state.skills and list every change in skillChanges [{ skill, change: Gained|Evolved|Fused|Lost|Sealed|Revised, detail }]. At the finale, let the kit resolve into its final earned form.',
   '7. PERMANENT CONSEQUENCES: Statuses, relationships and factions change permanently. Dead characters stay Dead and cannot act again. Threats stay real; victories cost something. No plot armor.',
   '8. CHOICES: Exactly 4 distinct, specific, non-generic options. No bare "attack" or "run away". Each has a real trade-off, a fitting intent and an honest risk.',
   '9. PANELS: cinematic.active true during a critical fight, chase, execution, reveal or climax; otherwise false. portrait is the lead or the active speaker. confrontation.active true only when the lead is face-to-face with a named opponent or in a high-stakes standoff.',
@@ -2910,17 +3056,27 @@ const SYSTEM_POV = [
 function buildLoreRequest(ctx) {
   const seed = ctx.seed;
   const twist = (seed.twist || '').trim();
+  const startInfo = typeof resolveStartPoint === 'function' ? resolveStartPoint(seed, null, seed.startPoint) : null;
+  const knownProgress = typeof canonProgressFor === 'function' ? canonProgressFor(seed.world) : null;
+  const startLine = startInfo
+    ? 'START POSITION CHOSEN: "' + startInfo.point + '" - the saga OPENS at canon Chapter ' + startInfo.chapter + ' of the host world' + (startInfo.point === 'middle' ? ' (the original plot is already halfway through; the lead has a track record and the main conflict is live).' : startInfo.point === 'end' ? ' (the final released chapter / latest edge of canon; the lead enters as the story reaches its real end - or its unwritten edge).' : ' (from the very beginning).') + ' Set startingPosition, canonTimeline, canonAnchor and firstArc at THAT point of the canon timeline - never describe Chapter 1 as the story\'s beginning when the chosen start is later.'
+    : '';
+  const progressLine = knownProgress
+    ? 'CANON PROGRESS (real-world as of ' + STORY_PROGRESS_AS_OF + '): ' + knownProgress.label + ' | status: ' + knownProgress.status + '. Return canonProgress.latestChapter as "' + knownProgress.latest + '", status "' + knownProgress.status + '", latestLabel "' + knownProgress.label.replace(/"/g, '\\"') + '".'
+    : 'CANON PROGRESS: return world.canonProgress = { latestChapter: the latest real published chapter/version number as a string (e.g. "318"); status: one of "ongoing" | "completed" | "hiatus"; latestLabel: one exact sentence naming that chapter/version and its release date }. If you are not certain of the exact latest number, give your best verified figure and mark status "ongoing".';
   const user = [
     'CROSSOVER SEED',
     'Character Name: ' + seed.character,
     'Target World Name: ' + seed.world,
-    'Optional Creator Directive: ' + (twist || 'None — follow canon faithfully until the lead\'s native existence starts bending it.'),
+    'Optional Creator Directive: ' + (twist || 'None - follow canon faithfully until the lead\'s native existence starts bending it.'),
+    startLine,
+    progressLine,
     '',
     'Build the complete Lore Sync JSON dossier. Requirements:',
     'CANON CAST LOCK: the Target World is an existing published work. Identify the REAL work and use ONLY its real canonical characters, protagonists, antagonists, factions, gangs and organizations. NEVER invent fake protagonists, fake villains or made-up factions/gangs (no "Elias Kane", no "Ashen Choir"). If the Target World is a real work (e.g. Viral Hit), the roster and factions must use its real names (e.g. Hobin Yoo, Taehoon Seong, Jinho Lee, Newtuber, and the actual fighters and crews of that work). The only added named person is the Crossover Lead. STRICT NO-OC RULE: never build an original character, original cast, original faction or original world; if the Target World or character is a vague description, an unnamed idea or an invented/fan-made world, silently map it to the closest real published work and use that work\'s real title, real canon cast and real factions. قانون الأصالة ينطبق هنا: استخدم فقط الشخصيات والفصائل الحقيقية من العمل الأصلي، ويُمنع اختراع أسماء أو فصائل وهمية. لا توجد شخصيات أصلية (OC) ولا عوالم من تأليف المستخدم: اربط أي وصف عام أو فكرة أصلية بأقرب عمل منشور حقيقي واستخدم عنوانه وشخصياته الحقيقية.',
     '- Character: put the actual original work title in character.source (not the medium), identify the canonical source and pull their exact canon personality, fighting style, signature abilities and a compact codex summary.',
-    '- World: identify the host source, genre, exact canon power system with its costs, the canon storyline/timeline at the point of entry, 3-5 REAL canon major factions with goals, overall tone, and a reusable artStyle prompt fragment for image generation (visual medium, palette, lighting, linework — no text).',
-    '- nativeIntegration: re-origin the character as a native-born person of the host world. nativeIdentity = their native title/role; nativeOrigin = grounded local backstory; powerScaling = 3-5 entries mapping signature abilities into host-world physics, each with adaptedEffect and limitation; startingPosition; firstArc; openingHook = a gripping in-media-res situation to open Chapter 1.',
+    '- World: identify the host source, genre, exact canon power system with its costs, the canon storyline/timeline at the point of entry, 3-5 REAL canon major factions with goals, overall tone, and a reusable artStyle prompt fragment for image generation (visual medium, palette, lighting, linework - no text). Also fill world.canonProgress as instructed above.',
+    '- nativeIntegration: re-origin the character as a native-born person of the host world. nativeIdentity = their native title/role; nativeOrigin = grounded local backstory; powerScaling = 3-5 entries mapping signature abilities into host-world physics, each with adaptedEffect and limitation - this is ONLY the opening kit, it will evolve, grow, fuse and lose skills every chapter (DYNAMIC SKILLS LAW); startingPosition (consistent with the chosen start position); firstArc; openingHook = a gripping in-media-res situation for the opening chapter.',
     '- startingRoster: EXACTLY 3-4 entries. Must include the crossover lead with role "Crossover Lead", the host world\'s REAL canon protagonist (role "Original Protagonist"), one REAL canon major antagonist or rival (role "Main Antagonist" or "Rival"), and optionally one real canon early ally. Use the official canon names of those figures — NEVER invented names. relation in Ally/Rival/Enemy/Cautious, affinity -100..100, threat 1..10, status "Active", emotion a single vivid word, description = look + first impression, fightingStyle, 2-3 weaknesses, portraitPrompt = close-up portrait prompt with the host artStyle, encounterNote = "Opening stance" or how they first cross the lead.',
     '- startingFactions: 2-4 REAL canon factions/gangs/organizations from the host work (official names only — never invented), each with name, goal, disposition (e.g. Hostile, Wary, Neutral, Watching) and description.',
     '- canonAnchor: one paragraph naming the canon arc / moment the story enters.',
@@ -2965,11 +3121,16 @@ function buildTurnRequest(ctx) {
   const ch = ctx.nextChapter;
   const isOpening = !!ctx.isOpening;
   const action = ctx.actionInfo;
+  const progress = typeof loreProgress === 'function' ? loreProgress(lore) : null;
+  const startInfo = typeof resolveStartPoint === 'function' ? resolveStartPoint(room.seed, lore, room.seed && room.seed.startPoint) : null;
+  const endPlan = typeof endingPlan === 'function' ? endingPlan(room) : null;
   const briefLore = {
     character: { name: c.name, source: c.source, personality: c.personality, fightingStyle: c.fightingStyle, abilities: c.signatureAbilities, codex: c.codexSummary },
     world: { name: w.name, source: w.source, genre: w.genre, powerSystem: w.powerSystem, canonTimeline: w.canonTimeline, tone: w.tone, artStyle: w.artStyle },
     nativeIdentity: ni.nativeIdentity, nativeOrigin: ni.nativeOrigin, startingPosition: ni.startingPosition,
-    canonAnchor: lore.canonAnchor, scaling: st.powerScaling || ni.powerScaling
+    canonAnchor: lore.canonAnchor, scaling: st.powerScaling || ni.powerScaling,
+    canonProgress: progress ? { status: progress.status, latestChapter: progress.latest, asOf: progress.asOf, latestLabel: progress.label, mainStoryEndsAt: progress.mainEnd } : null,
+    startPoint: startInfo ? { point: startInfo.point, chapter: startInfo.chapter } : null
   };
   if (typeof roomChronicle === 'function') roomChronicle(room);
   const eternal = typeof chronicleForPrompt === 'function' ? chronicleForPrompt(room) : null;
@@ -3002,6 +3163,19 @@ function buildTurnRequest(ctx) {
     canonCharactersKnown: asArray(st.roster).filter(m => m.status !== 'Dead').slice(0, 40).map(m => m.name + ' (' + (m.faction || 'unaligned') + ')'),
     activeConfrontation: cur.confrontation && cur.confrontation.active ? { enemy: cur.confrontation.enemy, stakes: cur.confrontation.stakes } : null
   };
+  // Active evolvable skill kit + ledger tail: the model must keep it alive, evolve it and log changes.
+  digest.skills = (typeof skillsOf === 'function' ? skillsOf(st, lore) : asArray(st.powerScaling)).map(s => ({ name: s.name, kind: s.kind, tier: s.tier, effect: s.effect, note: s.note, chapter: s.chapter }));
+  digest.recentSkillChanges = asArray(st.skillHistory).slice(-8).map(e => ({ chapter: e.chapter, change: e.change, skill: e.skill, detail: e.detail }));
+  if (progress) digest.canonProgress = { status: progress.status, latestChapter: progress.latest, asOf: progress.asOf, latestLabel: progress.label, mainStoryEndsAt: progress.mainEnd, unit: progress.unit };
+  if (startInfo) digest.canonStartPoint = { point: startInfo.point, chapter: startInfo.chapter, label: startInfo.label };
+  if (endPlan) digest.endingSaga = { phase: endPlan.phase, chapterOfSaga: endPlan.stage + 1, totalChapters: endPlan.total, isFinale: endPlan.phase === 'finale', reason: (room.ending && room.ending.reason) || '' };
+  const sagaDirective = typeof endingDirective === 'function' ? endingDirective(room, ch) : '';
+  const startDirective = typeof startPointChapterNote === 'function' ? startPointChapterNote(room, ch) : '';
+  const canonEdge = progress && progress.status !== 'completed'
+    ? (ch - 1 < progress.latest
+      ? 'CANON PROGRESS: ' + w.name + ' is ' + progress.label + ' as of ' + progress.asOf + ' (latest real chapter: ' + progress.latest + '). Chapter ' + ch + ' is still inside published canon territory - keep every canon event and figure consistent with it.'
+      : 'CANON PROGRESS: ' + w.name + ' is ' + progress.label + ' as of ' + progress.asOf + '; the latest real chapter is ' + progress.latest + '. Chapter ' + ch + ' has REACHED OR PASSED the real edge of canon - the story is not completed yet, so continue it with original imagination while honoring everything established and naming the direction the lead now takes past canon.')
+    : '';
   if (ch > 1) digest.previousChapterRecap = (cur.recap && cur.recap.keyOutcome) || '';
   const newCap = ch === 1 ? 1 : (ch <= 4 ? 1 : 2);
   const factionCap = ch <= 2 ? 1 : 1;
@@ -3079,6 +3253,12 @@ function buildTurnRequest(ctx) {
       ? '- romance: HEARTLINE ACTIVE with ' + heart.character + '. Advance her pull toward the lead this chapter (bond absolute 0-100; move at most +8 or -10 from the digest value; current ' + heart.bond + '). romance.beat = one sentence naming the concrete scene/gesture that moved it. status from Not Met/Intrigued/Torn/Courting/Lovers/Devoted/Broken. canonPartnerReaction = one sentence on how ' + (heart.canonPartner || 'the man she loved in canon') + ' reacts to being displaced. If the chapter reaches an intimate beat and maturity allows, write it explicit and true; the romance must grow out of the plot, never replace it.'
       : '- romance: HEARTLINE DISABLED. Return beat "", bond 0, status "None", canonPartnerReaction "".',
     '- SHOWRUNNER MATURITY DIRECTIVE: ' + maturityDirective,
+    '- SKILLS - INFINITE AND STORY-DRIVEN (state.skills is live): the lead\'s kit never stops growing. Every chapter that creates pressure or opportunity MUST grow, fuse, upgrade, lose or gain at least ONE skill that fits what actually happened in this scene (no generic repeats of existing names). Use the digest.skills as the current kit, return the FULL updated kit in state.skills (name, kind: Signature/Evolved/Latent/Borrowed/Story, tier: S/A/B/C, effect one sharp sentence, note origin/history, chapter = chapter number it became available), and return skillChanges: 1-3 entries {chapter, change: Gained/Evolved/Fused/Lost, skill, detail}. Kinds: Evolved (upgraded form of an existing skill), Latent (innate dormant power surfacing under pressure), Borrowed (absorbed from a defeated/ally/artefact source), Story (granted by a pivotal event), Signature (the core identity kit, kept). Tiers climb S > A > B > C as power grows. New skills must respect the host world\'s power system rules and remain truly story-triggered.',
+    canonEdge,
+    startDirective,
+    sagaDirective,
+    '- ENDING FIELDS: always include "ending": {requested:false, stage:0, done:false, reason:""} unless the ENDING SAGA directive above is active; when it is, obey it exactly and set done:true on the FINALE chapter.',
+    '- skillChanges: 1-3 change records for this chapter (required). Never return an empty array unless nothing changed at all — and something always changes.',
     note ? '- SHOWRUNNER NOTE FOR THIS CHAPTER (a direct creative instruction from the user; obey it closely without breaking canon physics or the laws above): "' + note + '"' : '',
     artDir ? '- ART DIRECTION: render all imagePrompt/portrait prompts in this visual style: ' + artDir : '',
     '- LONG-SAGA RECALL: currentState.eternalChronicle and currentState.retrievedPastMemories are the remembered past, ranked for this exact scene and action. If a recalled chapter, anchor, debt, death, promise or open thread applies, call it back by its concrete names and details and let it shape what happens now. Never contradict it, never act as though the lead forgot it, and never present an old event, dead character or resolved thread as new.',
@@ -3634,6 +3814,23 @@ function normalizeLore(raw, seed) {
   }
   lore.startingFactions = factions;
 
+  // Canon progress snapshot (model-reported fallback for worlds outside the registry)
+  // + chosen start-point anchor resolved to its exact chapter number.
+  const rawCp = r.canonProgress && typeof r.canonProgress === 'object' ? r.canonProgress : null;
+  if (rawCp && asNumber(rawCp.latestChapter, 0) > 0) {
+    const cpStatus = ['completed', 'hiatus', 'ongoing'].includes(String(rawCp.status || '').toLowerCase()) ? String(rawCp.status).toLowerCase() : 'ongoing';
+    lore.canonProgress = {
+      status: cpStatus, latestChapter: Math.max(1, Math.round(asNumber(rawCp.latestChapter, 1))),
+      latestLabel: asText(rawCp.latestLabel, '').trim() || ('Latest chapter: ' + Math.round(asNumber(rawCp.latestChapter, 1))),
+      asOf: asText(rawCp.asOf, '').trim() || STORY_PROGRESS_AS_OF, unit: asText(rawCp.unit, '').trim() || ''
+    };
+  } else delete lore.canonProgress;
+  if (typeof resolveStartPoint === 'function') {
+    const sp = resolveStartPoint(seed, lore, seed && (seed.startPosition || seed.startPoint));
+    lore.startPoint = sp;
+    lore.nativeIntegration.startingPosition = sp.label + ' — ' + (lore.nativeIntegration.startingPosition || '');
+  }
+
   lore.canonAnchor = asText(r.canonAnchor, '').trim() || `Canon entry point: ${lore.world.canonTimeline}`;
   lore.syncSummary = asText(r.syncSummary, '').trim() || `${charName} was never summoned to ${worldName} — they were born in it. That single native thread pulls on the canon timeline, and the original story is already beginning to fray.`;
   return lore;
@@ -3651,6 +3848,9 @@ function initStateFromLore(lore) {
   return {
     divergence: 0, reputation: 0, status: 'Unscarred', condition: 'Stable',
     powerScaling: scaling,
+    // 4d: the live, evolving skill kit (seeded from lore; grows/evolves/fuses every chapter).
+    skills: (typeof skillsFromLore === 'function' ? skillsFromLore(lore) : scaling.map((s, i) => ({ name: s.ability, kind: 'Signature', tier: i === 0 ? 'A' : 'B', effect: s.adaptedEffect || '', note: 'Seed ability', chapter: 0 }))),
+    skillHistory: [],
     inventory: [],
     factions: deepClone(lore.startingFactions || []),
     roster: deepClone(lore.startingRoster || []),
@@ -3808,6 +4008,16 @@ function applyTurnResult(room, raw, opts) {
   const condition = truncate(asText(r.state && r.state.condition, '').trim() || prev.condition || 'Stable', 40);
   let scaling = normalizePowerScaling(r.state && r.state.powerScaling, lore);
   if (!scaling.length) scaling = deepClone(prev.powerScaling || lore.nativeIntegration.powerScaling || []);
+  // Story-driven skill evolution (4d): merge model-reported state.skills + skillChanges,
+  // then let evolveSkills roll deterministic story growth so the kit never goes stale.
+  // The Demo engine already returns its final evolved kit + ledger - take it as-is.
+  const demoKit = r.demo === true && r.state && Array.isArray(r.state.skills);
+  const evo = (!demoKit && typeof evolveSkills === 'function') ? evolveSkills(prev, r, ch, lore) : null;
+  const skills = demoKit
+    ? r.state.skills.map(x => (typeof normalizeSkillItem === 'function' ? normalizeSkillItem(x, ch) : null)).filter(Boolean)
+    : (evo ? evo.skills : asArray(r.state && r.state.skills).map(x => (typeof normalizeSkillItem === 'function' ? normalizeSkillItem(x, ch) : null)).filter(Boolean));
+  if (!skills.length) skills.push(...(typeof skillsOf === 'function' ? skillsOf(prev, lore) : []));
+  const skillHistory = demoKit ? asArray(r.state.skillHistory) : (evo ? evo.skillHistory : asArray(prev.skillHistory));
 
   // Roster merge
   const working = (prev.roster || []).map(m => {
@@ -4038,14 +4248,40 @@ function applyTurnResult(room, raw, opts) {
     summary: asText(recap.keyOutcome, '').trim() || bEvents.map(b => b.event).join(' ') || truncate(narrative, 280)
   });
 
+  // Ending Saga (4d): once requested, each chapter advances SETUP -> RECKONING -> FINALE;
+  // the FINALE chapter always closes the saga with its epilogue and marks the room ended.
+  let endingState = null;
+  const endPlan = typeof endingPlan === 'function' ? endingPlan(room) : null;
+  if (endPlan) {
+    const rEnd = r.ending && typeof r.ending === 'object' ? r.ending : {};
+    if (endPlan.phase === 'finale') {
+      room.ending = Object.assign({}, room.ending, { requested: true, done: true, stage: ENDING_PHASES.length - 1, endedChapter: ch });
+      endingState = {
+        requested: true, done: true, stage: ENDING_PHASES.length - 1, phase: 'finale',
+        justFinished: true, settled: true, modelDone: rEnd.done === true,
+        label: (typeof endingPhaseLabel === 'function' ? endingPhaseLabel('finale') : 'FINALE'),
+        note: (typeof uiText === 'function' ? uiText('The story is complete. The epilogue is written and the saga is sealed.', 'اكتملت الحكاية. كُتبت الخاتمة وأُقفلت الملحمة.') : 'The story is complete.')
+      };
+    } else {
+      const nextStage = Math.min(ENDING_PHASES.length - 1, endPlan.stage + 1);
+      room.ending = Object.assign({}, room.ending, { stage: nextStage, done: false });
+      endingState = {
+        requested: true, done: false, stage: endPlan.stage, phase: endPlan.phase, justFinished: false, settled: false,
+        nextStage, nextPhase: ENDING_PHASES[nextStage],
+        label: (typeof endingPhaseLabel === 'function' ? endingPhaseLabel(endPlan.phase) : endPlan.phase),
+        note: ''
+      };
+    }
+  }
   const state = Object.assign({}, deepClone(prev), {
     divergence: div, reputation: rep, status, condition, powerScaling: scaling,
+    skills, skillHistory,
     inventory, factions, roster: working, butterflyLog, worldPulseLog, heartline
   });
   const current = {
     chapter: ch, chapterTitle: title, sceneLocation, timeMarker, mood, narrative,
     worldPulse: pulse, butterflyEvents: bEvents, cinematic, portrait, confrontation, pov, choices, recap,
-    romance: romanceRec, memory,
+    romance: romanceRec, memory, ending: endingState,
     tacticalRead: null, tacticalUnlocked: false
   };
   // Eternal Chronicle: append this chapter to the room's permanent, bounded book of record.
@@ -4992,6 +5228,13 @@ function demoLore(seed) {
   } else {
     result.romance = { enabled: false, loveInterest: '', loveInterestRole: '', canonAttachment: '', canonPartner: '', whyTheyFall: '', firstSpark: '' };
   }
+  // 4d: chosen start position resolves to its exact chapter number and anchors the opening.
+  if (typeof resolveStartPoint === 'function') {
+    result.startPoint = resolveStartPoint(seed, null, seed && seed.startPosition);
+    if (result.startPoint.point !== 'beginning') {
+      result.nativeIntegration.startingPosition = 'Chapter ' + result.startPoint.chapter + ' (' + result.startPoint.label + ') — ' + result.nativeIntegration.startingPosition;
+    }
+  }
   return result;
 }
 
@@ -5382,6 +5625,36 @@ function demoTurn(ctx) {
     } catch (e) { /* demo recall is best-effort; the chapter still lands */ }
   }
 
+  // 4d: evolving, story-driven skills - the offline engine grows the kit every chapter.
+  const skillEvo = typeof demoEvolveSkills === 'function'
+    ? demoEvolveSkills(prev, ch, room.seed + '|' + (lore.world.name || '') + '|' + (label || 'opening'), lore)
+    : null;
+
+  // 4d: canon edge — when the lead reaches the real latest released chapter of an unfinished work.
+  const prog = typeof loreProgress === 'function' ? loreProgress(lore) : null;
+  if (prog && prog.status !== 'completed' && ch === prog.latest) {
+    narrativeOut += `\n\nThe road past ${loc} had no map left. ${leadName} had walked every page the world had published — ${prog.label} — and the ink simply stopped, mid-street, as if the story were still being written somewhere above the rain. Right now, ${lore.world.name}'s story wasn't completed yet. That had never stopped anyone in this city. ${leadName} put a boot on the unwritten page and kept walking.`;
+  }
+
+  // 4d: Ending Saga — a requested ending stages three chapters (SETUP -> RECKONING -> FINALE) and lands an epilogue.
+  let endingOut = { requested: false, done: false, stage: 0, reason: '' };
+  const endPlan = typeof endingPlan === 'function' ? endingPlan(room) : null;
+  if (endPlan) {
+    const leadLabel = leadName;
+    const endReason = (room.ending && room.ending.reason) || 'End the story on the lead\'s own terms.';
+    const finaleLine = `The last door closed behind ${leadLabel} and did not open again. ${antagNow.name} fell, and the ledger that had been writing this city's nights shut with them. ${protagNow.name} stood over the wreckage of the old script and, for the first time, did not know what the next line was supposed to be. ${leadLabel} knew. ${leadLabel} had always known. The war was over; the canon could keep its ending, because this one had been earned.`;
+    if (endPlan.phase === 'finale') {
+      narrativeOut += '\n\n' + finaleLine + '\n\n' + `${leadLabel} walked out of ${loc} into the first honest morning ${lore.world.name} had seen in years. The epilogue was not a crown or a statue — it was a street that would wake up tomorrow with nobody's script but its own. Whatever came next would be written by the people who had lived it. The story was complete.`;
+      endingOut = { requested: true, done: true, stage: 2, reason: endReason };
+    } else if (endPlan.phase === 'reckoning') {
+      narrativeOut += `\n\n${antagNow.name} had stopped improvising. Every ally the lead had made in ${lore.world.name} was being tested at once, and the old script — what was left of it — bent toward one last collision. ${leadLabel} counted the pieces on the board and understood this was the reckoning: one chapter more and there would be no board left to fight over.`;
+      endingOut = { requested: true, done: false, stage: endPlan.stage, reason: endReason };
+    } else {
+      narrativeOut += `\n\n${leadLabel} had made the decision the whole city had been circling: this story would end on the lead's own terms, not the script's. ${antagNow.name} felt the board tilt and began to move. Next came the reckoning, and after it the finale.`;
+      endingOut = { requested: true, done: false, stage: endPlan.stage, reason: endReason };
+    }
+  }
+
   const rosterOut = working, inventoryOut = inv;
   const btEvents = butterflyEvents;
   const newThreads = [
@@ -5398,9 +5671,17 @@ function demoTurn(ctx) {
     recentChapters: []
   };
   return {
+    demo: true,
     chapterTitle: title, sceneLocation: loc, timeMarker: time, mood, narrative: narrativeOut,
     worldPulse, butterflyEvents: btEvents,
-    state: { divergence, reputation, status, condition, powerScaling: deepClone(prev.powerScaling || lore.nativeIntegration.powerScaling) },
+    state: {
+      divergence, reputation, status, condition,
+      powerScaling: deepClone(prev.powerScaling || lore.nativeIntegration.powerScaling),
+      skills: skillEvo ? deepClone(skillEvo.skills) : (typeof skillsOf === 'function' ? skillsOf(prev, lore) : []),
+      skillHistory: skillEvo ? deepClone(skillEvo.skillHistory) : []
+    },
+    skillChanges: skillEvo ? deepClone(skillEvo.log) : [],
+    ending: endingOut,
     roster: rosterOut, newFactions, inventory: inventoryOut, cinematic, portrait, confrontation,
     pov: { available: povAvailable && povTargets.length > 0, targets: povTargets },
     romance: romanceOut, memory: demoMemory,
@@ -5566,7 +5847,74 @@ function arDemoLore(lore, seed) {
   }
   lore.syncSummary = `${char} لم يُستدعَ إلى ${world}؛ بل وُلد فيه ونشأ بين مصابيحه المكسورة. والآن، أثرٌ يحمل اسمه يظهر بيد رسولٍ يحتضر، والمشهد الأصلي صار يحمل سكينًا زائدة لم تحسب لها الرواية حسابًا.`;
   lore.canonAnchor = `يدخل ${char} إلى ${world} من بابٍ أصلي: الحدث الذي تدور حوله الرواية الأصلية، وقد صار الآن يحمل متغيّرًا واحدًا لم يكن في الحسبان.`;
+  // 4d: chosen start position -> exact chapter + Arabic anchor (the lead opens already inside that point of canon).
+  if (typeof resolveStartPoint === 'function') {
+    const sp = resolveStartPoint(seed, lore, seed && seed.startPosition);
+    lore.startPoint = sp;
+    if (sp.point !== 'beginning') {
+      const pointAr = sp.point === 'middle' ? 'منتصف الحكاية' : 'قرب نهايتها';
+      ni.startingPosition = `يبدأ الفصل ${sp.chapter} — ${pointAr} — ` + ni.startingPosition;
+      lore.canonAnchor = `نقطة الدخول: الفصل ${sp.chapter} (${pointAr}). ` + lore.canonAnchor;
+    }
+  }
   return lore;
+}
+
+/* 4d: Arabic skill localization for the offline Demo engine — names, effects and ledger verbs. */
+const AR_SKILL_VERBS = ['نبضة الصدع', 'عين العاصفة', 'حدس الدم', 'خيط الارتداد', 'زاوية الشبح', 'دفتر الدَّين', 'أزهار السكون', 'الظل الثاني', 'كسر الإيقاع', 'الحاجز الأجوف'];
+const AR_SKILL_NOUNS = ['الصاعقة', 'الرياح', 'الحجر', 'النبض', 'الأثر', 'اللحظة', 'الخصم', 'الطيف', 'الحكم', 'الاندفاع'];
+const AR_SKILL_KIND_EFFECT = {
+  Signature: 'أساس هوية البطل القتالية؛ لا يُنزع ولا يُنسى.',
+  Evolved: 'صقلها الفصل الأخير: أدقّ وأسرع، وحدّها يتّسع كلما اشتدّ الضغط.',
+  Latent: 'تنبض في الظروف الحرجة؛ خامٌ بعد، لكنها تُجيب حين تُدعى.',
+  Borrowed: 'قدرةٌ مقتبسة من خصمٍ أو حليف؛ تُستعمل بحدود صاحبها الأصلي.',
+  Story: 'منحةٌ من مفترق طريقٍ مفصلي في الحكاية؛ لا تتكرّر.'
+};
+const AR_SKILL_CHANGE = { Gained: 'اكتُسبت', Evolved: 'تطوّرت', Fused: 'اندُمجت', Lost: 'فُقدت', Sealed: 'خُتمت', Revised: 'عُدّلت', Changed: 'تغيّرت' };
+function arSkillName(en) {
+  const h = hashStr('arskill|' + String(en || ''));
+  return AR_SKILL_VERBS[h % AR_SKILL_VERBS.length] + ' — ' + AR_SKILL_NOUNS[(h >>> 4) % AR_SKILL_NOUNS.length];
+}
+function arSkillEffect(kind) { return AR_SKILL_KIND_EFFECT[kind] || AR_SKILL_KIND_EFFECT.Latent; }
+function arLocalizeSkillState(res, ch) {
+  if (!res || !res.state) return;
+  const nameMap = {};
+  const kindLabel = (kind) => (typeof skillKindText === 'function') ? skillKindText(kind, true) : (AR_SKILL_CHANGE[kind] || kind);
+  const loc = (s) => {
+    if (!s || typeof s !== 'object') return s;
+    const out = Object.assign({}, s);
+    // Canonical English keys stay internal so UI helpers (skillKindText / skillChangeText) and logic keep working.
+    const canonKind = /[A-Za-z]/.test(String(out.kind || '')) ? String(out.kind) : 'Latent';
+    out.kind = canonKind;
+    out.kindAr = kindLabel(canonKind);
+    if (/[A-Za-z]/.test(String(out.name || ''))) { const ar = arSkillName(out.name); nameMap[String(out.name)] = ar; out.name = ar; }
+    if (/[A-Za-z]/.test(String(out.effect || ''))) out.effect = arSkillEffect(canonKind);
+    if (/[A-Za-z]/.test(String(out.note || ''))) out.note = 'يتبلور مع كل فصل.';
+    return out;
+  };
+  res.state.skills = asArray(res.state.skills).map(loc);
+  const hist = asArray(res.state.skillHistory).map(e => {
+    if (!e || typeof e !== 'object') return e;
+    const out = Object.assign({}, e);
+    const canonChange = /[A-Za-z]/.test(String(out.change || '')) ? String(out.change) : 'Changed';
+    out.change = canonChange;
+    out.changeAr = (typeof skillChangeText === 'function') ? skillChangeText(canonChange, true) : (AR_SKILL_CHANGE[canonChange] || canonChange);
+    if (nameMap[out.skill]) out.skill = nameMap[out.skill];
+    else if (/[A-Za-z]/.test(String(out.skill || '')) && !/[\u0600-\u06FF]/.test(String(out.skill || ''))) out.skill = arSkillName(out.skill);
+    if (/[A-Za-z]/.test(String(out.detail || ''))) {
+      out.detail = canonChange === 'Lost' || canonChange === 'Sealed'
+        ? 'احترقت تحت الضغط؛ يبقى أثرها في الجسد والذاكرة.'
+        : canonChange === 'Fused' ? 'اندمجت قدرتان في جوابٍ واحدٍ يحمل مزيجهما.'
+        : canonChange === 'Gained' ? 'قدرةٌ جديدة تيقّظت بفعل ما جرى في هذا الفصل.'
+        : 'صقلها هذا الفصل فازدادت حدّةً واتساعًا.';
+    }
+    return out;
+  });
+  res.state.skillHistory = hist;
+  res.skillChanges = hist.filter(e => e && e.chapter === ch);
+}
+function arSkillKindLabel(kind) {
+  return ({ Signature: 'توقيعية', Evolved: 'متطوّرة', Latent: 'كامنة', Borrowed: 'مستعارة', Story: 'حكائية' })[kind] || 'كامنة';
 }
 
 function arDemoTurn(res, ctx) {
@@ -5649,6 +5997,29 @@ function arDemoTurn(res, ctx) {
     }
   }
 
+  // 4d: canon edge — the lead has reached the last real chapter of an unfinished work.
+  const arProg = typeof loreProgress === 'function' ? loreProgress(lore) : null;
+  if (arProg && arProg.status !== 'completed' && arProg.latest && ch === arProg.latest) {
+    res.narrative += '\n\n' + `في ${loc} وقف ${lead} عند آخر صفحةٍ نُشرت من ${lore.world.name} — ${arProg.label} — ثم انقطع الحبر في منتصف الطريق، كأن الحكاية لا تزال تُكتب في مكانٍ أبعد خلف المطر. الآن، حكاية ${lore.world.name} لم تكتمل بعد. لكنّ ذلك لم يوقف أحدًا في هذه المدينة قط؛ وضع ${lead} قدمه على الصفحة التي لم تُكتب بعد ومضى.`;
+  }
+
+  // 4d: Ending Saga (Arabic) — SETUP -> RECKONING -> FINALE with an earned epilogue.
+  let arEnding = { requested: false, done: false, stage: 0, reason: '' };
+  const arEndPlan = typeof endingPlan === 'function' ? endingPlan(room) : null;
+  if (arEndPlan) {
+    const arReason = (room.ending && room.ending.reason) || 'أن تنتهي الحكاية بشروط البطل نفسه.';
+    if (arEndPlan.phase === 'finale') {
+      res.narrative += '\n\n' + `أُغلق الباب الأخير خلف ${lead} ولم يُفتح ثانية. سقط ${antag}، وأُقفل الدفتر الذي كان يكتب ليالي هذه المدينة معه. وقف ${protag} فوق حطام النص القديم، ولأول مرة لم يعرف كيف تبدأ الجملة التالية. أما ${lead} فكان يعرف؛ كان يعرف دائمًا. انتهت الحرب، ويمكن للرواية الأصلية أن تحتفظ بنهايتها، فهذه النهاية استُحقّت.` + '\n\n' + `خرج ${lead} من ${loc} إلى أول صباحٍ صادقٍ رأته ${lore.world.name} منذ سنوات. لم تكن الخاتمة تاجًا ولا تمثالًا — كانت شارعًا سيستيقظ غدًا بلا نصٍّ لأحدٍ سوى نصّه هو. وما سيأتي بعدها سيكتبه من عاشوه. الحكاية اكتملت.`;
+      arEnding = { requested: true, done: true, stage: 2, reason: arReason };
+    } else if (arEndPlan.phase === 'reckoning') {
+      res.narrative += '\n\n' + `توقّف ${antag} عن الارتجال. كل حليفٍ صنعه ${lead} في ${lore.world.name} يُختبر دفعةً واحدة، والنص القديم — ما بقي منه — ينحني نحو اصطدامٍ أخير. عدّ ${lead} القطع على الرقعة وفهم أن هذه هي الحساب: فصلٌ واحد آخر، وبعدها لن تبقى رقعةٌ يُتقاتل عليها.`;
+      arEnding = { requested: true, done: false, stage: arEndPlan.stage, reason: arReason };
+    } else {
+      res.narrative += '\n\n' + `${lead} اتخذ القرار الذي كانت المدينة كلها تدور حوله: هذه الحكاية ستنتهي بشروط البطل، لا بشروط النص. أحسّ ${antag} بالرقعة تميل وبدأ يتحرك. التالي هو الحساب، ثم الخاتمة.`;
+      arEnding = { requested: true, done: false, stage: arEndPlan.stage, reason: arReason };
+    }
+  }
+
   function killName() { return roster.some(m => m.status === 'Dead'); }
   res.worldPulse = (res.worldPulse || []).map((p, i) => ({
     faction: p.faction,
@@ -5715,6 +6086,8 @@ function arDemoTurn(res, ctx) {
     res.memory.threadsResolved = ch > 1 ? ['الغارة على مستودع البريد — أُجيب عنها في الشوارع.'] : [];
     res.memory.leadDrive = ch === 1 ? `معرفة من صاغ الأثر الذي يحمل اسم ${lead} قبل أن يستعمله ${antag}.` : `البقاء خطوةً قبل ${antag} و${protag} بينما يتمزّق النص.`;
   }
+  arLocalizeSkillState(res, ch);
+  res.ending = arEnding;
   return res;
 }
 
@@ -6681,6 +7054,15 @@ function buildCanonLore(seed, work) {
   } else {
     result.romance = { enabled: false, loveInterest: '', loveInterestRole: '', canonAttachment: '', canonPartner: '', whyTheyFall: '', firstSpark: '' };
   }
+  // 4d: chosen start position resolves to its exact chapter number and anchors the opening.
+  if (typeof resolveStartPoint === 'function') {
+    result.startPoint = resolveStartPoint(seed, null, seed && seed.startPosition);
+    result.startChapter = result.startPoint.chapter;
+    if (result.startPoint.point !== 'beginning') {
+      result.nativeIntegration.startingPosition = 'Opens at Chapter ' + result.startPoint.chapter + ' (' + result.startPoint.label + ') — ' + result.nativeIntegration.startingPosition;
+      result.canonAnchor = 'Canon entry point: ' + result.startPoint.label + '. ' + result.canonAnchor;
+    }
+  }
   return result;
 }
 
@@ -6703,6 +7085,549 @@ function canonTimes(work, fallback) {
   return (work && work.times && work.times.length) ? work.times : fallback;
 }
 
+
+/* ──────────────────────────────────────────────────────────────
+   4d. Story engine upgrades - canon progress, story-driven evolving skills,
+   infinite chapter flow and the cool Ending Saga.
+
+   · CANON_PROGRESS: as-of snapshot of the latest released chapter / build of
+     each registry work. Used for the start-point picker (Beginning / Middle /
+     End with exact chapter numbers) and for the "not completed yet" notice.
+     Webtoon / manga / game numbers are as of 2026-12-22. Open-ended shared
+     universes (Batman, Spider-Man) count the latest main ongoing issue.
+   · Skills: state.skills is the live set (growth, fusions, new abilities).
+     state.skillHistory is the append-only ledger. No fixed kit - every
+     chapter may evolve, fuse, lose or gain abilities.
+   · Ending Saga: room.endingRequested drives a 3-chapter build-up + finale
+     finale arc (ENDGAME -> RECKONING -> FINALE) + epilogue lock.
+   ────────────────────────────────────────────────────────────── */
+
+const STORY_PROGRESS_AS_OF = 'Dec 22, 2026';
+const CANON_PROGRESS = {
+  'Viral Hit': { status: 'completed', latest: 222, mainEnd: 218, label: 'Final chapter (Ch 222, incl. side stories 219-222)', short: '222 chapters' },
+  'Solo Leveling': { status: 'completed', latest: 200, mainEnd: 179, label: 'Final chapter (Side Story 21, Ch 200; main story ends Ch 179)', short: '200 chapters (179 main + 21 side stories)' },
+  'Tower of God': { status: 'hiatus', latest: 652, mainEnd: 652, label: 'Season 3 Ep. 235 (Webtoon Ch 652, Feb 23, 2025) - Season 3 finale; Season 4 not yet scheduled', short: '652 episodes (S3 ended Ep. 235)' },
+  "Omniscient Reader's Viewpoint": { status: 'ongoing', latest: 318, mainEnd: null, label: 'Webtoon Chapter 318 (Dec 2026) - Season 2 resumed Nov 24, 2026. Web novel main story is complete at Ch 551', short: '318 webtoon chapters (novel: 551 complete)' },
+  'Lookism': { status: 'ongoing', latest: 639, mainEnd: null, label: 'Chapter 639 (Dec 2026)', short: '639 chapters' },
+  'The God of High School': { status: 'completed', latest: 569, mainEnd: 569, label: 'Final chapter (Ch 569)', short: '569 chapters' },
+  'Naruto': { status: 'completed', latest: 700, mainEnd: 700, label: 'Final chapter (Ch 700)', short: '700 chapters' },
+  'One Piece': { status: 'ongoing', latest: 1202, mainEnd: null, label: 'Chapter 1202 (Dec 20, 2026) - next chapter scheduled Jan 4, 2027', short: '1202 chapters' },
+  'Jujutsu Kaisen': { status: 'completed', latest: 271, mainEnd: 271, label: 'Final chapter (Ch 271, Sep 30, 2024)', short: '271 chapters' },
+  'Demon Slayer': { status: 'completed', latest: 205, mainEnd: 205, label: 'Final chapter (Ch 205)', short: '205 chapters' },
+  'Attack on Titan': { status: 'completed', latest: 139, mainEnd: 139, label: 'Final chapter (Ch 139)', short: '139 chapters' },
+  'My Hero Academia': { status: 'completed', latest: 430, mainEnd: 430, label: 'Final chapter (Ch 430)', short: '430 chapters' },
+  'Bleach': { status: 'completed', latest: 686, mainEnd: 686, label: 'Final chapter (Ch 686)', short: '686 chapters' },
+  'Chainsaw Man': { status: 'completed', latest: 232, mainEnd: 232, label: 'Final chapter (Ch 232, Mar 25, 2026) - Part 2 ended', short: '232 chapters' },
+  'Hunter x Hunter': { status: 'hiatus', latest: 420, mainEnd: null, label: 'Chapter 420 (Sep 7, 2026) - on hiatus, next chapter undated', short: '420 chapters' },
+  'Dragon Ball Z': { status: 'completed', latest: 325, mainEnd: 325, label: 'Final chapter (Dragon Ball Ch 519; Dragon Ball Z covers Ch 325 in the 325-chapter run)', short: '325 chapters (DBZ run)' },
+  'Dragon Ball Super': { status: 'hiatus', latest: 104, mainEnd: null, label: 'Chapter 104 (Feb 2025) - on hiatus, no return date as of Dec 2026', short: '104 chapters' },
+  'One Punch Man': { status: 'ongoing', latest: 291, mainEnd: null, label: 'Chapter 291 (Dec 17, 2026; English release lags at Ch 246 because of volume numbering)', short: '291 chapters' },
+  'Genshin Impact': { status: 'ongoing', latest: 7, mainEnd: null, label: 'Version 7.3 (Dec 16, 2026) - Archon Quest Chapter VII, Act VIII "The World She Loves" (Teyvat Chapter finale)', short: 'Version 7.3 (Archon Quest Ch VII, Act VIII)' },
+  'Honkai: Star Rail': { status: 'ongoing', latest: 4, mainEnd: null, label: 'Version 4.7 (Nov 11, 2026) - Trailblaze Mission "Planarcadia - Now, Lay Laughter to All Stars"; Version 4.8 lands Dec 23, 2026', short: 'Version 4.7 (next: 4.8, Dec 23, 2026)' },
+  'Elden Ring': { status: 'completed', latest: 2, mainEnd: 2, label: 'Shadow of the Erdtree (2024) is the latest story release - base game + expansion complete', short: 'Base game + Shadow of the Erdtree' },
+  'Cyberpunk 2077': { status: 'completed', latest: 2, mainEnd: 2, label: 'Base game + Phantom Liberty (2023) content complete (multiplayer Project Orion in development)', short: 'Base game + Phantom Liberty' },
+  'Batman': { status: 'ongoing', latest: 163, mainEnd: null, label: 'Ongoing DC continuity - Batman #163 (Hush 2 finale, May 2026) is the latest milestone issue; no final chapter exists', short: 'Ongoing - latest milestone Batman #163' },
+  'Spider-Man': { status: 'ongoing', latest: 1005, mainEnd: null, label: 'Ongoing Marvel continuity - The Amazing Spider-Man #1005 (Dec 9, 2026); no final chapter exists', short: 'Ongoing - Amazing Spider-Man #1005' },
+  'Invincible': { status: 'completed', latest: 144, mainEnd: 144, label: 'Final issue (#144, Feb 14, 2018)', short: '144 issues' }
+};
+
+/* Normalize a work title to the CANON_PROGRESS key through findCanonWork, with a couple of extra aliases. */
+function canonProgressKey(worldName) {
+  const w = (typeof findCanonWork === 'function') ? findCanonWork(worldName) : null;
+  if (w && CANON_PROGRESS[w.name]) return w.name;
+  const k = canonWorldKey(worldName || '');
+  if (!k) return '';
+  for (const key of Object.keys(CANON_PROGRESS)) {
+    if (canonWorldKey(key) === k) return key;
+  }
+  return '';
+}
+function canonProgressFor(worldName) {
+  const key = canonProgressKey(worldName);
+  if (!key) return null;
+  const p = CANON_PROGRESS[key];
+  return Object.assign({ known: true, key: key, asOf: STORY_PROGRESS_AS_OF, total: p.status === 'completed' ? p.latest : null }, p);
+}
+
+/* Progress from a lore record: canonical registry first, model-reported progress second. */
+function loreProgress(lore) {
+  const w = (lore && lore.world) || {};
+  const p = canonProgressFor(w.name);
+  if (p) return p;
+  const cp = lore && lore.canonProgress && typeof lore.canonProgress === 'object' ? lore.canonProgress : null;
+  if (cp && Number.isFinite(asNumber(cp.latestChapter, NaN)) && asNumber(cp.latestChapter, 0) > 0) {
+    const status = ['completed', 'hiatus', 'ongoing'].includes(String(cp.status || '').toLowerCase()) ? String(cp.status || '').toLowerCase() : 'ongoing';
+    return {
+      known: true, key: '', asOf: STORY_PROGRESS_AS_OF, status: status,
+      latest: Math.max(1, Math.round(asNumber(cp.latestChapter, 1))), mainEnd: null,
+      label: asText(cp.latestLabel, '').trim() || ('Latest released chapter / part: ' + Math.round(asNumber(cp.latestChapter, 1))),
+      short: asText(cp.latestLabel, '').trim() || ('Chapter ' + Math.round(asNumber(cp.latestChapter, 1))),
+      total: status === 'completed' ? Math.max(1, Math.round(asNumber(cp.latestChapter, 1))) : null
+    };
+  }
+  return null;
+}
+
+function startPointChapter(point, progress) {
+  const latest = progress ? Math.max(1, Math.round(asNumber(progress.latest, 1))) : 0;
+  if (!progress) return point === 'beginning' ? 1 : (point === 'middle' ? 2 : 3);
+  if (latest <= 1) return 1;
+  if (point === 'beginning') return 1;
+  if (point === 'middle') return Math.max(2, Math.min(latest - 1, Math.round(latest / 2)));
+  return latest;
+}
+
+/* Three start points with the exact chapter number for the chosen world. */
+function startPointOptions(worldName, lore) {
+  const p = lore ? loreProgress(lore) : canonProgressFor(worldName);
+  const workName = (lore && lore.world && lore.world.name) || (typeof findCanonWork === 'function' && findCanonWork(worldName) ? findCanonWork(worldName).name : String(worldName || '').trim());
+  const known = !!p;
+  const isVer = /version/i.test(String(p && p.label || ''));
+  const unitEn = isVer ? 'Version' : 'Chapter';
+  const unitAr = isVer ? 'الإصدار' : 'الفصل';
+  const defs = [
+    ['beginning', 'Beginning', 'البداية'],
+    ['middle', 'Middle', 'المنتصف'],
+    ['end', 'End', 'النهاية']
+  ];
+  return defs.map(([id, name, nameAr]) => {
+    const ch = startPointChapter(id, p);
+    const label = name + ' - ' + unitEn + ' ' + ch;
+    const labelAr = nameAr + ' - ' + unitAr + ' ' + ch;
+    let detail, detailAr;
+    if (known) {
+      if (id === 'beginning') {
+        detail = 'Chapter 1. The canon cast meets your lead from page one.';
+        detailAr = 'الفصل 1. يلتقي طاقم العمل الأصلي ببطلِك من الصفحة الأولى.';
+      } else if (id === 'middle') {
+        detail = 'Chapter ' + ch + '. The original plot is halfway through; your lead has a track record and the main conflict is already moving.';
+        detailAr = 'الفصل ' + ch + '. الحبكة الأصلية في منتصف الطريق؛ لبطلِك سجلّ معروف والصراع الرئيسي يتحرك أصلًا.';
+      } else if (p.status === 'completed') {
+        detail = 'Chapter ' + ch + '. Jump in at the final chapter and live past the ending.';
+        detailAr = 'الفصل ' + ch + '. ادخل عند الفصل الأخير وعِش ما بعد النهاية.';
+      } else {
+        detail = 'Chapter ' + ch + '. Catch up to the real latest ' + unitEn.toLowerCase() + ' and continue past it into imagined canon.';
+        detailAr = 'الفصل ' + ch + '. الحق بأحدث ' + unitAr + ' حقيقي منشور ثم تابع بعده إلى كانون متخيَّل.';
+      }
+    } else if (id === 'end') {
+      detail = 'Chapter ' + ch + '. The edge of our imagination - continue into unwritten chapters.';
+      detailAr = 'الفصل ' + ch + '. حافة الخيال — تابع إلى فصولٍ لم تُكتب بعد.';
+    } else {
+      detail = 'Chapter ' + ch + '.';
+      detailAr = 'الفصل ' + ch + '.';
+    }
+    return { id: id, name: name, nameAr: nameAr, known: known, chapter: ch, label: label, labelAr: labelAr, unitEn: unitEn, unitAr: unitAr, detail: detail, detailAr: detailAr };
+  });
+}
+
+/* Resolve the chosen start point to the chapter the room opens on. */
+function resolveStartPoint(seed, lore, requested) {
+  const p = lore ? loreProgress(lore) : canonProgressFor(seed && seed.world);
+  const workName = (lore && lore.world && lore.world.name) || (seed && seed.world) || '';
+  const point = ['beginning', 'middle', 'end'].includes(String(requested || '').trim()) ? String(requested).trim() : 'beginning';
+  const opts = startPointOptions(workName, lore || null);
+  const chosen = opts.find(o => o.id === point) || opts[0];
+  return {
+    point: chosen.id, chapter: chosen.chapter, label: chosen.label, labelAr: chosen.labelAr || chosen.label,
+    requestedChapter: chosen.chapter, known: !!p, status: p ? p.status : 'unknown',
+    latest: p ? p.latest : null, asOf: p ? p.asOf : STORY_PROGRESS_AS_OF,
+    progressLabel: p ? p.label : ''
+  };
+}
+
+/* Human progress line + the "not completed yet" notice once the lead reaches the real edge of canon. */
+function progressStatusLabel(status) {
+  if (status === 'completed') return uiText('Completed work', 'عمل مكتمل');
+  if (status === 'hiatus') return uiText('On hiatus', 'في توقف مؤقت');
+  if (status === 'ongoing') return uiText('Ongoing', 'مستمر');
+  return uiText('Unwritten edge', 'حافة الحكاية');
+}
+/* Localize the snapshot date ("Dec 22, 2026" -> "22 ديسمبر 2026") so RTL panels stay Arabic. */
+function canonDateText(s) {
+  const str = String(s || '').trim();
+  if (!isAr()) return str;
+  const months = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
+  const m = str.match(/^([A-Za-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})$/);
+  if (!m) {
+    const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return Number(iso[3]) + ' ' + (months[['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(iso[2])]] || '') + ' ' + iso[1];
+    return str;
+  }
+  return Number(m[2]) + ' ' + (months[m[1].slice(0, 1).toUpperCase() + m[1].slice(1).toLowerCase()] || m[1]) + ' ' + m[3];
+}
+function canonEdgeNotice(room) {
+  const p = room ? loreProgress(room.lore) : null;
+  if (!p || p.status === 'completed') return '';
+  const ch = Math.max(0, Math.round(asNumber(room.chapter, 0)));
+  if (ch < p.latest) return '';
+  const left = Math.max(0, p.latest - ch);
+  if (left > 0) return '';
+  // At / past the latest real release: keep going and say it plainly.
+  return ch === p.latest ? 'edge' : 'beyond';
+}
+function canonNoticeText(room) {
+  const p = loreProgress(room.lore);
+  if (!p || p.status === 'completed') return '';
+  const keyName = p.key || (room.lore && room.lore.world && room.lore.world.name) || 'this world';
+  const isVer = /version/i.test(String(p.label || ''));
+  const unitEn = isVer ? 'version' : 'chapter';
+  const unitAr = isVer ? 'إصدار' : 'فصل';
+  const unitCap = isVer ? 'Version' : 'Chapter';
+  const ch = Math.max(0, Math.round(asNumber(room.chapter, 0)));
+  if (ch < p.latest) return '';
+  if (ch === p.latest) {
+    return uiText(
+      'Right now, the story is not completed yet. You have reached the latest real ' + unitEn + ' of ' + keyName + ' (' + unitCap + ' ' + p.latest + '). Everything from here on is our own imagination continuing past canon.',
+      'في الوقت الحالي، القصة لم تكتمل بعد. وصلت إلى آخر ' + unitAr + ' حقيقي منشور من ' + keyName + ' (' + (isVer ? 'الإصدار ' : 'الفصل ') + p.latest + '). كل ما يلي من هنا هو من خيالنا نكمل به ما بعد الكانون.'
+    );
+  }
+  return uiText(
+    'Right now, the story is not completed yet. You are past the latest real ' + unitEn + ' of ' + keyName + ' (' + unitCap + ' ' + p.latest + ') - this arc continues from our own imagination.',
+    'في الوقت الحالي، القصة لم تكتمل بعد. تجاوزت آخر ' + unitAr + ' حقيقي منشور من ' + keyName + ' (' + (isVer ? 'الإصدار ' : 'الفصل ') + p.latest + ') - هذا القوس يكمل من خيالنا.'
+  );
+}
+
+/* ── Evolvable skill system ─────────────────────────────────────────────── */
+
+const SKILL_KINDS = ['Signature', 'Evolved', 'Latent', 'Borrowed', 'Story'];
+const SKILL_TIERS = ['S', 'A', 'B', 'C'];
+function normalizeSkillKind(k) {
+  const s = String(k || '').trim();
+  return SKILL_KINDS.find(x => x.toLowerCase() === s.toLowerCase()) || 'Signature';
+}
+function inferSkillTier(effect) {
+  const s = String(effect || '');
+  if (/ultimate|peak|awakened|fully mastered|transcend|final form|maximum|complete mastery/i.test(s)) return 'S';
+  if (/master|evolved|advanced|refin|dual|amplif|seamless|precise|perfect/i.test(s)) return 'A';
+  if (/partial|rough|unstable|instinct|latent|newly|barely|flicker|raw/i.test(s)) return 'C';
+  return 'B';
+}
+function normalizeSkillTier(t, effect) {
+  const s = String(t || '').trim().toUpperCase();
+  if (SKILL_TIERS.includes(s)) return s;
+  return inferSkillTier(effect);
+}
+function normalizeSkillItem(raw, chapter, fallbackKind) {
+  if (!raw) return null;
+  if (typeof raw === 'string') {
+    const nm = raw.replace(/\s+/g, ' ').trim();
+    if (!nm) return null;
+    return { name: truncate(nm, 70), kind: normalizeSkillKind(fallbackKind), tier: 'B', effect: '', note: '', chapter: Math.max(0, Math.round(asNumber(chapter, 0))) };
+  }
+  if (typeof raw !== 'object') return null;
+  const name = truncate(asText(raw.name || raw.ability || raw.skill, '').replace(/\s+/g, ' ').trim(), 70);
+  if (!name) return null;
+  const effect = truncate(asText(raw.effect || raw.adaptedEffect || raw.detail || raw.description, '').trim(), 260);
+  return {
+    name: name,
+    kind: normalizeSkillKind(raw.kind || fallbackKind),
+    tier: normalizeSkillTier(raw.tier, effect),
+    effect: effect,
+    note: truncate(asText(raw.note || raw.limitation || '', '').trim(), 200),
+    chapter: Math.max(0, Math.round(asNumber(raw.chapter, chapter)))
+  };
+}
+/* Seed skills from lore powerScaling + signatureAbilities. */
+function skillsFromLore(lore) {
+  const ni = (lore && lore.nativeIntegration) || {};
+  const src = asArray(ni.powerScaling).length ? asArray(ni.powerScaling) : asArray(lore && lore.character && lore.character.signatureAbilities);
+  const out = [];
+  src.forEach((x, i) => {
+    const it = normalizeSkillItem(x, 0, i === 0 ? 'Signature' : 'Signature');
+    if (it && !out.some(o => normName(o.name) === normName(it.name))) out.push(it);
+  });
+  if (!out.length) out.push({ name: 'Unrefined instinct', kind: 'Signature', tier: 'C', effect: 'Reads a room before it breaks.', note: 'Awakened by pressure.', chapter: 0 });
+  return out.slice(0, 16);
+}
+function skillsOf(state, lore) {
+  const st = state || {};
+  if (asArray(st.skills).length) {
+    return asArray(st.skills).map(x => normalizeSkillItem(x, 0)).filter(Boolean).slice(0, 24);
+  }
+  const sc = asArray(st.powerScaling).length ? asArray(st.powerScaling) : asArray(lore && lore.nativeIntegration && lore.nativeIntegration.powerScaling);
+  const out = [];
+  sc.forEach(x => { const it = normalizeSkillItem(x, 0); if (it && !out.some(o => normName(o.name) === normName(it.name))) out.push(it); });
+  return out.length ? out.slice(0, 24) : skillsFromLore(lore || {});
+}
+
+/* Merge a chapter's skill output into the live skill set + append-only history.
+   Accepts r.skills (preferred), r.powerScaling (legacy), and r.skillChanges
+   ([{skill, change: Gained|Evolved|Fused|Lost|Sealed|Revised, detail}]). */
+function evolveSkills(prevState, r, ch, lore) {
+  const prev = skillsOf(prevState, lore);
+  const prevHistory = asArray(prevState && prevState.skillHistory).filter(x => x && typeof x === 'object').map(x => ({ chapter: Math.max(0, Math.round(asNumber(x.chapter, 0))), change: String(x.change || 'Changed'), skill: String(x.skill || ''), detail: asText(x.detail, '') })).slice(-40);
+  const skills = prev.map(s => Object.assign({}, s));
+  const events = [];
+  // Model schema nests the live kit under state.skills; accept top-level r.skills / r.powerScaling too.
+  const stateSkills = r && r.state && Array.isArray(r.state.skills) && r.state.skills.length ? r.state.skills : null;
+  const rawSkills = stateSkills || (Array.isArray(r && r.skills) && r.skills.length ? r.skills : (asArray(r && r.powerScaling).length ? asArray(r.powerScaling) : []));
+  const explicit = !!(stateSkills || (Array.isArray(r && r.skills) && r.skills.length > 0));
+
+  const upsert = (item, change) => {
+    const idx = skills.findIndex(s => normName(s.name) === normName(item.name));
+    if (idx >= 0) {
+      const old = skills[idx];
+      const merged = Object.assign({}, old, item, { chapter: old.chapter || item.chapter || ch });
+      const changed = merged.effect !== old.effect || merged.tier !== old.tier || merged.kind !== old.kind || merged.note !== old.note;
+      if (changed) {
+        skills[idx] = merged;
+        events.push({ chapter: ch, change: 'Evolved', skill: merged.name, detail: (old.tier !== merged.tier ? old.tier + ' -> ' + merged.tier + ' tier. ' : '') + truncate(merged.effect || merged.note || 'Sharpened by the chapter.', 200) });
+      }
+    } else {
+      skills.push(Object.assign({}, item, { chapter: item.chapter || ch }));
+      events.push({ chapter: ch, change: 'Gained', skill: item.name, detail: truncate(item.effect || item.note || 'Learned in the heat of the story.', 200) });
+    }
+  };
+
+  if (rawSkills.length) {
+    const incoming = [];
+    rawSkills.forEach(x => { const it = normalizeSkillItem(x, ch); if (it && !incoming.some(o => normName(o.name) === normName(it.name))) incoming.push(it); });
+    // Skills that dropped out of an explicit roster are archived.
+    if (explicit) {
+      const incNames = new Set(incoming.map(i => normName(i.name)));
+      for (let i = skills.length - 1; i >= 0; i--) {
+        if (!incNames.has(normName(skills[i].name))) {
+          const gone = skills.splice(i, 1)[0];
+          events.push({ chapter: ch, change: 'Lost', skill: gone.name, detail: 'Faded from the lead\'s active kit as the story turned.' });
+        }
+      }
+    }
+    incoming.forEach(it => upsert(it, 'Gained'));
+  }
+
+  asArray(r && r.skillChanges).forEach(c => {
+    if (!c || typeof c !== 'object') return;
+    const nm = truncate(asText(c.skill || c.name || '', '').replace(/\s+/g, ' ').trim(), 70);
+    if (!nm) return;
+    const detail = truncate(asText(c.detail || c.effect || c.note || '', '').trim(), 200);
+    const kind = normalizeSkillKind(c.kind || 'Evolved');
+    const tier = normalizeSkillTier(c.tier, detail || c.effect);
+    const chg = String(c.change || 'Revised').trim().toLowerCase();
+    const idx = skills.findIndex(s => normName(s.name) === normName(nm));
+    if (chg === 'lost' || chg === 'sealed' || chg === 'removed') {
+      if (idx >= 0) {
+        const gone = skills.splice(idx, 1)[0];
+        events.push({ chapter: ch, change: chg === 'sealed' ? 'Sealed' : 'Lost', skill: gone.name, detail: detail || 'The lead can no longer call on it.' });
+      }
+      return;
+    }
+    if (chg === 'gained' || chg === 'learned' || chg === 'awakened' || chg === 'fusion' || chg === 'fused') {
+      const it = { name: nm, kind: chg === 'gained' || chg === 'learned' ? kind : 'Evolved', tier: tier, effect: detail || 'A new edge forged by the story.', note: truncate(asText(c.note || c.limitation || '', '').trim(), 200), chapter: ch };
+      if (idx >= 0) { const old = skills[idx]; skills[idx] = Object.assign({}, old, it, { chapter: old.chapter || ch }); events.push({ chapter: ch, change: 'Evolved', skill: nm, detail: detail || 'Transformed under pressure.' }); }
+      else { skills.push(it); events.push({ chapter: ch, change: 'Gained', skill: nm, detail: it.effect }); }
+      return;
+    }
+    // evolved / revised / changed / upgraded
+    if (idx >= 0) {
+      const old = skills[idx];
+      const next = Object.assign({}, old, { kind: kind, tier: tier, effect: detail || old.effect, note: truncate(asText(c.note || c.limitation || old.note || '', '').trim(), 200), chapter: old.chapter || ch });
+      const changed = next.tier !== old.tier || next.effect !== old.effect || next.kind !== old.kind || next.note !== old.note;
+      if (changed) {
+        skills[idx] = next;
+        events.push({ chapter: ch, change: 'Evolved', skill: nm, detail: (old.tier !== next.tier ? old.tier + ' -> ' + next.tier + ' tier. ' : '') + truncate(next.effect || '', 180) });
+      }
+    } else {
+      const it = { name: nm, kind: kind, tier: tier, effect: detail || 'A new edge forged by the story.', note: '', chapter: ch };
+      skills.push(it);
+      events.push({ chapter: ch, change: 'Gained', skill: nm, detail: it.effect });
+    }
+  });
+
+  // De-dupe + caps.
+  const seen = new Set(); const capped = [];
+  for (let i = skills.length - 1; i >= 0 && capped.length < 24; i--) {
+    const k = normName(skills[i].name); if (!k || seen.has(k)) continue; seen.add(k); capped.unshift(skills[i]);
+  }
+  const nextHistory = prevHistory.concat(events).slice(-40);
+  const log = {
+    chapter: ch,
+    gained: events.filter(e => e.change === 'Gained').map(e => e.skill),
+    evolved: events.filter(e => e.change === 'Evolved').map(e => e.skill),
+    lost: events.filter(e => e.change === 'Lost' || e.change === 'Sealed').map(e => e.skill)
+  };
+  return { skills: capped, skillHistory: nextHistory, log: log, changed: events.length > 0 };
+}
+
+/* Demo-Engine skill evolution: deterministic, chapter-driven, never the same kit twice. */
+const SKILL_VERBS = ['Fracture Step', 'Read the Room', 'Iron Pulse', 'Counter-Thread', 'Ghost Angle', 'Blood Ledger', 'Static Bloom', 'Second Shadow', 'Tempo Break', 'Hollow Guard'];
+const SKILL_NOUNS = ['Strike', 'Sense', 'Guard', 'Surge', 'Download', 'Instinct', 'Cadence', 'Trace', 'Verdict', 'Rush'];
+const SKILL_KIND_CYCLE = ['Evolved', 'Latent', 'Borrowed', 'Story'];
+function demoSkillName(seedKey, pool) {
+  const h = hashStr('skill|' + seedKey);
+  for (let i = 0; i < 40; i++) {
+    const a = SKILL_VERBS[(h + i * 7) % SKILL_VERBS.length];
+    const b = SKILL_NOUNS[(h + i * 13) % SKILL_NOUNS.length];
+    const nm = (i < 20 ? a + ' - ' + b : a + ' ' + b);
+    if (!pool.some(s => normName(s.name) === normName(nm))) return nm;
+  }
+  return 'Unnamed Edge ' + (pool.length + 1);
+}
+function demoEvolveSkills(prevState, ch, seed, lore, actionLabel) {
+  const skills = skillsOf(prevState, lore).map(s => Object.assign({}, s));
+  const prevHistory = asArray(prevState && prevState.skillHistory);
+  const events = [];
+  const rng = mulberry32(hashStr(seed + '|skills|' + ch));
+  const aggressive = /\b(kill|fight|strike|attack|punch|shoot|stab|charge|break|smash|execute)\b/i.test(String(actionLabel || ''));
+  const cautious = /\b(talk|ask|negotiate|watch|listen|hide|study|read|investigate|plan|wait)\b/i.test(String(actionLabel || ''));
+
+  // 1. First chapter: add a native latent skill so the kit is alive from the start.
+  if (ch === 1 && skills.length) {
+    const nm = demoSkillName(seed + '|1', skills);
+    const tier = 'C';
+    skills.push({ name: nm, kind: 'Latent', tier: tier, effect: 'Flickers awake under ' + (aggressive ? 'combat pressure' : cautious ? 'close observation' : 'the weight of the moment') + '; raw and unstable, but it answers when called.', note: 'Awakens further with use.', chapter: ch });
+    events.push({ chapter: ch, change: 'Gained', skill: nm, detail: 'A latent instinct wakes up in the lead\'s body.' });
+  }
+
+  // 2. Every chapter has a real chance to evolve a skill; every 3rd chapter is a guarantee.
+  const evolveOne = () => {
+    if (!skills.length) return;
+    const order = skills.map((s, i) => ({ s, i })).sort((a, b) => (SKILL_TIERS.indexOf(a.s.tier) - SKILL_TIERS.indexOf(b.s.tier)) || a.i - b.i);
+    const pick = order[Math.floor(rng() * Math.min(order.length, 2))] || order[0];
+    const s = pick.s;
+    const cur = SKILL_TIERS.indexOf(s.tier);
+    let nextTier = s.tier;
+    if (cur > 0) nextTier = SKILL_TIERS[cur - 1];
+    const styleBit = aggressive ? 'now lands on a half-beat the enemy cannot read' : cautious ? 'now reads intent before the first word is spoken' : 'now holds steadier the longer the odds stack up';
+    const eff = (s.effect ? s.effect.replace(/\s*-\s*sharper each chapter.*$/i, '') + '. ' : '') + 'Sharper each chapter: ' + styleBit + '.';
+    const next = Object.assign({}, s, { kind: s.kind === 'Signature' ? 'Evolved' : s.kind, tier: nextTier, effect: truncate(eff, 240), chapter: s.chapter || ch });
+    skills[pick.i] = next;
+    events.push({ chapter: ch, change: 'Evolved', skill: next.name, detail: (s.tier !== nextTier ? s.tier + ' -> ' + nextTier + ' tier. ' : '') + 'Sharpened by chapter ' + ch + '.' });
+  };
+  if (ch === 1) evolveOne();
+  else if (ch % 3 === 0 || rng() < 0.72) evolveOne();
+
+  // 3. New skills: every 2nd chapter guaranteed, otherwise roll.
+  const addNew = () => {
+    const nm = demoSkillName(seed + '|' + ch + '|' + skills.length, skills);
+    const kind = SKILL_KIND_CYCLE[(ch + skills.length) % SKILL_KIND_CYCLE.length];
+    const tier = skills.length >= 6 ? 'C' : (rng() < 0.35 ? 'A' : 'B');
+    const effect = kind === 'Borrowed'
+      ? 'Borrowed from a canon figure or world mechanic in ' + ((lore.world && lore.world.name) || 'this world') + '; a pale copy for now, but it grows into something of its own.'
+      : kind === 'Story'
+        ? 'Born from the consequences of chapter ' + ch + ': the lead turns a wound from this arc into a weapon no one else can use.'
+        : kind === 'Latent'
+          ? 'A sleeping talent waking up mid-story; rough and unstable, but it breaks the ceiling of the old kit.'
+          : 'A new signature move adapted to the host world\'s power system - reaches further than the lead\'s starting kit.';
+    const it = { name: nm, kind: kind, tier: tier, effect: effect, note: 'Can evolve, fuse or be lost as the story turns.', chapter: ch };
+    skills.push(it);
+    events.push({ chapter: ch, change: 'Gained', skill: nm, detail: effect });
+  };
+  if (skills.length < 8 && (ch === 2 || ch % 2 === 0 || rng() < 0.35)) addNew();
+
+  // 4. Fusion on every 5th chapter (when enough skills exist) -> consumes two, adds one Evolved.
+  if (ch >= 5 && ch % 5 === 0 && skills.length >= 4) {
+    const a = skills.shift(), b = skills.shift();
+    const nm = demoSkillName(seed + '|fuse|' + ch, skills);
+    const tier = a && b && SKILL_TIERS.indexOf(a.tier) <= SKILL_TIERS.indexOf(b.tier) ? a.tier : ((a && a.tier) || 'B');
+    const it = { name: nm, kind: 'Evolved', tier: tier, effect: 'Fusion of ' + a.name + ' and ' + b.name + ': ' + (aggressive ? 'chained into one relentless sequence.' : cautious ? 'folded into a single predictive stance.' : 'merged into one answer that covers both blind spots.'), note: 'The old two are gone unless the story gives them back.', chapter: ch };
+    skills.push(it);
+    events.push({ chapter: ch, change: 'Fused', skill: nm, detail: 'Fusion of ' + a.name + ' and ' + b.name + '.' });
+  }
+
+  // 5. Loss on a mark/severe turn: the lead loses one skill under pressure.
+  if (ch >= 4 && ch % 4 === 0 && skills.length > 3) {
+    const idx = Math.floor(rng() * skills.length);
+    const gone = skills.splice(idx, 1)[0];
+    events.push({ chapter: ch, change: 'Lost', skill: gone.name, detail: 'Burnt out under pressure at chapter ' + ch + '; the lead carries the scar instead.' });
+  }
+
+  const seen = new Set(); const capped = [];
+  for (let i = skills.length - 1; i >= 0 && capped.length < 24; i--) { const k = normName(skills[i].name); if (!k || seen.has(k)) continue; seen.add(k); capped.unshift(skills[i]); }
+  return {
+    skills: capped,
+    skillHistory: prevHistory.concat(events).slice(-40),
+    log: events,
+    skillChanges: events
+  };
+}
+
+/* ── Infinite chapters + Ending Saga ────────────────────────────────────── */
+
+/* maxChapters: null = infinite. Chapters are just chapter numbers; stretch into
+   whole sagas when the lead takes a big leap (ascending chapter law). */
+function chapterScaleLabel(ch) {
+  const n = Math.max(1, Math.round(asNumber(ch, 1)));
+  return uiText('Chapter ' + n, 'الفصل ' + n);
+}
+function sagaTier(ch) {
+  const n = Math.max(1, Math.round(asNumber(ch, 1)));
+  if (n >= 500) return { id: 'myth', label: uiText('Mythic Saga', 'الملحمة الأسطورية') };
+  if (n >= 200) return { id: 'epoch', label: uiText('Epoch Saga', 'ملحمة العصر') };
+  if (n >= 100) return { id: 'era', label: uiText('Era Saga', 'ملحمة الحقبة') };
+  if (n >= 40) return { id: 'saga', label: uiText('Saga', 'ملحمة') };
+  return { id: 'arc', label: uiText('Story Arc', 'قوس قصصي') };
+}
+
+/* Ending flow: 3 staged chapters -> end. ENDGAME (setup) -> RECKONING (payoff setup) -> FINALE. */
+const ENDING_PHASES = ['setup', 'reckoning', 'finale'];
+function endingPlan(room) {
+  const e = room && room.ending;
+  if (!e || !e.requested || e.done) return null;
+  const stage = clamp(Math.round(asNumber(e.stage, 0)), 0, ENDING_PHASES.length - 1);
+  return { stage: stage, phase: ENDING_PHASES[stage], total: ENDING_PHASES.length, buildUp: Math.max(0, ENDING_PHASES.length - 1 - stage) };
+}
+function endingPhaseLabel(phase) {
+  if (phase === 'setup') return uiText('Ending Saga · Chapter 1 of 3 — The End Begins', 'ملحمة النهاية · الفصل 1 من 3 — البداية');
+  if (phase === 'reckoning') return uiText('Ending Saga · Chapter 2 of 3 — Reckoning', 'ملحمة النهاية · الفصل 2 من 3 — الحساب');
+  return uiText('Ending Saga · Chapter 3 of 3 — Finale', 'ملحمة النهاية · الفصل 3 من 3 — الخاتمة');
+}
+function requestStoryEnding(room) {
+  if (!room || !room.current) return false;
+  if (room.ending && room.ending.requested && !room.ending.done) return false;
+  room.ending = { requested: true, stage: 0, done: false, reason: String(room.ending && room.ending.reason || 'End the story on the lead\'s own terms.'), startedAt: Date.now(), endedChapter: null };
+  room.stagedAction = {
+    choiceId: null, label: uiText('End the story — bring this saga to a real, earned close', 'أنهِ القصة — امنح هذه الملحمة خاتمة حقيقية ومستحقة'),
+    detail: 'The Endgame arc starts: two build-up chapters (The End Begins / Reckoning) then a full Finale chapter and epilogue. Every open thread converges. No loose ends.',
+    intent: 'Calculated', risk: 'High', ending: true
+  };
+  if (typeof saveRoom === 'function') { try { saveRoom(room); } catch (e) { /* storage optional */ } }
+  return true;
+}
+function cancelStoryEnding(room) {
+  if (!room || !room.ending || room.ending.done) return;
+  room.ending = { requested: false, stage: 0, done: false, reason: '', endedChapter: null };
+  if (room.stagedAction && room.stagedAction.ending) room.stagedAction = null;
+  if (typeof saveRoom === 'function') { try { saveRoom(room); } catch (e) { /* storage optional */ } }
+}
+function endingDirective(room, nextChapter) {
+  const plan = endingPlan(room);
+  if (!plan) return '';
+  const lead = (room.lore && room.lore.character && room.lore.character.name) || 'the lead';
+  if (plan.phase === 'setup') {
+    return [
+      'ENDING SAGA - CHAPTER 1 OF 3 (SETUP). This chapter begins the end of the entire saga.',
+      'Do NOT end the story in this chapter. Start the Endgame: call in the debts, gather every surviving ally, name the final enemy or closing obstacle, and put ' + lead + ' on the road to the last confrontation.',
+      'Every open thread from the memory and chronicle must surface now as a concrete stake. Tone: quieter, heavier, nothing wasted.'
+    ].join(' ');
+  }
+  if (plan.phase === 'reckoning') {
+    return [
+      'ENDING SAGA - CHAPTER 2 OF 3 (RECKONING) - the last build-up chapter before the finale.',
+      'Do NOT end the story yet. Pay off at least one major open thread with a real sacrifice, betrayal or revelation. The final confrontation now has a place, a time and a cost.',
+      'Leave the story one step from its climax so the next chapter (the Finale) can land as a full, earned ending.'
+    ].join(' ');
+  }
+  return [
+    'ENDING SAGA - CHAPTER 3 OF 3 (THE FINALE). This chapter ENDS the story - write a complete, satisfying, earned ending with real closure.',
+    'Resolve the central conflict, settle the lead\'s core bond (romance / allies / rival), and pay off the open threads. Give the final scene weight and a cinematic, surprising-but-earned closing beat. Do not stop mid-fight, do not end on a cliffhanger, do not ask a question at the end.',
+    'After the main narrative, close with an epilogue paragraph showing what the world looks like after the lead\'s choice. Mood = Climax.'
+  ].join(' ');
+}
+
+/* ── Skill / start helpers shared by prompts and UI ──────────────────────── */
+function startPointChapterNote(room, nextChapter) {
+  const sp = room && room.startPoint;
+  if (!sp) return '';
+  const ch = Math.max(1, Math.round(asNumber(nextChapter, asNumber(room && room.chapter, 0) + 1)));
+  const point = sp.point === 'middle' ? 'middle of the story' : sp.point === 'end' ? 'near the end of the story' : 'the beginning';
+  if (sp.point !== 'beginning' && ch === sp.chapter) {
+    return 'This saga opens at the ' + point + ' of the host world\'s canon - STARTING AT CHAPTER ' + sp.chapter + ' of ' + ((room.lore && room.lore.world && room.lore.world.name) || 'the world') + ' (' + (sp.label || ('Chapter ' + sp.chapter)) + '). This chapter must already place the lead inside that point of the canon timeline - not the opening chapter. Do not retell the earlier canon; arrive in the middle of it.';
+  }
+  if (sp.point !== 'beginning' && ch > sp.chapter && ch <= sp.chapter + 2) {
+    return 'This saga opened at the ' + point + ' of canon (Chapter ' + sp.chapter + '). The story continues forward from that point; earlier canon events already happened as they did in the source.';
+  }
+  return '';
+}
 
 /* ════════════════════════════════════════════════════════════════════
    5. UI shell — art frames, Pollinations URLs, topbar, Lobby Hub
@@ -7187,31 +8112,31 @@ function renderRoomCard(room) {
    6. Room UI — dashboard, sidebars, stage, choices, lore-sync screen
    ════════════════════════════════════════════════════════════════════ */
 function divergenceLabel(n) {
-  if (n <= 0) return 'Canon Intact';
-  if (n <= 15) return 'Hairline Crack';
-  if (n <= 35) return 'Butterfly Wing';
-  if (n <= 60) return 'Canon Bending';
-  if (n <= 80) return 'Timeline Fracturing';
-  if (n < 100) return 'Off the Rails';
-  return 'Canon Shattered';
+  if (n <= 0) return uiText('Canon Intact', 'الكانون سليم');
+  if (n <= 15) return uiText('Hairline Crack', 'صدع شعري');
+  if (n <= 35) return uiText('Butterfly Wing', 'أثر الفراشة');
+  if (n <= 60) return uiText('Canon Bending', 'الكانون ينحني');
+  if (n <= 80) return uiText('Timeline Fracturing', 'الخط الزمني يتشظّى');
+  if (n < 100) return uiText('Off the Rails', 'خارج السكة');
+  return uiText('Canon Shattered', 'الكانون تحطّم');
 }
 function divergenceBlurb(n) {
-  if (n <= 0) return 'The script is still running. Nothing has knocked it off course yet.';
-  if (n <= 15) return 'Small deviations are compounding. Key players are starting to notice the shape of the night is wrong.';
-  if (n <= 35) return 'Events no longer match the source. Alliances are forming around the crack you put in the story.';
-  if (n <= 60) return 'The original plot is bending around your native existence. Major beats are in play — and up for grabs.';
-  if (n <= 80) return 'The timeline is fracturing. Rival factions are improvising, and the original protagonist is losing the script.';
-  if (n < 100) return 'The canon is barely holding. Every consequence now belongs to this world alone.';
-  return 'Canon shattered. Whatever comes next was never written.';
+  if (n <= 0) return uiText('The script is still running. Nothing has knocked it off course yet.', 'النص ما زال يُجرى. لم يحرفه شيء عن مساره بعد.');
+  if (n <= 15) return uiText('Small deviations are compounding. Key players are starting to notice the shape of the night is wrong.', 'انحرافات صغيرة تتراكم. الشخصيات المحورية بدأت تلاحظ أن هيئة الليلة ليست كما ينبغي.');
+  if (n <= 35) return uiText('Events no longer match the source. Alliances are forming around the crack you put in the story.', 'الأحداث لم تعد تطابق المصدر. تحالفات تتشكّل حول الصدع الذي أحدثته في الحكاية.');
+  if (n <= 60) return uiText('The original plot is bending around your native existence. Major beats are in play — and up for grabs.', 'الحبكة الأصلية تنحني حول وجودك الأصيل. اللحظات الكبرى في الملعب — ومتاحة لمن يخطفها.');
+  if (n <= 80) return uiText('The timeline is fracturing. Rival factions are improvising, and the original protagonist is losing the script.', 'الخط الزمني يتشظّى. الفصائل المنافسة ترتجل، والبطل الأصلي يفقد النص.');
+  if (n < 100) return uiText('The canon is barely holding. Every consequence now belongs to this world alone.', 'الكانون بالكاد يصمد. كل تبعية الآن ملك لهذا العالم وحده.');
+  return uiText('Canon shattered. Whatever comes next was never written.', 'الكانون تحطّم. ما يأتي بعد الآن لم يُكتب قط.');
 }
 function repTier(rep) {
   const n = Math.round(asNumber(rep, 0));
-  if (n <= -50) return 'Hunted';
-  if (n < 0) return 'Distrusted';
-  if (n < 25) return 'Unknown';
-  if (n < 50) return 'Noticed';
-  if (n <= 75) return 'Respected';
-  return 'Legend';
+  if (n <= -50) return uiText('Hunted', 'مطارَد');
+  if (n < 0) return uiText('Distrusted', 'موضع شك');
+  if (n < 25) return uiText('Unknown', 'مجهول');
+  if (n < 50) return uiText('Noticed', 'ملحوظ');
+  if (n <= 75) return uiText('Respected', 'محترَم');
+  return uiText('Legend', 'أسطورة');
 }
 function renderGauge(div) {
   const r = 30, c = 2 * Math.PI * r;
@@ -7292,6 +8217,8 @@ function renderLeftSidebar(room) {
       <button type="button" class="btn btn-subtle btn-sm btn-block" data-action="open-dossier">${icon('book-open')} Open Full Character Dossier</button>
     </div>
 
+    ${renderCanonProgressPanel(room)}
+    ${renderSkillsPanel(room)}
     ${renderHeartlinePanel(room)}
 
     <div class="panel">
@@ -7637,6 +8564,7 @@ function renderStage(room) {
   const heartName = (st.heartline && st.heartline.character) || '';
   return `<div class="stage-stack">
     ${chapterErrorBanner(room)}
+    ${renderCanonEdgeNotice(room)}
     <section class="cinema-panel ${cin.active ? 'is-cinema' : ''}">
       ${cinemaArt}
       <div class="cinema-vignette"></div>
@@ -7690,6 +8618,7 @@ function renderStage(room) {
 
     ${renderConfrontation(room)}
     ${renderChoices(room)}
+    ${renderEndingDock(room)}
   </div>`;
 }
 
@@ -7726,6 +8655,8 @@ function renderConfrontation(room) {
 }
 
 function renderChoices(room) {
+  // 4d: a sealed ending leaves no moves on the board - the Ending dock carries the final state.
+  if ((room.ending && room.ending.done) || room.status === 'ended') return '';
   const cur = room.current, choices = asArray(cur.choices);
   const staged = room.stagedAction;
   const tacticalUnlocked = !!cur.tacticalUnlocked || choices.some(c => c.tactical);
@@ -7777,11 +8708,19 @@ function renderSyncedPage(room) {
       </div>
       <p class="sync-sum">${esc(l.syncSummary)}</p>
       <div class="sync-actions">
-        <button type="button" class="btn btn-primary btn-lg" data-action="begin-chapter">${icon('play')} Begin Chapter 1 — ${esc(w.firstArc || ni.firstArc)}</button>
+      ${(() => {
+        const sp0 = room.startPoint || (typeof resolveStartPoint === 'function' ? resolveStartPoint(room.seed, room.lore, room.seed && room.seed.startPoint) : null);
+        const n0 = sp0 ? sp0.chapter : 1;
+        const pr0 = (typeof loreProgress === 'function') ? loreProgress(room.lore) : null;
+        const isV = !!(pr0 && /version/i.test(String(pr0.label || '')));
+        const btn = isAr() ? ('ابدأ ' + (isV ? 'الإصدار ' : 'الفصل ') + n0 + ' — ') : ('Begin ' + (isV ? 'Version ' : 'Chapter ') + n0 + ' — ');
+        return `<button type="button" class="btn btn-primary btn-lg" data-action="begin-chapter">${icon('play')} ${esc(btn + (w.firstArc || ni.firstArc || ''))}</button>`;
+      })()}
         <button type="button" class="btn btn-ghost btn-lg" data-action="open-settings">${icon('sliders-horizontal')} ${esc(pi.name)} · ${esc(pi.desc)}</button>
         <span class="note">${blocked ? 'No Gemini key set yet — open Settings to paste your free key, switch to your Local LLM, or run the built-in Demo Engine.' : 'Every chapter is generated live. Choices permanently change the board; the timeline tree keeps every branch.'}</span>
       </div>
     </section>
+    ${renderStartSummaryCard(room, ni)}
     ${blocked ? `<div class="error-banner amber">
       <div class="eb-left">${icon('key-round')}<div><strong>Gemini API key needed for live chapters.</strong> Paste your free Google AI Studio key in Global Settings, switch to Local LLM (LM Studio), or select the built-in Demo Engine to play fully offline.</div></div>
       <div class="eb-actions"><button type="button" class="btn btn-outline btn-sm" data-action="open-settings">${icon('sliders-horizontal')} Configure Engine</button></div>
@@ -7863,6 +8802,143 @@ function renderSyncedPage(room) {
       </section>
     </div>
   </div>`;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   6b. Story engine UI — evolving Skills panel, canon progress/start
+   point summary, canon-edge notice and the Ending Saga dock.
+   ════════════════════════════════════════════════════════════════════ */
+function skillKindText(kind, ar) {
+  const map = { Signature: ['Signature', 'توقيعية'], Evolved: ['Evolved', 'متطوّرة'], Latent: ['Latent', 'كامنة'], Borrowed: ['Borrowed', 'مستعارة'], Story: ['Story', 'حكائية'] };
+  const row = map[kind] || map.Latent;
+  return ar ? row[1] : row[0];
+}
+function skillChangeText(change, ar) {
+  const map = { Gained: ['Gained', 'اكتُسبت'], Evolved: ['Evolved', 'تطوّرت'], Fused: ['Fused', 'اندُمجت'], Lost: ['Lost', 'فُقدت'], Sealed: ['Sealed', 'خُتمت'], Revised: ['Revised', 'عُدّلت'], Changed: ['Changed', 'تغيّرت'] };
+  const row = map[change] || map.Revised;
+  return ar ? row[1] : row[0];
+}
+function renderSkillsPanel(room) {
+  const st = room.state || {}, lore = room.lore || {};
+  const ar = (typeof isAr === 'function') && isAr();
+  const skills = (typeof skillsOf === 'function') ? skillsOf(st, lore) : [];
+  const sk = asArray(st.skillHistory).slice(-6).reverse();
+  const ch = Math.max(0, Math.round(asNumber(room.chapter, 0)));
+  return `<div class="panel skills-panel">
+      <div class="panel-head"><span class="eyebrow">${icon('sparkles')} ${uiText('EVOLVING SKILLS', 'المهارات المتطوّرة')}</span><span class="tag tag-violet">${uiText(skills.length + ' LIVE', skills.length + ' نشطة')}</span></div>
+      <div class="skill-list">
+        ${skills.length ? skills.map(s => `<div class="skill-item">
+          <div class="sk-top"><span class="sk-tier tier-${esc(String(s.tier || 'B').toLowerCase())}">${esc(String(s.tier || 'B'))}</span><strong class="sk-name">${esc(s.name)}</strong><span class="sk-kind">${esc(skillKindText(s.kind, ar))}</span></div>
+          ${s.effect ? `<p class="sk-effect">${esc(s.effect)}</p>` : ''}
+          ${s.note ? `<small class="sk-note">${esc(s.note)}</small>` : ''}
+          <span class="sk-ch">${uiText('Awakened Ch ' + (s.chapter || ch || 0), 'استُيقظت في الفصل ' + (s.chapter || ch || 0))}</span>
+        </div>`).join('') : `<div class="log-empty">${uiText('No skills on record yet.', 'لا مهارات مسجّلة بعد.')}</div>`}
+      </div>
+      ${sk.length ? `<div class="sk-ledger">
+        <div class="eyebrow">${icon('git-commit-horizontal')} ${uiText('SKILL LEDGER', 'سجلّ المهارات')}</div>
+        ${sk.map(e => `<div class="sk-change ch-${esc(String(e.change || 'changed').toLowerCase())}">
+          <span class="skc-top">${uiText('CH ' + (e.chapter || 0), 'ف ' + (e.chapter || 0))} · ${esc(skillChangeText(e.change, ar))} · <b>${esc(e.skill)}</b></span>
+          ${e.detail ? `<p>${esc(e.detail)}</p>` : ''}
+        </div>`).join('')}
+      </div>` : ''}
+      <p class="hint">${uiText('Skills live and grow with the story — every chapter can evolve, fuse, grant or burn away an ability.', 'المهارات حيّة وتنمو مع الحكاية — كل فصل قد يطوّر قدرة أو يدمجها أو يمنحها أو يحرقها.')}</p>
+    </div>`;
+}
+
+/* Canon progress: the exact latest released chapter of the host work + chosen start point. */
+function renderCanonProgressPanel(room) {
+  const p = (typeof loreProgress === 'function') ? loreProgress(room.lore) : null;
+  const sp = room.startPoint || (typeof resolveStartPoint === 'function' ? resolveStartPoint(room.seed, room.lore, room.seed && room.seed.startPoint) : null);
+  if (!p && !sp) return '';
+  const statusLabel = p ? progressStatusLabel(p.status) : uiText('Unwritten edge', 'حافة الحكاية');
+  const isVer = !!(p && /version/i.test(String(p.label || '')));
+  const unitLabel = isVer ? uiText('Version', 'الإصدار') : uiText('Chapter', 'الفصل');
+  return `<div class="panel canon-progress-panel">
+      <div class="panel-head"><span class="eyebrow">${icon('book-marked')} ${uiText('CANON PROGRESS', 'تقدّم الكانون')}</span><span class="tag ${p && p.status === 'completed' ? 'tag-green' : p && p.status === 'hiatus' ? 'tag-amber' : 'tag-cyan'}">${esc(statusLabel)}</span></div>
+      ${p ? `<div class="cp-rows">
+        <div class="cp-row"><span>${uiText('Latest real release', 'أحدث إصدار حقيقي')}</span><strong>${esc(unitLabel)} ${esc(String(p.latest))}</strong></div>
+        <div class="cp-row"><span>${uiText('As of', 'حتى تاريخ')}</span><strong>${esc((typeof canonDateText === 'function' ? canonDateText(p.asOf) : p.asOf) || '')}</strong></div>
+        <div class="cp-row"><span>${uiText('Main story ends', 'نهاية الحكاية الرئيسية')}</span><strong>${p.mainEnd ? esc(unitLabel + ' ' + p.mainEnd) : uiText('Still ongoing', 'ما زالت مستمرة')}</strong></div>
+      </div>
+      <p class="cp-label">${esc(p.label || '')}</p>` : `<p class="cp-label">${uiText('This world is outside the tracked canon registry — chapter numbers are the story\'s own.', 'هذا العالم خارج سجلّ الكانون المتتبَّع — أرقام الفصول خاصة بالحكاية نفسها.')}</p>`}
+      ${sp ? `<div class="cp-start"><span class="eyebrow">${icon('map-pin')} ${uiText('START POINT', 'نقطة البداية')}</span><strong>${esc(isAr() ? (sp.labelAr || sp.label) : sp.label)}</strong><small>${uiText('Opens at ' + unitLabel + ' ' + sp.chapter, 'تبدأ عند ' + unitLabel + ' ' + sp.chapter)}</small></div>` : ''}
+      ${p ? `<p class="hint">${uiText('Snapshot ' + p.asOf + ' — the story keeps going past the published edge.', 'لقطة حتى ' + (typeof canonDateText === 'function' ? canonDateText(p.asOf) : p.asOf) + ' — الحكاية تكمل بعد حافة المنشور.')}</p>` : ''}
+    </div>`;
+}
+
+function renderCanonEdgeNotice(room) {
+  const txt = (typeof canonNoticeText === 'function') ? canonNoticeText(room) : '';
+  if (!txt) return '';
+  return `<div class="canon-edge-notice" role="status">${icon('hourglass')}<div><strong>${uiText('CANON EDGE', 'حافة الكانون')}</strong><p>${esc(txt)}</p></div></div>`;
+}
+
+/* Ending Saga dock: request an ending, watch its 3 chapters auto-build, land the finale. */
+function renderEndingDock(room) {
+  const ending = room.ending && typeof room.ending === 'object' ? room.ending : null;
+  const plan = (typeof endingPlan === 'function') ? endingPlan(room) : null;
+  if (ending && ending.done) {
+    const endCh = ending.endedChapter || room.chapter || 0;
+    return `<section class="ending-dock ended">
+      <div class="ed-icon">${icon('crown')}</div>
+      <div class="ed-copy">
+        <span class="eyebrow">${icon('flag-triangle-right')} ${uiText('STORY COMPLETE', 'اكتملت الحكاية')}</span>
+        <h3>${uiText('THE END — sealed at Chapter ' + endCh, 'النهاية — أُقفلت عند الفصل ' + endCh)}</h3>
+        <p>${uiText('The Ending Saga finished its run. The epilogue is written and the story is complete — nothing is left pending.', 'أتمّت ملحمة النهاية جولتها. كُتبت الخاتمة واكتملت الحكاية — لم يبقَ شيء معلّقًا.')}</p>
+      </div>
+      <div class="ed-actions">
+        <button type="button" class="btn btn-subtle btn-sm" data-action="open-timeline">${icon('git-branch')} ${uiText('Timeline', 'الخط الزمني')}</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="go-hub">${icon('arrow-left')} ${uiText('Back to Lobby Hub', 'العودة إلى الردهة')}</button>
+      </div>
+    </section>`;
+  }
+  if (ending && ending.requested && plan) {
+    const phase = (typeof endingPhaseLabel === 'function') ? endingPhaseLabel(plan.phase) : plan.phase;
+    const arPhase = phase === 'SETUP' ? 'التهيئة' : phase === 'RECKONING' ? 'الحساب' : 'الخاتمة';
+    return `<section class="ending-dock active">
+      <div class="ed-icon spin-soft">${icon('hourglass')}</div>
+      <div class="ed-copy">
+        <span class="eyebrow">${icon('flag-triangle-right')} ${uiText('ENDING SAGA IN PROGRESS', 'ملحمة النهاية جارية')}</span>
+        <h3>${uiText('Stage ' + (plan.stage + 1) + ' of ' + plan.total + ' · ' + phase, 'المرحلة ' + (plan.stage + 1) + ' من ' + plan.total + ' · ' + arPhase)}</h3>
+        <p>${uiText('The Ending Saga auto-builds three chapters — Setup, Reckoning, Finale — then seals the epilogue. Chapter ' + (room.chapter + 1) + ' is next.', 'تبني ملحمة النهاية ثلاثة فصول تلقائيًا — التهيئة، الحساب، الخاتمة — ثم تُقفل الخاتمة. الفصل ' + (room.chapter + 1) + ' هو التالي.')}</p>
+      </div>
+      <div class="ed-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-action="cancel-ending">${icon('x')} ${uiText('Cancel Ending', 'إلغاء النهاية')}</button>
+      </div>
+    </section>`;
+  }
+  if (!room.current) return '';
+  return `<section class="ending-dock idle">
+      <div class="ed-icon">${icon('flag-triangle-right')}</div>
+      <div class="ed-copy">
+        <span class="eyebrow">${icon('sparkles')} ${uiText('ENDING SAGA', 'ملحمة النهاية')}</span>
+        <h3>${uiText('Ready to close the book?', 'جاهز لإغلاق الكتاب؟')}</h3>
+        <p>${uiText('End the story and the engine auto-builds the final arc — Setup, Reckoning, Finale — and seals an epilogue tuned to everything that happened.', 'أنهِ الحكاية وسيبني المحرك القوس الأخير تلقائيًا — التهيئة، الحساب، الخاتمة — ويقفل خاتمةً على مقاس كل ما جرى.')}</p>
+      </div>
+      <div class="ed-actions">
+        <button type="button" class="btn btn-end-story" data-action="end-story">${icon('flag-triangle-right')} ${uiText('End the Story', 'أنهِ الحكاية')}</button>
+      </div>
+    </section>`;
+}
+
+function endingRequested(room) {
+  return !!(room && room.ending && room.ending.requested && !room.ending.done);
+}
+
+/* Start-point summary for the Canon & Lore Synced screen. */
+function renderStartSummaryCard(room, ni) {
+  const sp = room.startPoint || (typeof resolveStartPoint === 'function' ? resolveStartPoint(room.seed, room.lore, room.seed && room.seed.startPoint) : null);
+  const p = (typeof loreProgress === 'function') ? loreProgress(room.lore) : null;
+  if (!sp) return '';
+  const isVer = !!(p && /version/i.test(String(p.label || '')));
+  const unitLabel = isVer ? uiText('Version', 'الإصدار') : uiText('Chapter', 'الفصل');
+  return `<section class="sync-card full start-point-card">
+      <div class="sc-head"><div class="sc-icon amber">${icon('map-pin')}</div><div><h3>${uiText('Chosen Start Point', 'نقطة البداية المختارة')}</h3><div class="sc-sub">${uiText('The saga opens exactly where you picked — at the chapter number below.', 'تبدأ الملحمة من حيث اخترت بالضبط — عند رقم الفصل أدناه.')}</div></div></div>
+      <div class="sp-row">
+        <div class="sp-badge">${icon('book-open')}<strong>${esc(isAr() ? (sp.labelAr || sp.label) : sp.label)}</strong><small>${uiText('Begins at ' + unitLabel + ' ' + sp.chapter, 'تبدأ عند ' + unitLabel + ' ' + sp.chapter)}</small></div>
+        ${p ? `<div class="sp-progress"><span class="eyebrow">${icon('book-marked')} ${uiText('CANON PROGRESS', 'تقدّم الكانون')}</span><p>${esc(p.label || '')}</p><small>${uiText('Status: ', 'الحالة: ')}${esc(progressStatusLabel(p.status))} · ${uiText('as of ', 'حتى ')}${esc(typeof canonDateText === 'function' ? canonDateText(p.asOf) : (p.asOf || ''))}</small></div>` : ''}
+      </div>
+      ${ni && ni.startingPosition ? `<div class="kv"><span>${uiText('Starting Position', 'نقطة البداية')}</span><p class="amber">${esc(ni.startingPosition)}</p></div>` : ''}
+    </section>`;
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -8068,6 +9144,51 @@ function renderSettingsModal() {
 }
 
 /* ── Forge new lobby ──────────────────────────────────── */
+/* 4d: world progress line under the world field — exact latest released chapter. */
+function worldProgressNote(worldName) {
+  const name = String(worldName || '').trim();
+  if (!name) return uiText('Type a real published world and its latest released chapter appears here.', 'اكتب عالمًا حقيقيًا منشورًا ليظهر هنا أحدث فصل منشور منه.');
+  const p = (typeof canonProgressFor === 'function') ? canonProgressFor(name) : null;
+  if (!p) return uiText('No tracked canon snapshot for this title — start points use the story\'s own numbering.', 'لا توجد لقطة كانون متتبَّعة لهذا العنوان — تستخدم نقاط البداية ترقيم الحكاية نفسها.');
+  const key = (typeof canonProgressKey === 'function' && canonProgressKey(name)) || name;
+  return uiText(
+    'Latest real release of ' + key + ': ' + (p.short || p.label) + ' · ' + progressStatusLabel(p.status) + ' · as of ' + canonDateText(p.asOf) + '.',
+    'أحدث إصدار حقيقي من ' + key + ': ' + (p.short || p.label) + ' · ' + progressStatusLabel(p.status) + ' · حتى ' + canonDateText(p.asOf) + '.'
+  );
+}
+
+/* 4d: three start positions, each showing the exact starting chapter of the chosen world. */
+function renderStartPicker(d) {
+  const pos = ['beginning', 'middle', 'end'].includes(d.startPosition) ? d.startPosition : 'beginning';
+  const opts = (typeof startPointOptions === 'function') ? startPointOptions(d.world || '') : [];
+  return `<div class="field start-field">
+    <label>${uiText('Start position in the story','نقطة البداية في الحكاية')} <small>${uiText('beginning · middle · end — exact chapter on each','البداية · المنتصف · النهاية — رقم الفصل على كل خيار')}</small></label>
+    <div class="start-picker" data-start-picker>
+      ${opts.map(o => `<button type="button" class="start-opt ${o.id === pos ? 'active' : ''}" data-action="pick-start" data-start="${o.id}" aria-pressed="${o.id === pos}">
+        <span class="so-ico">${icon(o.id === 'beginning' ? 'flag' : o.id === 'middle' ? 'fast-forward' : 'flag-triangle-right')}</span>
+        <strong>${esc(uiText(o.name, o.nameAr))}</strong>
+        <b class="so-ch">${esc(uiText(o.unitEn + ' ' + o.chapter, o.unitAr + ' ' + o.chapter))}</b>
+        <small>${esc(uiText(o.detail, o.detailAr))}</small>
+      </button>`).join('')}
+    </div>
+    <div class="start-note">${icon('book-marked')} ${esc(worldProgressNote(d.world))}</div>
+  </div>`;
+}
+/* 4d: live refresh of the start-position picker when the world field changes (keeps focus in the input). */
+function refreshStartPickerDom() {
+  if (!ui.createDraft) return;
+  const wrap = document.querySelector('#modal-root [data-start-picker]');
+  if (wrap) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderStartPicker(ui.createDraft);
+    const fresh = tmp.querySelector('[data-start-picker]');
+    if (fresh) wrap.innerHTML = fresh.innerHTML;
+  }
+  const note = document.querySelector('#modal-root [data-world-progress]');
+  if (note) note.textContent = worldProgressNote(ui.createDraft.world);
+  const sn = document.querySelector('#modal-root .start-note');
+  if (sn) sn.innerHTML = icon('book-marked') + ' ' + esc(worldProgressNote(ui.createDraft.world));
+}
 function renderCreateModal() {
   const d = ui.createDraft, pi = providerInfo();
   const blocked = (pi.key === 'gemini' && !String(store.settings.apiKey || '').trim()) || (pi.key === 'local' && !String(store.settings.localUrl || '').trim());
@@ -8088,7 +9209,9 @@ function renderCreateModal() {
       <div class="field">
         <label for="cr-world">${uiText('Target world','العالم الهدف')} <small>${uiText('real published world only - no OC','عالم حقيقي منشور فقط - بلا OC')}</small></label>
         <input id="cr-world" class="input" type="text" data-cdraft="world" value="${escapeAttr(d.world)}" placeholder="${uiText('e.g. Viral Hit, Solo Leveling, Naruto, One Piece, Batman, Cyberpunk 2077.','مثال: Viral Hit، Solo Leveling، Naruto، One Piece، Batman، Cyberpunk 2077.')}" maxlength="80" required>
+        <div class="world-progress" data-world-progress>${worldProgressNote(d.world)}</div>
       </div>
+      ${renderStartPicker(d)}
       <div class="field">
         <label for="cr-twist">Optional creative directive <small>optional</small></label>
         <textarea id="cr-twist" class="textarea" data-cdraft="twist" placeholder="${uiText('Tone, starting arc, a canon faction to spotlight, a canon relationship to twist - or leave blank to trust canon. No OC or invented lore.','النبرة، نقطة البداية، فصيل أصلي لتسليط الضوء عليه، علاقة أصلية لتغيير مسارها - أو اتركه فارغاً ليثق بالأصالة. بلا OC أو أحداث مُختلقة.')}" maxlength="280">${esc(d.twist)}</textarea>
@@ -8697,6 +9820,7 @@ function renderLightboxModal() {
    12. Game actions — lore forge, chapters, tactical read, POV, rewind
    ════════════════════════════════════════════════════════════════════ */
 const busy = { chapter: false, lore: false };
+let endingAutoTimer = null;
 
 const SNAPSHOT_HISTORY_KEEP = 120;
 function makeSnapshot(room) {
@@ -8710,19 +9834,27 @@ function makeSnapshot(room) {
   };
 }
 function createRoom(seed, lore) {
+  const pos = ['beginning', 'middle', 'end'].includes(String(seed.startPosition || '')) ? String(seed.startPosition) : 'beginning';
   const cleanSeed = {
     character: String(seed.character || '').trim(), world: String(seed.world || '').trim(), twist: String(seed.twist || '').trim(),
-    romance: !!seed.romance, loveInterest: String(seed.loveInterest || '').trim()
+    romance: !!seed.romance, loveInterest: String(seed.loveInterest || '').trim(), startPosition: pos
   };
+  // 4d: chosen canon start position resolves to the exact chapter the first chapter is numbered as.
+  const startPoint = typeof resolveStartPoint === 'function' ? resolveStartPoint(cleanSeed, lore, pos) : null;
+  if (startPoint && cleanSeed.startPosition !== startPoint.point) cleanSeed.startPosition = startPoint.point;
   const now = Date.now();
-  return {
+  const room = {
     id: uid('room'), title: cleanSeed.character + ' × ' + cleanSeed.world,
     seed: cleanSeed, lore,
     status: 'ready', chapter: 0, current: null, state: initStateFromLore(lore),
+    startPoint: startPoint || { point: 'beginning', chapter: 1, label: 'Chapter 1', requestedChapter: 1, known: false, status: 'unknown', latest: null, asOf: '', progressLabel: '' },
+    ending: null,
     chronicle: (typeof emptyChronicle === 'function' ? emptyChronicle() : null),
     history: [], timeline: { nodes: [], currentId: null, rootId: null }, currentNodeId: null,
     povCache: {}, stagedAction: null, createdAt: now, updatedAt: now
   };
+  if (room.lore && typeof room.lore === 'object') room.lore.startPoint = room.startPoint;
+  return room;
 }
 
 // Long sagas keep the timeline bounded: the live path keeps its newest nodes (and every
@@ -8807,13 +9939,17 @@ function acceptedNodeId(tl, room) {
 /* ── Chapter generation ───────────────────────────────── */
 async function runChapter(room) {
   if (!room || busy.chapter) return;
-  const nextChapter = (room.chapter || 0) + 1;
-  const isOpening = nextChapter === 1;
+  // 4d: the opening chapter is numbered from the chosen canon start position (Ch 1 / middle / end);
+  // every chapter after it is the next number - infinite.
+  const isOpening = !room.current;
+  const startAt = Math.max(1, Math.round(asNumber(room.startPoint && room.startPoint.chapter, 1)));
+  const nextChapter = isOpening ? startAt : (room.chapter || 0) + 1;
+  const wasEnding = !!(room.ending && room.ending.requested && !room.ending.done);
   const action = room.stagedAction ? deepClone(room.stagedAction) : null;
   busy.chapter = true;
   ui.turnError = '';
   ui.tacticalError = '';
-  showLoading(isOpening ? 'chapter' : 'turn', isOpening ? 'OPENING CHAPTER' : 'WORLD IN MOTION');
+  showLoading(isOpening ? 'chapter' : 'turn', isOpening ? (nextChapter > 1 ? 'CHAPTER ' + nextChapter : 'OPENING CHAPTER') : 'WORLD IN MOTION');
   try {
     const raw = await callAI('turn', { room: deepClone(room), nextChapter, isOpening, actionInfo: action });
     const out = applyTurnResult(room, raw, { nextChapter, actionInfo: action });
@@ -8845,7 +9981,29 @@ async function runChapter(room) {
     audio.setScene(roomMusicVibe(room), current.mood);
     audio.playSfx(isOpening ? 'chapter' : (current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : 'chapter'));
     audio.beat(current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : (isOpening ? 'reveal' : 'triumph'));
-    if (saved) showToast(isOpening ? 'Chapter 1 is live — the canon timeline has begun to bend.' : 'Chapter ' + nextChapter + ' written. The board has shifted.', 'success');
+    if (wasEnding && room.ending && room.ending.requested) {
+      // 4d: Ending Saga - the FINALE seals the story; earlier ending chapters auto-advance.
+      if (room.ending.done) {
+        room.status = 'ended';
+        commitRoom(room);
+        showToast(uiText('The Ending Saga is complete — chapter ' + nextChapter + ' closed the story.', 'اكتملت ملحمة النهاية — الفصل ' + nextChapter + ' أغلق الحكاية.'), 'success');
+      } else {
+        const stageNow = clamp(Math.round(asNumber(room.ending.stage, 0)), 0, 2);
+        showToast(uiText('Ending Saga chapter ' + (stageNow + 1) + ' of 3 live — chapter ' + (nextChapter + 1) + ' is next.', 'فصل ملحمة النهاية ' + (stageNow + 1) + ' من 3 جاهز — الفصل ' + (nextChapter + 1) + ' هو التالي.'), 'success');
+        if (endingAutoTimer) clearTimeout(endingAutoTimer);
+        endingAutoTimer = setTimeout(() => {
+          endingAutoTimer = null;
+          const live = getRoom(room.id);
+          if (live && live.ending && live.ending.requested && !live.ending.done && !busy.chapter) runChapter(live);
+        }, 1500);
+      }
+    } else {
+      showToast(isOpening && nextChapter > 1
+        ? uiText('Chapter ' + nextChapter + ' is live — the canon timeline has begun to bend.', 'الفصل ' + nextChapter + ' أصبح حيًّا — بدأ الخط الزمني الأصلي ينحني.')
+        : (isOpening
+          ? uiText('Chapter 1 is live — the canon timeline has begun to bend.', 'الفصل 1 أصبح حيًّا — بدأ الخط الزمني الأصلي ينحني.')
+          : uiText('Chapter ' + nextChapter + ' written. The board has shifted.', 'كُتب الفصل ' + nextChapter + '. تغيّرت الرقعة.')), 'success');
+    }
   } catch (err) {
     ui.turnError = (err && err.message) ? err.message : 'The chapter could not be generated. State is unchanged — retry.';
     audio.playSfx('error');
@@ -8855,6 +10013,34 @@ async function runChapter(room) {
     hideLoading();
     renderAll();
   }
+}
+
+/* ── Ending Saga actions ──────────────────────────────── */
+function endStoryNow(room) {
+  if (!room || busy.chapter) return;
+  if (room.ending && room.ending.done) {
+    showToast(uiText('This story is already complete.', 'هذه الحكاية مكتملة بالفعل.'), 'success');
+    return;
+  }
+  if (room.ending && room.ending.requested) return;
+  if (!room.current) {
+    showToast(uiText('Write the opening chapter first — then you can end the story.', 'اكتب الفصل الافتتاحي أولًا — ثم يمكنك إنهاء الحكاية.'), 'error');
+    return;
+  }
+  const ok = (typeof requestStoryEnding === 'function') ? requestStoryEnding(room) : false;
+  if (!ok) return;
+  audio.playSfx('select');
+  renderAll();
+  runChapter(room);
+}
+function cancelEndingNow(room) {
+  if (!room) return;
+  if (endingAutoTimer) { clearTimeout(endingAutoTimer); endingAutoTimer = null; }
+  if (typeof cancelStoryEnding === 'function') cancelStoryEnding(room);
+  saveRoom(room);
+  showToast(uiText('Ending cancelled. The story stays open.', 'أُلغيت النهاية. تبقى الحكاية مفتوحة.'), 'success');
+  audio.playSfx('click');
+  renderAll();
 }
 
 /* ── Tactical read ────────────────────────────────────── */
@@ -9344,6 +10530,16 @@ function onDocClick(ev) {
       if (k === 'readerAir' || k === 'quietMotion' || k === 'imageEnabled' || k === 'soundEnabled' || k === 'typewriter') ui.settingsDraft[k] = !ui.settingsDraft[k];
       audio.playSfx('select'); renderModalKeepScroll(); break;
     }
+    case 'pick-start': {
+      if (!ui.createDraft) break;
+      captureCreateFromDom();
+      const pos = el.getAttribute('data-start');
+      if (!['beginning', 'middle', 'end'].includes(pos)) break;
+      ui.createDraft.startPosition = pos;
+      audio.playSfx('select');
+      if (typeof refreshStartPickerDom === 'function') refreshStartPickerDom();
+      break;
+    }
     case 'toggle-create-romance': {
       captureCreateFromDom();
       ui.createDraft.romance = !ui.createDraft.romance;
@@ -9368,9 +10564,20 @@ function onDocClick(ev) {
     }
     case 'choose': {
       if (!room || !room.current) break;
+      if (room.status === 'ended' || (room.ending && room.ending.done)) break;
       const idx = Number(el.getAttribute('data-index'));
       const c = asArray(room.current.choices)[idx]; if (!c) break;
       stageAction(room, { choiceId: c.id, label: c.label, detail: c.detail, intent: c.intent, risk: c.risk, custom: false, tactical: !!c.tactical });
+      break;
+    }
+    case 'end-story': {
+      if (!room) break;
+      endStoryNow(room);
+      break;
+    }
+    case 'cancel-ending': {
+      if (!room) break;
+      cancelEndingNow(room);
       break;
     }
     case 'open-recap':
@@ -9504,7 +10711,11 @@ function onDocInput(ev) {
     }
     return;
   }
-  if (t.dataset.cdraft) { ui.createDraft[t.dataset.cdraft] = t.value; return; }
+  if (t.dataset.cdraft) {
+    ui.createDraft[t.dataset.cdraft] = t.value;
+    if (t.dataset.cdraft === 'world' && ui.modal && ui.modal.type === 'create' && typeof refreshStartPickerDom === 'function') refreshStartPickerDom();
+    return;
+  }
   if (t.dataset.langSelect && ui.settingsDraft) { ui.settingsDraft.lang = normalizeLang(t.value); return; }
   if (t.dataset.rdraft && ui.renameDraft) { ui.renameDraft[t.dataset.rdraft] = t.value; return; }
   if (t.name === 'customAction' && t.form && t.form.getAttribute('data-form') === 'custom-action') {
@@ -9562,7 +10773,8 @@ async function onDocSubmit(ev) {
     const seed = {
       character: String(ui.createDraft.character || '').trim(), world: String(ui.createDraft.world || '').trim(),
       twist: String(ui.createDraft.twist || '').trim(),
-      romance: !!ui.createDraft.romance, loveInterest: String(ui.createDraft.loveInterest || '').trim()
+      romance: !!ui.createDraft.romance, loveInterest: String(ui.createDraft.loveInterest || '').trim(),
+      startPosition: ['beginning', 'middle', 'end'].includes(ui.createDraft.startPosition) ? ui.createDraft.startPosition : 'beginning'
     };
     if (!seed.character || !seed.world) { ui.createError = 'Name both a character and a target world to forge the lobby.'; renderModal(); refreshIcons(); return; }
     if (looksLikeOCRequest(seed.character + ' ' + seed.world + ' ' + seed.twist)) {
@@ -9581,7 +10793,7 @@ async function onDocSubmit(ev) {
       const room = createRoom(seed, lore);
       const saved = saveRoom(room);
       hideLoading();
-      ui.modal = null; ui.createDraft = { character: '', world: '', twist: '', romance: false, loveInterest: '', error: '' }; ui.createError = '';
+      ui.modal = null; ui.createDraft = { character: '', world: '', twist: '', romance: false, loveInterest: '', startPosition: 'beginning', error: '' }; ui.createError = '';
       audio.playSfx('reveal');
       if (saved) showToast('Canon synced — a new lobby for ' + lore.character.name + ' × ' + lore.world.name + '.', 'success');
       goHash('#/room/' + room.id);
