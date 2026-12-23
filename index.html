@@ -1258,6 +1258,67 @@ html.fx-typeglow-on .story-prose.is-typing .tw-ch.on{color:#fff5dc;text-shadow:0
 html.fx-shaking #view,html.fx-shaking #topbar{animation:fxShake .42s linear}
 @keyframes fxViewEnter{0%{opacity:.35;transform:translate3d(0,9px,0) scale(.994)}100%{opacity:1;transform:none}}
 .fx-view-enter{animation:fxViewEnter .44s cubic-bezier(.2,.7,.2,1)}
+/* ═══ Fate Ledger (1b): vitality, momentum, outcome banners, death card ═══ */
+.fate-hud{margin:10px 0 4px;padding:10px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(8,11,18,.55)}
+.fate-hud .fh-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#94a3b8}
+.fate-hud .fh-row svg{width:13px;height:13px;vertical-align:-2px}
+.fate-hud .fh-val{color:#e5e7eb;font-size:12px;font-weight:700}
+.fate-hud .fh-val small{color:#94a3b8;font-weight:500}
+.fate-hud .fh-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 8px}
+.fate-hud .fh-bar span{display:block;height:100%;border-radius:99px;transition:width .45s ease}
+.fate-hud .fh-bar.is-stable span{background:linear-gradient(90deg,#10b981,#34d399)}
+.fate-hud .fh-bar.is-bruised span{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.fate-hud .fh-bar.is-wounded span{background:linear-gradient(90deg,#ef4444,#f97316)}
+.fate-hud .fh-bar.is-critical span{background:linear-gradient(90deg,#b91c1c,#ef4444);animation:fatePulse 1.1s ease-in-out infinite}
+@keyframes fatePulse{0%,100%{opacity:1}50%{opacity:.55}}
+.fate-hud .fh-dots{display:flex;gap:3px;margin:6px 0 2px}
+.fate-hud .fh-dots i{flex:1 1 0;height:5px;border-radius:99px;background:rgba(255,255,255,.08)}
+.fate-hud .fh-dots i.neg{background:rgba(239,68,68,.22)}
+.fate-hud .fh-dots i.pos{background:rgba(52,211,153,.22)}
+.fate-hud .fh-dots i.on{transform:scaleY(1.7);box-shadow:0 0 8px currentColor}
+.fate-hud .fh-dots i.on-neg{background:#ef4444;color:#ef4444}
+.fate-hud .fh-dots i.on-pos{background:#34d399;color:#34d399}
+.fate-hud .fh-last{margin-top:6px;font-size:11px;color:#a8b3c5}
+.fate-hud .fh-last svg{width:12px;height:12px;vertical-align:-2px}
+.fate-banner{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:14px;margin:0 0 12px;border:1px solid rgba(255,255,255,.09);background:rgba(10,14,22,.82)}
+.fate-banner .fb-icon{flex:0 0 auto;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06)}
+.fate-banner .fb-icon svg{width:17px;height:17px}
+.fate-banner .fb-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fate-banner .fb-copy strong{font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.fate-banner .fb-copy span{font-size:12.5px;line-height:1.5;color:#b6c0cf}
+.fate-banner.is-good{border-color:rgba(52,211,153,.4);background:linear-gradient(120deg,rgba(6,44,34,.8),rgba(9,15,20,.85))}
+.fate-banner.is-good .fb-icon{background:rgba(52,211,153,.16);color:#6ee7b7}
+.fate-banner.is-costly{border-color:rgba(245,165,36,.4);background:linear-gradient(120deg,rgba(46,30,6,.78),rgba(12,14,20,.86))}
+.fate-banner.is-costly .fb-icon{background:rgba(245,165,36,.16);color:#fbbf24}
+.fate-banner.is-bad{border-color:rgba(239,68,68,.42);background:linear-gradient(120deg,rgba(48,10,12,.8),rgba(12,14,20,.86))}
+.fate-banner.is-bad .fb-icon{background:rgba(239,68,68,.16);color:#f87171}
+.fate-banner.is-victory{border-color:rgba(251,191,36,.55);background:linear-gradient(120deg,rgba(52,38,4,.82),rgba(14,14,20,.86));box-shadow:0 0 28px rgba(251,191,36,.12)}
+.fate-banner.is-victory .fb-icon{background:rgba(251,191,36,.2);color:#fde68a}
+.fate-death-card{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:16px;margin:0 0 14px;border:1px solid rgba(239,68,68,.45);background:radial-gradient(ellipse at top left,rgba(80,12,16,.75),rgba(8,9,14,.95));box-shadow:0 12px 40px rgba(120,10,16,.25)}
+.fate-death-card .fd-mark{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.fate-death-card .fd-mark svg{width:24px;height:24px}
+.fate-death-card h3{margin:4px 0 6px;font-size:17px;font-weight:800;color:#fee2e2}
+.fate-death-card p{margin:0 0 11px;font-size:13px;line-height:1.65;color:#d6b8b8}
+.fate-death-card .eyebrow{color:#f87171;letter-spacing:.12em;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.fate-death-card .fd-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fate-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.03em;border:1px solid rgba(255,255,255,.12)}
+.fate-chip svg{width:11px;height:11px}
+.fate-chip.is-good{border-color:rgba(52,211,153,.4);color:#6ee7b7;background:rgba(52,211,153,.08)}
+.fate-chip.is-costly{border-color:rgba(245,165,36,.4);color:#fbbf24;background:rgba(245,165,36,.08)}
+.fate-chip.is-bad{border-color:rgba(239,68,68,.4);color:#f87171;background:rgba(239,68,68,.08)}
+.fate-chip.is-fatal{border-color:rgba(239,68,68,.65);color:#fecaca;background:rgba(127,29,29,.5)}
+.ending-dock.ended-death{border-color:rgba(239,68,68,.45);background:linear-gradient(160deg,rgba(40,9,12,.92),rgba(12,10,14,.95))}
+.ending-dock.ended-death .ed-icon{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.45);box-shadow:0 0 20px rgba(239,68,68,.18)}
+.ending-dock.ended-victory{border-color:rgba(251,191,36,.5);background:linear-gradient(160deg,rgba(38,28,5,.92),rgba(12,12,18,.95))}
+.recap-fate.is-bad{border-color:rgba(239,68,68,.35)}
+.recap-fate.is-good{border-color:rgba(52,211,153,.35)}
+.recap-fate .rs-val{min-width:38px}
+.recap-fate-tier{margin-top:8px;font-size:12px;font-weight:700;color:#e5e7eb;display:flex;align-items:center;gap:6px}
+.recap-fate-tier svg{width:14px;height:14px;color:#fbbf24}
+.recap-fate-world{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:3px;font-size:12px;color:#b6c0cf}
+.recap-fate-world strong{color:#cbd5e1;font-size:11px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:5px}
+.recap-fate-world strong svg{width:12px;height:12px}
+
 </style>
 </head>
 <body>
@@ -2145,7 +2206,7 @@ function normalizeAudioFxSettings(s) {
   s.musicEnabled = s.musicEnabled !== false;
   s.musicVolume = clamp(s.musicVolume == null ? DEFAULT_SETTINGS.musicVolume : s.musicVolume, 0, 1);
   s.uiSoundsEnabled = s.uiSoundsEnabled !== false;
-  if (!['auto', 'rain', 'wind', 'city', 'fire', 'space', 'off'].includes(s.ambientLayer)) s.ambientLayer = 'auto';
+  if (!['auto', 'rain', 'wind', 'city', 'fire', 'space', 'storm', 'tavern', 'off'].includes(s.ambientLayer)) s.ambientLayer = 'auto';
   s.echoMix = clamp(s.echoMix == null ? DEFAULT_SETTINGS.echoMix : s.echoMix, 0, 0.6);
   s.muffle = s.muffle === true;
   if (!['slow', 'normal', 'fast'].includes(s.musicTempo)) s.musicTempo = 'normal';
@@ -2184,7 +2245,7 @@ function loadSettings() {
   s.musicEnabled = s.musicEnabled !== false;
   s.musicVolume = clamp(s.musicVolume == null ? DEFAULT_SETTINGS.musicVolume : s.musicVolume, 0, 1);
   s.uiSoundsEnabled = s.uiSoundsEnabled !== false;
-  if (!['auto', 'rain', 'wind', 'city', 'fire', 'space', 'off'].includes(s.ambientLayer)) s.ambientLayer = 'auto';
+  if (!['auto', 'rain', 'wind', 'city', 'fire', 'space', 'storm', 'tavern', 'off'].includes(s.ambientLayer)) s.ambientLayer = 'auto';
   s.echoMix = clamp(s.echoMix == null ? DEFAULT_SETTINGS.echoMix : s.echoMix, 0, 0.6);
   s.muffle = s.muffle === true;
   if (!['slow', 'normal', 'fast'].includes(s.musicTempo)) s.musicTempo = 'normal';
@@ -2388,6 +2449,8 @@ function sanitizeRoom(raw) {
     canonPartnerReaction: asText(hRaw.canonPartnerReaction, '')
   };
   room.state = st;
+  // Fate Ledger (1b): old saves get living vitality/momentum fields; sealed outcomes stay clamped.
+  if (typeof ensureFate === 'function') ensureFate(st);
   // Story engine (4d): evolving skills ledger + chosen canon start point + Ending Saga state.
   st.skills = asArray(st.skills).map(x => (typeof normalizeSkillItem === 'function' ? normalizeSkillItem(x, 0) : x)).filter(Boolean).slice(0, 24);
   if (!st.skills.length) {
@@ -2410,6 +2473,9 @@ function sanitizeRoom(raw) {
       startedAt: asNumber(e.startedAt, 0),
       endedChapter: e.endedChapter == null ? null : Math.max(0, Math.round(asNumber(e.endedChapter, 0)))
     };
+    if (['death', 'victory'].includes(e.outcome)) { room.ending.outcome = e.outcome; room.ending.epilogue = truncate(asText(e.epilogue, ''), 1400); }
+    if (e.failedAction) room.ending.failedAction = truncate(asText(e.failedAction, ''), 160);
+    if (e.wonAction) room.ending.wonAction = truncate(asText(e.wonAction, ''), 160);
     if (room.ending.done && room.ending.endedChapter == null) room.ending.endedChapter = room.chapter || null;
   } else room.ending = null;
   const tl = room.timeline && typeof room.timeline === 'object' ? room.timeline : {};
@@ -2636,7 +2702,9 @@ class SoundEngine {
       wind: { ftype: 'bandpass', freq: 420, q: 0.9, gain: 0.11, lfo: 0.07, sweep: 180 },
       city: { ftype: 'lowpass', freq: 260, q: 0.4, gain: 0.12, lfo: 0.05, sweep: 70 },
       fire: { ftype: 'bandpass', freq: 720, q: 1.2, gain: 0.07, lfo: 0.45, sweep: 420 },
-      space: { ftype: 'lowpass', freq: 190, q: 0.8, gain: 0.1, lfo: 0.03, sweep: 40 }
+      space: { ftype: 'lowpass', freq: 190, q: 0.8, gain: 0.1, lfo: 0.03, sweep: 40 },
+      storm: { ftype: 'bandpass', freq: 300, q: 0.7, gain: 0.13, lfo: 0.21, sweep: 190 },
+      tavern: { ftype: 'bandpass', freq: 980, q: 0.6, gain: 0.06, lfo: 0.33, sweep: 320 }
     })[layer] || null;
   }
   teardownAmbient() {
@@ -2750,6 +2818,9 @@ class SoundEngine {
       const t = Math.max(this.nextTime, now + 0.008) + ((s % 2) ? sd * g.swing : 0);
       this.chord = g.prog[this.bar % g.prog.length];
       this.scheduleBar(s, t);
+      // Songs (1b): a leading hook motif on every bar downbeat — each vibe gets its own tune,
+      // transposed by chord and mood so the score never repeats itself.
+      if (s === 0) this.scheduleHook(t, g, this.chord);
       this.nextTime += sd;
       if (s === 15) this.bar++;
       this.step = (s + 1) % 16;
@@ -2763,6 +2834,90 @@ class SoundEngine {
       case 'anime': this.stepAnime(s, t, m, ch); break;
       case 'game': this.stepGame(s, t, m, ch); break;
       default: this.stepNoir(s, t, m, ch); break;
+    }
+  }
+  /* Songs (1b): a four-bar leading hook per vibe. Each bar picks the next phrase of the tune,
+     sits it on the chord root, and brightens or darkens it with the scene mood. */
+  scheduleHook(t, g, ch) {
+    if (!this.ctx) return;
+    const m = this.mood;
+    const bar = this.bar;
+    const phrase = bar % 4;
+    const base = g.root + 12 + (ch[0] || 0);
+    const pick = (arr, i) => arr[((i % arr.length) + arr.length) % arr.length];
+    const hot = m === 'Combat' || m === 'Climax';
+    const calm = m === 'Calm' || m === 'Investigation';
+    const sd = this.stepDur();
+    switch (this.vibe) {
+      case 'anime': {
+        // soaring, hopeful line - the opening theme of a long-running anime
+        const notes = [[0, 0], [7, 2], [12, 4], [10, 6], [7, 8], [5, 10], [4, 12], [7, 14]];
+        const line = phrase === 0 ? notes : phrase === 1 ? [[12, 0], [14, 2], [16, 4], [14, 6], [12, 8], [7, 10], [9, 12], [7, 14]]
+          : phrase === 2 ? [[16, 0], [19, 2], [21, 4], [19, 6], [16, 8], [14, 10], [12, 12], [14, 14]]
+          : [[12, 0], [9, 2], [7, 4], [4, 6], [7, 8], [9, 10], [12, 12], [7, 14]];
+        const step = hot ? 2 : 4;
+        line.forEach(([st, pos]) => {
+          if (pos % step !== 0) return;
+          const f = this.hz(base + st);
+          this.tone(f, t + pos * sd, sd * (hot ? 2.2 : 3.4), calm ? 0.042 : 0.058, 'triangle', { dest: 'melody', attack: 0.015 });
+          this.tone(f * 2, t + pos * sd, sd * 1.6, 0.018, 'sine', { dest: 'melody', attack: 0.01 });
+        });
+        break;
+      }
+      case 'manhwa': {
+        // dark trap plucks with tense half-step turns
+        const line = phrase === 0 ? [[0, 0], [3, 2], [7, 4], [10, 6], [7, 8], [3, 10], [5, 12], [0, 14]]
+          : phrase === 1 ? [[12, 0], [10, 2], [7, 4], [5, 6], [3, 8], [5, 10], [7, 12], [3, 14]]
+          : phrase === 2 ? [[0, 0], [0, 3], [7, 6], [6, 8], [5, 10], [3, 12], [0, 14]]
+          : [[15, 0], [12, 2], [10, 4], [7, 6], [5, 8], [3, 10], [0, 12], [0, 14]];
+        line.forEach(([st, pos]) => {
+          if (hot && pos % 2 === 1) return;
+          const f = this.hz(base + 12 + st);
+          this.tone(f, t + pos * sd, sd * 1.5, calm ? 0.04 : 0.06, 'sawtooth', { lowpass: 1500 + (hot ? 900 : 0), dest: 'melody', attack: 0.008 });
+          this.tone(f * 2, t + pos * sd, sd * 0.7, 0.02, 'square', { lowpass: 2400, dest: 'melody' });
+        });
+        break;
+      }
+      case 'comic': {
+        // brooding brass swells, slow motif
+        const line = phrase === 0 ? [[0, 0], [3, 4], [7, 8], [10, 12]]
+          : phrase === 1 ? [[12, 0], [10, 4], [7, 8], [3, 12]]
+          : phrase === 2 ? [[8, 0], [12, 4], [15, 8], [14, 12]]
+          : [[10, 0], [7, 4], [5, 8], [3, 12]];
+        line.forEach(([st, pos]) => {
+          const f = this.hz(base + st);
+          this.tone(f, t + pos * sd, sd * 6.5, hot ? 0.055 : 0.048, 'sawtooth', { lowpass: hot ? 1200 : 760, attack: 0.22, dest: 'melody' });
+          this.tone(f * 0.5, t + pos * sd, sd * 7, 0.03, 'triangle', { attack: 0.25, dest: 'melody' });
+        });
+        break;
+      }
+      case 'game': {
+        // chiptune quest theme
+        const line = phrase === 0 ? [[0, 0], [4, 2], [7, 4], [12, 6], [7, 8], [4, 10], [7, 12], [12, 14]]
+          : phrase === 1 ? [[14, 0], [12, 2], [9, 4], [7, 6], [9, 8], [12, 10], [14, 12], [16, 14]]
+          : phrase === 2 ? [[16, 0], [19, 2], [16, 4], [14, 6], [12, 8], [14, 10], [12, 12], [9, 14]]
+          : [[7, 0], [4, 2], [7, 4], [9, 6], [12, 8], [9, 10], [7, 12], [4, 14]];
+        line.forEach(([st, pos]) => {
+          if (calm && pos % 4 !== 0) return;
+          const f = this.hz(base + st);
+          this.tone(f, t + pos * sd, sd * 1.3, 0.04, 'square', { lowpass: 2800, dest: 'melody' });
+          this.tone(f * 1.5, t + pos * sd, sd * 0.8, 0.016, 'triangle', { dest: 'melody' });
+        });
+        break;
+      }
+      default: {
+        // noir: lonely trumpet-ish line over the rain
+        const line = phrase === 0 ? [[0, 0], [3, 3], [7, 6], [10, 9], [7, 12]]
+          : phrase === 1 ? [[12, 0], [10, 3], [7, 6], [5, 9], [3, 12]]
+          : phrase === 2 ? [[8, 0], [12, 3], [15, 6], [14, 9], [12, 12]]
+          : [[10, 0], [7, 3], [5, 6], [3, 9], [0, 12]];
+        line.forEach(([st, pos]) => {
+          const f = this.hz(base + 12 + st);
+          this.tone(f, t + pos * sd, sd * 4.2, 0.036, 'sawtooth', { lowpass: 1100, attack: 0.06, dest: 'melody', to: f * 0.985 });
+          this.tone(f * 2, t + pos * sd, sd * 2.2, 0.012, 'sine', { attack: 0.04, dest: 'melody' });
+        });
+        break;
+      }
     }
   }
   /* Manhwa / street action — 808 slides, trap hats, rolling snares, dark pentatonic plucks. */
@@ -3279,6 +3434,19 @@ class SoundEngine {
         [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.08, 0.7, 0.04, 'sine', { dest: 'sfx', attack: 0.04 })); break;
       case 'omen':
         this.tone(73.42, t, 1.1, 0.16, 'sine', { to: 55, dest: 'sfx', attack: 0.06 }); this.tone(110, t + 0.18, 0.9, 0.06, 'triangle', { to: 82.41, dest: 'sfx', attack: 0.08 }); break;
+      /* Story cues (1b): wounds, oaths, parleys, whispers of the crowd. */
+      case 'wound':
+        this.noise(t, 0.14, 0.2, 'bandpass', 900, 0.8, 'sfx'); this.tone(160, t, 0.3, 0.22, 'sawtooth', { to: 58, lowpass: 700, dest: 'sfx' });
+        this.tone(392, t + 0.12, 0.5, 0.045, 'triangle', { to: 293.66, dest: 'sfx' }); break;
+      case 'oath':
+        [293.66, 392, 440, 587.33].forEach((f, i) => this.tone(f, t + i * 0.09, 0.9, 0.06, 'sine', { dest: 'sfx', attack: 0.04 }));
+        this.tone(65.41, t, 1.2, 0.2, 'sine', { dest: 'sfx', attack: 0.1 }); break;
+      case 'parley':
+        this.tone(392, t, 0.22, 0.06, 'triangle', { dest: 'sfx' }); this.tone(523.25, t + 0.16, 0.22, 0.055, 'triangle', { dest: 'sfx' });
+        this.tone(440, t + 0.34, 0.4, 0.05, 'sine', { dest: 'sfx' }); break;
+      case 'crowd':
+        this.noise(t, 0.7, 0.09, 'bandpass', 680, 0.5, 'sfx', 1100);
+        this.noise(t + 0.1, 0.5, 0.06, 'bandpass', 1400, 0.7, 'sfx', 2600); break;
       case 'sting':
         this.tone(220, t, 0.09, 0.14, 'sawtooth', { lowpass: 1600, dest: 'sfx' }); this.tone(277.18, t + 0.02, 0.14, 0.1, 'sawtooth', { lowpass: 1600, dest: 'sfx' }); this.tone(329.63, t + 0.04, 0.28, 0.085, 'sawtooth', { lowpass: 1800, dest: 'sfx' }); break;
       case 'riser':
@@ -3330,6 +3498,23 @@ class SoundEngine {
       }
       case 'advance':
         this.tone(660, t, 0.07, 0.05, 'sine', { dest: 'sfx' }); break;
+      /* Fate Ledger cues (1b): the sound of a choice landing. */
+      case 'fate-triumph':
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.055, 0.5, 0.075, 'triangle', { dest: 'sfx', attack: 0.01 }));
+        this.noise(t + 0.25, 0.35, 0.03, 'highpass', 5200, 0.6, 'sfx'); break;
+      case 'fate-setback':
+        this.noise(t, 0.16, 0.16, 'bandpass', 520, 0.9, 'sfx', 220);
+        this.tone(196, t, 0.34, 0.2, 'sawtooth', { to: 82, lowpass: 620, dest: 'sfx' });
+        this.tone(110, t + 0.1, 0.42, 0.14, 'sine', { to: 55, dest: 'sfx' }); break;
+      case 'fate-victory':
+        [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.07, 0.9, 0.085, i < 3 ? 'triangle' : 'sine', { dest: 'sfx', attack: 0.012 }));
+        this.noise(t, 0.8, 0.1, 'highpass', 2400, 0.5, 'sfx'); this.tone(65.41, t, 1.4, 0.26, 'sine', { to: 130.81, dest: 'sfx' }); break;
+      case 'fate-death':
+        this.tone(146.83, t, 1.5, 0.3, 'sawtooth', { to: 32, lowpass: 420, dest: 'sfx' });
+        this.tone(98, t + 0.15, 1.6, 0.24, 'sine', { to: 26, dest: 'sfx' });
+        this.noise(t, 0.5, 0.12, 'lowpass', 300, 0.7, 'sfx');
+        [293.66, 261.63, 220, 164.81].forEach((f, i) => this.tone(f, t + 0.7 + i * 0.22, 0.9, 0.06, 'triangle', { dest: 'sfx', attack: 0.03 }));
+        break;
       default: break;
     }
   }
@@ -3339,6 +3524,543 @@ class SoundEngine {
   }
 }
 const audio = new SoundEngine();
+
+/* ════════════════════════════════════════════════════════════════════
+   1b. Fate Ledger — living consequences for every world.
+   Every staged move is resolved deterministically from what the lead chose:
+   intent vs. the scene's mood, the risk taken, wounds, momentum and roll.
+   The result moves vitality, reputation, momentum and the story itself:
+   repeated bad calls kill the lead; a clean streak can win the saga;
+   anything in between leaves scars, debts and a changed world.
+   ════════════════════════════════════════════════════════════════════ */
+const FATE_TIERS = ['triumph', 'success', 'pyrrhic', 'setback', 'disaster'];
+const FATE_MOOD_FIT = {
+  Calm:        { Diplomatic: 10, Calculated: 6, Investigation: 6, Tactical: 4, Stealth: 2, Environmental: 2, Deceptive: -2, Aggressive: -8 },
+  Investigation:{ Investigation: 12, Calculated: 8, Tactical: 6, Stealth: 5, Diplomatic: 3, Deceptive: 0, Environmental: 0, Aggressive: -5 },
+  Tension:     { Tactical: 10, Calculated: 8, Deceptive: 6, Stealth: 5, Diplomatic: 4, Investigation: 4, Environmental: 2, Aggressive: 1 },
+  Combat:      { Aggressive: 12, Tactical: 10, Environmental: 8, Calculated: 3, Stealth: 2, Deceptive: 0, Diplomatic: -4, Investigation: -5 },
+  Climax:      { Aggressive: 10, Tactical: 9, Environmental: 6, Calculated: 5, Diplomatic: 4, Deceptive: 2, Stealth: 1, Investigation: 0 }
+};
+const FATE_RISK_BONUS = { Low: -4, Medium: 0, High: 7, Extreme: 11 };
+const FATE_INTENT_LABELS = {
+  Aggressive: ['Aggressive', 'هجومي'], Calculated: ['Calculated', 'محسوب'], Diplomatic: ['Diplomatic', 'دبلوماسي'],
+  Stealth: ['Stealth', 'تسلّل'], Investigation: ['Investigation', 'تحقيق'], Deceptive: ['Deceptive', 'خداع'],
+  Tactical: ['Tactical', 'تكتيكي'], Environmental: ['Environmental', 'استغلال المكان']
+};
+
+function fateTierText(tier, ar) {
+  const map = {
+    triumph: ['Triumph', 'انتصار ساحق'], success: ['Success', 'نجاح'], pyrrhic: ['Pyrrhic win', 'فوز باهظ'],
+    setback: ['Setback', 'انتكاسة'], disaster: ['Disaster', 'كارثة'], fatal: ['Fatal', 'مصرع']
+  };
+  const row = map[tier] || map.setback;
+  return ar ? row[1] : row[0];
+}
+function fateTierHint(tier, ar) {
+  const map = {
+    triumph: ['Clean win. +Vitality, +Momentum, +Reputation, a canon branch bends your way.', 'فوز نظيف: حيوية واندفاع وسمعة أعلى، والكانون ينحني لصالحك.'],
+    success: ['It lands. Small gains, no wound.', 'تنجح الخطوة: مكاسب صغيرة وبلا أذى.'],
+    pyrrhic: ['You get what you wanted and pay for it in blood.', 'تنال ما أردت لكنك تدفع الثمن دمًا.'],
+    setback: ['Wrong read. The world pushes back and the lead gets hurt.', 'قراءة خاطئة: العالم يرد عليك والضرر يصل إليك.'],
+    disaster: ['A catastrophic miss. Wounds, lost ground, a life hanging by a thread.', 'خطأ كارثي: جروح وفقدان أرض وشخص على حافة الموت.'],
+    fatal: ['Mortal blow. The lead goes down for good.', 'ضربة قاتلة. البطل يسقط إلى الأبد.']
+  };
+  const row = map[tier] || map.setback;
+  return ar ? row[1] : row[0];
+}
+
+/* Read-only view of the fate fields so old saves and snapshots work untouched. */
+function fateRead(st) {
+  const s = st && typeof st === 'object' ? st : {};
+  const flags = s.fateFlags && typeof s.fateFlags === 'object' ? s.fateFlags : {};
+  return {
+    vitality: clamp(Math.round(asNumber(s.vitality, 100)), 0, 100),
+    momentum: clamp(Math.round(asNumber(s.momentum, 0)), -5, 5),
+    fateOutcome: ['dead', 'victorious'].includes(s.fateOutcome) ? s.fateOutcome : '',
+    fateFlags: flags,
+    fateLedger: asArray(s.fateLedger).filter(e => e && typeof e === 'object'),
+    fateLast: s.fateLast && typeof s.fateLast === 'object' ? s.fateLast : null
+  };
+}
+function ensureFate(st) {
+  if (!st || typeof st !== 'object') return st;
+  if (!Number.isFinite(Number(st.vitality))) st.vitality = 100;
+  st.vitality = clamp(Math.round(asNumber(st.vitality, 100)), 0, 100);
+  if (!Number.isFinite(Number(st.momentum))) st.momentum = 0;
+  st.momentum = clamp(Math.round(asNumber(st.momentum, 0)), -5, 5);
+  if (!st.fateFlags || typeof st.fateFlags !== 'object') st.fateFlags = {};
+  if (!Array.isArray(st.fateLedger)) st.fateLedger = [];
+  if (!['dead', 'victorious', ''].includes(st.fateOutcome)) st.fateOutcome = '';
+  if (!st.fateLast || typeof st.fateLast !== 'object') st.fateLast = null;
+  return st;
+}
+function fateMoodOf(room, fallback) {
+  const cur = room && room.current;
+  const m = (cur && cur.mood) || fallback || 'Tension';
+  return FATE_MOOD_FIT[m] ? m : 'Tension';
+}
+function fateIntent(choice) {
+  const i = normalizeIntent(choice && choice.intent);
+  return FATE_MOOD_FIT.Tension[i] != null ? i : 'Calculated';
+}
+function fateRisk(choice) {
+  return normalizeRisk(choice && choice.risk);
+}
+
+/* Deterministic forecast: shown on each choice button and used again when the turn resolves. */
+function fateForecast(room, st, choice, ch) {
+  const prev = fateRead(st);
+  if (prev.fateOutcome === 'dead') {
+    return { tier: 'fatal', score: -100, delta: 0, vitalityBefore: prev.vitality, vitalityAfter: prev.vitality, dead: true, already: true };
+  }
+  const intent = fateIntent(choice);
+  const risk = fateRisk(choice);
+  const mood = fateMoodOf(room, (st && st.lastMood) || 'Tension');
+  const fit = FATE_MOOD_FIT[mood][intent] != null ? FATE_MOOD_FIT[mood][intent] : 0;
+  const rBonus = FATE_RISK_BONUS[risk] != null ? FATE_RISK_BONUS[risk] : 0;
+  const vit = prev.vitality;
+  const vitMod = (vit - 50) / 5;
+  const momMod = prev.momentum * 7;
+  const roll = (hashStr([room && room.seed || '', ch, normName(choice && choice.label), intent, risk].join('|')) % 41) - 20;
+  const score = Math.round(18 + fit + rBonus + vitMod + momMod + roll);
+  let tier = 'setback';
+  if (score >= 65) tier = 'triumph';
+  else if (score >= 35) tier = 'success';
+  else if (score >= 15) tier = 'pyrrhic';
+  else if (score >= -10) tier = 'setback';
+  else tier = 'disaster';
+  const delta = { triumph: 12, success: 3, pyrrhic: -14, setback: -26, disaster: -42 }[tier];
+  const vitalityAfter = vit + delta <= 0 && !prev.fateFlags.secondWindUsed ? 16 : clamp(vit + delta, 0, 100);
+  const lethal = vit + delta <= 0 && !!prev.fateFlags.secondWindUsed;
+  const secondWind = vit + delta <= 0 && !prev.fateFlags.secondWindUsed;
+  return {
+    tier: secondWind ? 'setback' : tier, baseTier: tier, score, roll, fit, delta: vitalityAfter - vit,
+    vitalityBefore: vit, vitalityAfter: lethal ? 0 : vitalityAfter, lethal: lethal, secondWind: secondWind,
+    intent: intent, risk: risk, mood: mood, momentumBefore: prev.momentum
+  };
+}
+
+/* Full resolution at turn time — same math as the forecast, plus momentum and flags. */
+function fateResolve(room, st, choice, ch) {
+  const f = fateForecast(room, st, choice, ch);
+  const prev = fateRead(st);
+  if (f.already) return Object.assign(f, { id: uid('fate'), chapter: ch, label: truncate(asText(choice && choice.label, ''), 140), momentumAfter: prev.momentum });
+  const base = f.baseTier || f.tier;
+  let mom = prev.momentum;
+  if (base === 'triumph' || base === 'success') mom = Math.min(5, mom + 1);
+  else if (base === 'pyrrhic') mom = mom > 0 ? mom - 0 : Math.max(-5, mom);
+  else if (base === 'setback') mom = Math.max(-5, mom - 1);
+  else if (base === 'disaster') mom = Math.max(-5, mom - 2);
+  const dead = !!f.lethal;
+  const victory = !dead && mom >= 4 && f.vitalityAfter >= 55;
+  return {
+    id: uid('fate'), chapter: ch, label: truncate(asText(choice && choice.label, ''), 140),
+    intent: f.intent, risk: f.risk, mood: f.mood, score: f.score, fit: f.fit,
+    tier: dead ? 'fatal' : f.tier, baseTier: base, vitalityBefore: f.vitalityBefore, vitalityAfter: dead ? 0 : f.vitalityAfter,
+    vitalityDelta: (dead ? 0 : f.vitalityAfter) - f.vitalityBefore,
+    momentumBefore: prev.momentum, momentumAfter: mom, momentumDelta: mom - prev.momentum,
+    secondWind: !!f.secondWind, dead: dead, victory: victory
+  };
+}
+
+function fateCondLabel(vitality, ar) {
+  if (vitality <= 0) return ar ? 'ميت' : 'Dead';
+  if (vitality <= 22) return ar ? 'حرِج' : 'Critical';
+  if (vitality <= 45) return ar ? 'مصاب' : 'Wounded';
+  if (vitality <= 70) return ar ? 'متألّم' : 'Bruised';
+  return ar ? 'متماسك' : 'Stable';
+}
+function fateMomentumLabel(mom, ar) {
+  if (mom >= 4) return ar ? 'لا يُوقف' : 'Unstoppable';
+  if (mom >= 2) return ar ? 'صاعد' : 'Rising';
+  if (mom >= 1) return ar ? 'واثق' : 'Confident';
+  if (mom >= -1) return ar ? 'متعادل' : 'Neutral';
+  if (mom >= -3) return ar ? 'مطارد' : 'Hunted';
+  return ar ? 'على الحافة' : 'On the brink';
+}
+function fateMomentumText(mom, ar) {
+  const n = Math.abs(mom);
+  const up = mom > 0;
+  if (mom === 0) return ar ? '0 — لا سلسلة' : '0 — no streak';
+  if (up) return ar ? `${mom} — ${n} خطوات ناجحة متتالية` : `${mom} — ${n} clean call${n === 1 ? '' : 's'} in a row`;
+  return ar ? `${mom} — ${n} أخطاء متتالية` : `${mom} — ${n} bad call${n === 1 ? '' : 's'} in a row`;
+}
+function fateVitalityLabel(ar) { return ar ? 'الحيوية' : 'Vitality'; }
+
+/* Public status of the lead's run for chips, recaps and tests. */
+function fateStatusLine(state, ar) {
+  const f = fateRead(state);
+  const heart = state && state.heartline && state.heartline.enabled ? state.heartline : null;
+  if (f.fateOutcome === 'dead') return ar ? 'البطل سقط. انتهت الحكاية.' : 'The lead has fallen. The story is over.';
+  if (f.fateOutcome === 'victorious') return ar ? 'البطل انتصر. أُقفلت الملحمة.' : 'The lead won. The saga is sealed.';
+  const line = ar
+    ? `الحيوية ${f.vitality}/100 · الاندفاع ${fateMomentumLabel(f.momentum, true)}`
+    : `Vitality ${f.vitality}/100 · Momentum ${fateMomentumLabel(f.momentum, false)}`;
+  return heart ? line + ' · ' + (ar ? 'خط القلب ' + heart.bond + '/100' : 'Heartline ' + heart.bond + '/100') : line;
+}
+
+/* ── World events tied to the chosen work and the lead ─────────────────── */
+function fateCanonEvent(room, lore, state, ch, fate, ar) {
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork((lore && lore.world && (lore.world.name || '')) || (room && room.seed && room.seed.world) || '') : null;
+  const lead = (lore && lore.character && lore.character.name) || 'The lead';
+  const st = fateRead(state);
+  const locPool = (cw && cw.loc && cw.loc.length) ? cw.loc : ['the old quarter', 'the market', 'the station'];
+  const loc = locPool[ch % locPool.length];
+  const locArPool = (cw && FATE_CANON_LOC_AR[cw.name] && FATE_CANON_LOC_AR[cw.name].length) ? FATE_CANON_LOC_AR[cw.name] : null;
+  const locAr = locArPool ? locArPool[ch % locArPool.length] : arFateLoc(loc);
+  if (!cw) {
+    if (ar) {
+      const list = [
+        `في ${arFateLoc(loc)}، وصلت أنباء عن ${lead} إلى كل من يهمّه الأمر: من يتحدّى أهل السلطة يجدهم في كل زاوية.`,
+        `المدينة تتحرّك ببطء: حلفاء ${lead} يجمعون الدلائل، وأعداؤه يشترون الصمت.`,
+        `حدثٌ غريب في ${arFateLoc(loc)}: شخصٌ مجهول يسأل عن ${lead} بالاسم، ويدفع نقدًا مقابل أي معلومة.`
+      ];
+      return { title: 'صدى العالم', detail: list[ch % list.length], chapter: ch, world: (lore && lore.world && lore.world.name) || '' };
+    }
+    const list = [
+      `Word of ${lead}'s move reaches ${loc} before sunrise — the factions that matter start adjusting their plans around a name they did not expect.`,
+      `The city answers in kind: ${lead}'s allies gather what proof they can, while old enemies quietly buy silence.`,
+      `A stranger walks into ${loc} asking for ${lead} by name, paying cash for any rumour that sticks.`
+    ];
+    return { title: 'World Echo', detail: list[ch % list.length], chapter: ch, world: (lore && lore.world && lore.world.name) || '' };
+  }
+  const P = cw.protag.name, A = cw.antag.name, L = cw.ally.name, W = cw.name;
+  const WAr = fateWorldAr(W);
+  if (ar) {
+    if (fate && fate.dead) return { title: 'نهاية غير مكتوبة', detail: `في ${locAr} سقط ${lead} أمام ${A}، وتوقف النص عند هذا الحد.`, chapter: ch, world: W };
+    if (fate && fate.victory) return { title: 'نصر خارج النص', detail: `في ${locAr} هزم ${lead} الخصم ${A} وغيّر قصة ${WAr} كلها. صار الاسم الذي يتذكره العالم.`, chapter: ch, world: W };
+    const list = [
+      `في ${locAr}، ${P} يطارد ${A} كما تريد قصة ${WAr} — لكن ${lead} صار في منتصف الطريق، والحدث القادم صار من نصيبه.`,
+      `${A} يتحرك في ${locAr} ليسبق ${P} بخطوة، و${lead} هو الخيط الذي لم يحسب حسابه.`,
+      `${L} يجد في ${locAr} أثرًا من ${lead}، ويقرر أن يحميه قبل أن يكتشفه ${A}.`,
+      `حلفاء ${P} في ${locAr} يسألون: هل ${lead} عائق أم فرصة؟ الجواب يتغير مع كل فصل.`
+    ];
+    return { title: 'حدث من ' + WAr, detail: list[ch % list.length], chapter: ch, world: W };
+  }
+  if (fate && fate.dead) return { title: 'A Page Torn Out', detail: `At ${loc}, ${lead} falls before ${A}. The script of ${W} stops dead at this line.`, chapter: ch, world: W };
+  if (fate && fate.victory) return { title: 'A Page Rewritten', detail: `At ${loc}, ${lead} breaks ${A} and rewrites ${W} in the doing. The world remembers the name that was never in the script.`, chapter: ch, world: W };
+  const list = [
+    `In ${loc}, ${P} still hunts ${A} the way ${W} demands — but ${lead} now stands in the middle of the road, and the next beat belongs to them.`,
+    `${A} moves through ${loc} to stay a step ahead of ${P}; ${lead} is the variable that was never in the count.`,
+    `${L} finds a trace of ${lead} in ${loc}, and decides to shield this new variable before ${A} learns its name.`,
+    `Allies of ${P} in ${loc} are asking whether ${lead} is a threat or a way out. Every chapter changes the answer.`
+  ];
+  return { title: 'Canon Event — ' + W, detail: list[ch % list.length], chapter: ch, world: W };
+}
+function arFateLoc(s) {
+  const map = { 'the old quarter': 'الحيّ القديم', 'the market': 'السوق', 'the station': 'المحطة' };
+  return map[s] || 'وسط المدينة';
+}
+
+/* Arabic names for the canon works and their key places, so Arabic world events read natively. */
+const FATE_WORLD_AR = {
+  'Viral Hit': 'فايرال هيت', 'Solo Leveling': 'سولو ليفلينغ', 'Tower of God': 'برج الرب', 'Lookism': 'لوكيزم',
+  'The God of High School': 'إله المدرسة الثانوية', 'Naruto': 'ناروتو', 'One Piece': 'ون بيس', 'Jujutsu Kaisen': 'جوجوتسو كايسن',
+  'Demon Slayer': 'قاتل الشياطين', 'Attack on Titan': 'هجوم العمالقة', 'My Hero Academia': 'أكاديمية الأبطال', 'Bleach': 'بليتش',
+  'Chainsaw Man': 'رجل المنشار', 'Hunter x Hunter': 'هانتر × هانتر', 'Dragon Ball Z': 'دراغون بول Z', 'One Punch Man': 'ون بنش مان',
+  'Genshin Impact': 'جينشين إمباكت', 'Honkai: Star Rail': 'هونكاي: ستار ريل', 'Elden Ring': 'إلدن رينغ', 'Cyberpunk 2077': 'سايبربانك 2077',
+  'Batman': 'باتمان', 'Spider-Man': 'سبايدر مان', 'Invincible': 'إنفينسيبل', "Omniscient Reader's Viewpoint": 'رؤية القارئ العليم'
+};
+const FATE_CANON_LOC_AR = {
+  'Viral Hit': ['زقاق خلف شارع رئيسي', 'سطح مدرسة مونسونغ', 'غرفة استوديو نيوتيوبر', 'جناح المستشفى', 'صالة الملاكمة القديمة'],
+  'Solo Leveling': ['بوابة من الفئة C عند طرف سيول', 'فرع جمعية الصيادين', 'قاعة اجتماعات النقابة', 'شقة جينوو الضيقة', 'ظل الزنزانة المزدوجة'],
+  'Tower of God': ['طابق الاختبارات', 'قاعة الانتظار في الطابق الثاني', 'حلبة حجرية عائمة', 'لوحة لعبة التاج', 'الدرج المظلم تحت الاختبارات'],
+  'Lookism': ['عربة مترو متوقفة على الخط الثالث', 'محطة كومهو', 'الجسر المدمّر فوق نهر الهان', 'محطة دونغميو', 'الرصيف الذي بدأت منه اللعبة الأولى'],
+  'The God of High School': ['حلبة بطولة المدارس', 'دور سيول التمهيدي', 'سطح مبنى يطل على الحلبة', 'المستشفى الذي يُحتجز فيه تايجين', 'السماء فوق المسرح'],
+  'Naruto': ['ساحة تدريب في قرية الورق', 'غابة الموت في امتحان الشونين', 'جسر عظيم خارج القرية', 'وادي النهاية', 'سطح مبنى الهوكاجي'],
+  'One Piece': ['ميناء صغير في البحر الكبير', 'سوق في جزيرة صغيرة', 'سطح سفينة قرصان', 'ساحة بلدة ساحلية', 'جزيرة مهجورة تحت المطر'],
+  'Jujutsu Kaisen': ['مدرسة جوجوتسو الثانوية', 'نفق مهجور في شيبويا', 'معبد قديم على تل', 'قاعة محطة القطار', 'سطح مستشفى مهجور'],
+  'Demon Slayer': ['غابة كثيفة قبل الفجر', 'محطة قطار في منتصف الليل', 'سوق بلدة قديمة', 'جبل صامت تحت الثلج', 'قصر بلا نهاية'],
+  'Attack on Titan': ['سطح سور ماريا', 'حيّ داخل الأسوار', 'غابة العمالقة', 'مقر فيلق الاستطلاع', 'سرداب تحت كنيسة قديمة'],
+  'My Hero Academia': ['ساحة تدريب أكاديمية الأبطال', 'مركز التسوق في المدينة', 'سطح مدرسة الأبطال', 'مقر عصبة الأشرار', 'ملعب الرياضة المدرسي'],
+  'Bleach': ['شارع في حي كاراكورا', 'محل يورويتشي', 'سيفيك تاون', 'قصر الروح', 'ساحة هويكو موندو'],
+  'Chainsaw Man': ['زقاق في طوكيو', 'مقهى صغير', 'محطة قطار مهجورة', 'مبنى آمن للصيادين', 'سطح أحد الأبراج'],
+  'Hunter x Hunter': ['موقع اختبار الصيادين', 'جزيرة صيد الأخطار', 'برج السماء', 'سوق مدينة يورك', 'غابة كثيفة تحت المطر'],
+  'Dragon Ball Z': ['صحراء واسعة قبل المعركة', 'غرفة الزمن', 'قرية صغيرة', 'حلبة بطولة الفنون القتالية', 'كوكب بلا سماء'],
+  'One Punch Man': ['شارع في مدينة Z', 'مقر جمعية الأبطال', 'سوق مزدحم', 'سطح بناية عالية', 'ساحة تدريب فارغة'],
+  'Genshin Impact': ['أطلال قديمة في موندشتاد', 'ميناء ليوي', 'غابة زهرة الثلج', 'معبد إينازوما', 'قلب الصحراء'],
+  'Honkai: Star Rail': ['محطة الفضاء هيرتا', 'شارع في بيلوبوغ', 'ساحة الميناء الصيني', 'قطار يدور بين النجوم', 'أطلال كوكب جامد'],
+  'Elden Ring': ['أطلال في نهاية الأراضي', 'طريق قديم تحت المطر', 'قلعة على منحدر', 'ساحة مغمورة بالمياه', 'مخزن تحت الأرض'],
+  'Cyberpunk 2077': ['زقاق في نايت سيتي', 'محل أكواب في واتسون', 'مبنى ضخم وسط المدينة', 'ضواحي المدينة', 'شارع قرب برج أوراساكا'],
+  'Batman': ['سطح في شارع الجريمة', 'كهف باتمان', 'ممر في أركام', 'مبنى الشرطة', 'مقهى آيسبرغ'],
+  'Spider-Man': ['سطح مبنى في كوينز', 'إدارة ديلي بيوغل', 'حارة في مانهاتن ليلًا', 'مدرسة ميدتاون', 'برج أوزكورب'],
+  'Invincible': ['أسطح شيكاغو', 'مقر الفريق الصغير', 'بيت عائلة غرايسون', 'مركز قيادة GDA', 'ساحة حرب تحت سماء حمراء'],
+  "Omniscient Reader's Viewpoint": ['عربة مترو متوقفة', 'جسر فوق نهر الهان', 'سطح مبنى في سيول', 'قبة غمون', 'أطلال العالم القديم']
+};
+function fateWorldAr(name) { return FATE_WORLD_AR[name] || name; }
+
+/* ── World event list for the Chapter Recap modal (EN / AR) ────────────── */
+function fateEventList(room, ch, fate, ar) {
+  const lore = room.lore || {}, cur = room.current || {};
+  const lead = (lore.character && lore.character.name) || 'The lead';
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork((lore.world && lore.world.name) || '') : null;
+  const P = cw ? cw.protag.name : 'the chosen hero', A = cw ? cw.antag.name : 'the main threat', L = cw ? cw.ally.name : 'the ally';
+  const rows = [];
+  if (ar) {
+    if (fate && fate.dead) return ['سقط ' + lead + ' في ' + fateWorldAr((lore.world && lore.world.name) || 'هذا العالم') + ' عند الفصل ' + ch + '.', 'ردّ العالم: انتهت القصة هنا، وحلفاء ' + lead + ' يعرفون أن أحدًا لم يعد يستطيع إنقاذه.', 'الحكاية أُغلقت عند هذا الفصل — يمكنك العودة بالزمن لتغيير القرار.'];
+    if (fate && fate.victory) return ['فاز ' + lead + ' وأغلق الحكاية عند الفصل ' + ch + ' — ' + fateWorldAr((lore.world && lore.world.name) || 'هذا العالم') + ' تغيّر للأبد.', 'ردّ العالم: ' + (cw ? A + ' انكسر أمام ' + lead + '، و' + P + ' لم يعد البطل الوحيد في القصة.' : 'كل من راهن ضد ' + lead + ' خسر الرهان.'), 'الحكاية اكتملت باسم ' + lead + '.'];
+  }
+  if (ar) {
+    rows.push(`الحدث الأساسي: ${fate && fate.label ? '«' + fate.label + '»' : 'خطوة جديدة'} — ثم ${fate ? (fate.dead ? 'سقط ' + lead : fate.victory ? 'فاز ' + lead + ' وأُقفلت الملحمة' : 'النتيجة: ' + fateTierText(fate.tier, true)) : 'انتظر العالم الجواب'}.`);
+    rows.push(`ردّ العالم: ${cw ? P + ' و' + A + ' شعرا بتغيّر الخريطة بعد خطوة ' + lead + '.' : 'السلطات والأطراف المتنافسة بدأت تحسب حساب ' + lead + '.'}`);
+    rows.push(`أثر الخطوة: ${fate && !fate.dead ? (fate.vitalityDelta >= 0 ? 'حيوية +' : 'حيوية ') + fate.vitalityDelta + '، الاندفاع ' + fate.momentumAfter : 'الأثر بقي في الذاكرة.'}`);
+    if (fate && fate.secondWind) rows.push('نجاة بأعجوبة: الجسد كاد يستسلم، والمرة القادمة بلا رحمة.');
+    return rows;
+  }
+  rows.push(`Core event: ${fate && fate.label ? '"' + fate.label + '"' : 'a new move'} — ${fate ? (fate.dead ? lead + ' falls' : fate.victory ? lead + ' wins the saga' : 'outcome: ' + fateTierText(fate.tier, false)) : 'the world waits for an answer'}.`);
+  rows.push(`World echo: ${cw ? P + ' and ' + A + ' both feel the map shift around ' + lead + '\'s move.' : 'Rival powers begin recalculating around ' + lead + '.'}`);
+  rows.push(`Consequence: ${fate && !fate.dead ? 'Vitality ' + (fate.vitalityDelta >= 0 ? '+' : '') + fate.vitalityDelta + ', momentum ' + fate.momentumAfter : 'the cost lives on in memory.'}`);
+  if (fate && fate.secondWind) rows.push('Second wind: the body almost gave out — next time there is no mercy.');
+  return rows;
+}
+
+/* ── Dialogue: more talk in every chapter, grounded in the chosen world ── */
+function fateDialogue(room, state, opts) {
+  const o = opts || {};
+  const lore = room.lore || {}, st = state || room.state || {};
+  const lead = (lore.character && lore.character.name) || 'The lead';
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork((lore.world && lore.world.name) || '') : null;
+  const roster = asArray(st.roster);
+  const alive = (n, fb) => { const m = roster.find(x => x.name === n); return m && m.status !== 'Dead' ? m.name : fb; };
+  const P = alive(cw && cw.protag.name, 'the hero');
+  const A = alive(cw && cw.antag.name, 'the enemy');
+  const L = alive(cw && cw.ally.name, 'the ally');
+  const W = cw ? cw.name : ((lore.world && lore.world.name) || 'this world');
+  const rng = mulberry32(hashStr('talk|' + (room.seed && room.seed.world || W) + '|' + lead + '|' + (o.ch || 0) + '|' + (o.label || '') + '|' + (o.tier || '')));
+  const pick = arr => arr[Math.floor(rng() * arr.length) % arr.length];
+  const fate = o.fate || null;
+  if (o.ar) {
+    const rows = [];
+    const WAr = fateWorldAr(W);
+    rows.push(pick([
+      `«اسمعني جيدًا يا ${lead}»، قال ${L} وهو يمسح المطر عن وجهه. «${WAr} لم تعد كما كانت. كل خطوة تخطوها هنا يسمع عنها ${A} قبل أن تصل.»`,
+      `«أتعرف لماذا ${A} لا ينام؟» سأل ${L} وهو ينظر إلى الأضواء البعيدة. «لأنه يعرف أن شخصًا مثلك لا يظهر مرتين. إما أن تستغل الفرصة، أو يبتلعك المكان.»`,
+      `«كنت أظن أنني أفهم ${WAr}»، قال ${lead} بهدوء. أجاب ${L}: «لا أحد يفهمها. نحن فقط نعيش فيها، وبعضنا يترك أثرًا قبل أن يرحل.»`
+    ]));
+    rows.push(pick([
+      `وقف ${P} على بعد خطوات، وصوته حاد: «لست ضدك يا ${lead}. لكن إن أوقفتني عن ${A}، فستكون في الجهة الخطأ.»`,
+      `«لم أطلب مساعدتك»، قال ${P}. «أعرف»، أجاب ${lead}. «لكن ${W} لا تسأل أحدًا عما يريد.»`,
+      `نظر ${P} إلى ${lead} طويلًا ثم قال: «سأعطيك فرصة واحدة. لا تضيعها.»`
+    ]));
+    rows.push(pick([
+      `«دخلت ${WAr} كأنك تعرف النهاية»، قال ${A} من الظلام. «لا أعرفها»، أجاب ${lead}. «أنا فقط أقرأ أسرع منك.»`,
+      `أمسك ${L} بكم ${lead}. «لو سارت الأمور بشكل سيئ، وما الذي سيسير جيدًا؟ ما الخطة؟» نظر ${lead} إلى الأمام: «أن نختار الخطوة الصحيحة، ثم نبقى أحياء.»`,
+      `«كل من في ${WAr} يظن نفسه بطل القصة»، قال ${L} بهدوء. «هذه هي المشكلة»، رد ${lead}. «كلهم يتكلمون، ولا أحد يعرف كيف تنتهي الحكاية.»`
+    ]));
+    if (fate && fate.dead) {
+      rows.push(`ثم انقطع كل شيء. نظر ${A} إلى ${lead} وهو يهوي: «الآن فهمت. كنت مجرد سطر لم يكتبه أحد.»`);
+    } else if (fate && fate.victory) {
+      rows.push(`تراجع ${A} خطوة إلى الوراء لأول مرة: «مستحيل... أنت لست في النص!» ابتسم ${lead} بهدوء وقال: «لهذا ربحت.»`);
+    } else if (fate) {
+      const line = {
+        triumph: `«${fate.label}» — بهذه الخطوة غيّر ${lead} كل شيء. ضحك ${L} بصوت عالٍ. أما ${A} فلم يقل شيئًا، وكان صمته أخطر من أي تهديد.`,
+        success: `«تمت الخطوة»، قال ${lead} بهدوء. رد ${P}: «خطوة جيدة... لكن ${A} لن يقف مكتوف اليدين.»`,
+        pyrrhic: `«ربحت... لكن انظر إلى يدك»، قال ${L} وهو يضمد الجرح. «كان الثمن كبيرًا يا ${lead}.»`,
+        setback: `«لا، لا، لا!» صاح ${L} بينما تراجع ${lead}. «هذه القراءة كانت خاطئة!» وقال ${A} من بعيد: «شكرًا لأنك أعطيتني ما أردت.»`,
+        disaster: `سقط ${lead} على ركبتيه والدم يسيل. «قم!» صرخ ${P}. «إن بقيت على الأرض الآن، فستخسر كل شيء!» وضحك ${A} بصوت بارد.`
+      }[fate.tier] || '';
+      if (line) rows.push(line);
+    }
+    return rows;
+  }
+  const rows = [];
+  rows.push(pick([
+    `"Listen to me, ${lead}," ${L} said, wiping rain off their jaw. "${W} is not the place it was yesterday. Every move you make, ${A} hears about it before you land."`,
+    `"You know why ${A} isn't sleeping?" ${L} asked, watching the far lights. "Because people like you don't turn up twice. Either you take the opening, or this place swallows you."`,
+    `"I thought I understood ${W}," ${lead} said quietly. "Nobody understands it," ${L} answered. "We just survive it — and some of us leave a mark before we go."`
+  ]));
+  rows.push(pick([
+    `${P} stopped a few paces off, voice sharp as wire. "I'm not your enemy, ${lead}. But if you stand in front of ${A} and slow me down, you're on the wrong side of this story."`,
+    `"I didn't ask for help," ${P} said. "I know," ${lead} replied. "${W} doesn't ask anyone what they want."`,
+    `${P} studied ${lead} for a long moment, then nodded once. "One chance. Don't waste it."`
+  ]));
+  rows.push(pick([
+    `"You walked into ${W} like you already knew the ending," ${A} said from the dark. "I don't," ${lead} answered. "I just read faster than you."`,
+    `${L} caught ${lead}'s sleeve. "If this goes wrong — and it will — what's the plan?" ${lead} looked ahead. "Make the next right call. Stay breathing."`,
+    `"Everyone in ${W} thinks they're the hero of the story," ${L} muttered. "That's the problem," ${lead} said. "They all talk, and not one of them knows how the story ends."`
+  ]));
+  if (fate && fate.dead) {
+    rows.push(`${A} watched ${lead} go down, almost gently. "Now I understand. You were only ever a line nobody wrote."`);
+  } else if (fate && fate.victory) {
+    rows.push(`${A} took a step back for the first time. "Impossible — you're not in the script." ${lead} smiled, cold and tired. "That's why I won."`);
+  } else if (fate) {
+    const line = {
+      triumph: `"${fate.label}" — that was the moment the board tilted. ${L} laughed out loud. ${A} said nothing at all, which was worse than any threat.`,
+      success: `"Done," ${lead} said. "You were right," ${P} admitted. "But ${A} doesn't stay still for long."`,
+      pyrrhic: `"You won. Look at your hand," ${L} said, tying off the wound. "That was too high a price, ${lead}."`,
+      setback: `"No, no, no —" ${L} breathed as ${lead} fell back. "That read was wrong." From across the street ${A} called out, "Thank you for giving me exactly what I wanted."`,
+      disaster: `${lead} hit one knee, blood on the stones. "Get up!" ${P} shouted. "If you stay down now, you lose everything!" ${A}'s laughter carried through the rain.`
+    }[fate.tier] || '';
+    if (line) rows.push(line);
+  }
+  return rows;
+}
+
+/* ── Apply the resolution to the live state after a chapter turn ───────── */
+function fateApplyTurn(b) {
+  const { room, prev, state, lore, action, ch, working, choices } = b || {};
+  const out = { fate: null, canonEvent: null, dead: false, victory: false, narrativeAdd: '', ending: null };
+  if (!state || typeof state !== 'object') return out;
+  ensureFate(state);
+  const prevFate = fateRead(prev);
+  const leadName = (lore && lore.character && lore.character.name) || 'The lead';
+  const ar = isAr();
+  const demo = b && b.demo === true;
+
+  // An existing sealed room (victory or death) never resolves another move.
+  if (prevFate.fateOutcome === 'dead') { state.vitality = 0; out.dead = true; return out; }
+
+  if (!action) {
+    // Opening chapter: the board is set, no resolution yet.
+    state.vitality = prevFate.vitality;
+    state.momentum = prevFate.momentum;
+    state.fateLedger = prevFate.fateLedger.slice(-FATE_LEDGER_KEEP);
+    state.fateFlags = deepClone(prevFate.fateFlags);
+    const ev = fateCanonEvent(room, lore, state, ch, null, ar);
+    out.canonEvent = ev;
+    if (ev) state.canonEvent = ev;
+    return out;
+  }
+
+  const fate = fateResolve(room, prev, action, ch);
+  const flags = deepClone(prevFate.fateFlags);
+  if (fate.secondWind) flags.secondWindUsed = true;
+  if (fate.dead) flags.deadAtChapter = ch;
+  if (fate.victory) flags.wonAtChapter = ch;
+
+  // Momentum & reputation shifts.
+  const repBefore = clamp(Math.round(asNumber(state.reputation, 0)), -100, 100);
+  let repDelta = 0;
+  if (!fate.dead) {
+    repDelta = { triumph: 4, success: 2, pyrrhic: 0, setback: -2, disaster: -5 }[fate.tier] || 0;
+    if (fate.secondWind) repDelta = Math.max(repDelta, -5);
+  }
+  const repAfter = clamp(repBefore + repDelta, -100, 100);
+  state.reputation = repAfter;
+  let divNow = clamp(Math.round(asNumber(state.divergence, 0)), 0, 100);
+  divNow = clamp(divNow + (fate.victory ? 12 : fate.dead ? 6 : fate.tier === 'triumph' ? 4 : fate.tier === 'disaster' ? 4 : fate.tier === 'setback' ? 2 : 1), 0, 100);
+  state.divergence = divNow;
+
+  // Vitality, condition, momentum.
+  state.vitality = fate.dead ? 0 : fate.vitalityAfter;
+  state.momentum = fate.dead ? Math.min(-5, fate.momentumAfter) : fate.momentumAfter;
+  state.condition = fate.dead ? 'Dead' : fateCondLabel(state.vitality, false);
+  if (fate.dead) state.status = 'Fallen';
+  else if (fate.victory) state.status = 'Legend';
+  else if (state.momentum <= -3) state.status = 'Hunted';
+  else if (state.momentum >= 3) state.status = 'Rising';
+  state.fateFlags = flags;
+
+  // Roster: the lead's own status carries the consequences of every call.
+  const leadMember = asArray(working).find(m => normName(m.name) === normName(leadName));
+  if (leadMember) {
+    leadMember.status = fate.dead ? 'Dead' : (state.vitality <= 22 ? 'Injured' : (state.vitality <= 45 ? 'Injured' : 'Active'));
+    leadMember.affinity = clamp(Math.round(asNumber(leadMember.affinity, 60) + (fate.dead ? -10 : fate.tier === 'triumph' ? 4 : fate.tier === 'disaster' ? -8 : 0)), -100, 100);
+    leadMember.encounterNote = fate.dead
+      ? (ar ? 'سقط في الفصل ' + ch + ' بعد خطوة خاطئة.' : 'Fell in Chapter ' + ch + ' after a fatal call.')
+      : (fate.victory ? (ar ? 'أنهى الحكاية بالفصل ' + ch + '.' : 'Closed the saga in Chapter ' + ch + '.')
+        : (ar ? 'النتيجة: ' + fateTierText(fate.tier, true) + ' (' + fate.vitalityDelta + ' حيوية).' : 'Outcome: ' + fateTierText(fate.tier, false) + ' (' + (fate.vitalityDelta >= 0 ? '+' : '') + fate.vitalityDelta + ' vitality).'));
+    if (fate.dead) { leadMember.encounters = asArray(leadMember.encounters); leadMember.encounters.push({ chapter: ch, note: leadMember.encounterNote }); leadMember.lastSeen = ch; }
+  }
+
+  // The world answers: canon event tied to this exact chapter and choice.
+  const ev = fateCanonEvent(room, lore, state, ch, fate, ar);
+  out.canonEvent = ev;
+  if (ev) state.canonEvent = ev;
+
+  // Outcome record for the recap modal.
+  const consequence = fateConsequenceText(fate, leadName, ar);
+  const fateRec = Object.assign({}, fate, {
+    reputationBefore: repBefore, reputationAfter: repAfter, reputationDelta: repDelta,
+    consequence: consequence, outcome: fate.dead ? 'dead' : fate.victory ? 'victorious' : 'ongoing',
+    timestamp: Date.now()
+  });
+  state.fateLedger = prevFate.fateLedger.concat([fateRec]).slice(-FATE_LEDGER_KEEP);
+  state.fateLast = fateRec;
+  state.fateOutcome = fate.dead ? 'dead' : fate.victory ? 'victorious' : '';
+  out.fate = fateRec;
+
+  if (fate.dead) {
+    out.dead = true;
+    const epilogue = fateEpilogue(fate, leadName, lore, state, ar, true);
+    room.ending = Object.assign({}, room.ending || {}, {
+      requested: true, done: true, stage: 2, endedChapter: ch, outcome: 'death', epilogue: epilogue,
+      reason: ar ? 'سقط ' + leadName + ' بعد سلسلة قرارات خاطئة.' : leadName + ' fell after a chain of fatal calls.', failedAction: fate.label
+    });
+    out.ending = { requested: true, done: true, stage: 2, phase: 'finale', justFinished: true, settled: true, label: 'FINALE', outcome: 'death', epilogue: epilogue, note: ar ? 'سقط البطل. أُقفلت الحكاية عند الفصل ' + ch + '.' : 'The lead has fallen. The story is sealed at Chapter ' + ch + '.' };
+    out.narrativeAdd = fateNarrativeAdd(fate, leadName, ar);
+    if (Array.isArray(choices)) choices.length = 0;
+  } else if (fate.victory) {
+    out.victory = true;
+    const epilogue = fateEpilogue(fate, leadName, lore, state, ar, false);
+    room.ending = Object.assign({}, room.ending || {}, {
+      requested: true, done: true, stage: 2, endedChapter: ch, outcome: 'victory', epilogue: epilogue,
+      reason: ar ? 'فاز ' + leadName + ' بفضل سلسلة قرارات صائبة.' : leadName + ' won through a chain of right calls.', wonAction: fate.label
+    });
+    out.ending = { requested: true, done: true, stage: 2, phase: 'finale', justFinished: true, settled: true, label: 'FINALE', outcome: 'victory', epilogue: epilogue, note: ar ? 'فاز البطل. أُقفلت الملحمة عند الفصل ' + ch + '.' : 'The lead won. The saga is sealed at Chapter ' + ch + '.' };
+    out.narrativeAdd = fateNarrativeAdd(fate, leadName, ar);
+    if (Array.isArray(choices)) choices.length = 0;
+  }
+  return out;
+}
+const FATE_LEDGER_KEEP = 40;
+
+function fateConsequenceText(fate, leadName, ar) {
+  const t = fate.tier;
+  if (ar) {
+    if (fate.dead) return 'سقط ' + leadName + ' — الضربة الأخيرة كانت نتيجة سلسلة أخطاء.';
+    if (fate.victory) return 'انتصر ' + leadName + ' وأغلق الحكاية — قراراته الصحيحة غيّرت مصير العالم كله.';
+    if (fate.secondWind) return 'نجا ' + leadName + ' بأعجوبة، لكن الحيوية ' + fate.vitalityAfter + '/100 — الخطأ القادم قد يكون الأخير.';
+    return {
+      triumph: 'فوز كامل: ' + leadName + ' فرض شروطه، والعالم تغيّر لصالحه.',
+      success: 'خطوة ناجحة: ' + leadName + ' تقدّم دون ثمن يُذكر.',
+      pyrrhic: 'فوز باهظ: ' + leadName + ' نال ما أراد لكنه دفع دمًا وألمًا.',
+      setback: 'انتكاسة: القراءة كانت خاطئة و' + leadName + ' يدفع الثمن.',
+      disaster: 'كارثة: خطوة سيئة كلفت ' + leadName + ' كثيرًا — والحيوية ' + fate.vitalityAfter + '/100.'
+    }[t] || '';
+  }
+  if (fate.dead) return leadName + ' falls — the last blow crowned a chain of bad calls.';
+  if (fate.victory) return leadName + ' wins and closes the book — right calls changed the fate of the whole world.';
+  if (fate.secondWind) return leadName + ' survives by a hair, vitality ' + fate.vitalityAfter + '/100 — the next wrong call may be the last.';
+  return {
+    triumph: 'Clean win: ' + leadName + ' enforces their terms and canon bends their way.',
+    success: 'Solid move: ' + leadName + ' advances with little cost.',
+    pyrrhic: 'Pyrrhic win: ' + leadName + ' gets what they wanted and pays in blood and nerve.',
+    setback: 'Setback: the read was wrong and ' + leadName + ' pays for it.',
+    disaster: 'Disaster: a bad call costs ' + leadName + ' dearly — vitality ' + fate.vitalityAfter + '/100.'
+  }[t] || '';
+}
+
+function fateNarrativeAdd(fate, leadName, ar) {
+  if (!fate) return '';
+  if (fate.dead) {
+    return ar
+      ? `\n\nثم جاء وقت الحساب: سقط ${leadName}. لم تكن نهاية بطولية ولا جميلة، بل نتيجة طبيعية لسلسلة قرارات خاطئة، قرارًا بعد قرار، حتى لم يبق شيء يحمي الجسد. ارتخت اليد التي كانت تحمل السلاح، واختلط الدم بماء المطر، والشارع أكمل طريقه. في هذا العالم، من يخطئ كثيرًا لا يحصل على فرصة أخرى. انتهت الحكاية هنا، عند الفصل الذي كتبه ${leadName} بيده.`
+      : `\n\nAnd then the bill came due. ${leadName} went down — no music, no last-second rescue, just the natural end of a chain of wrong calls, decision after decision, until nothing was left to shield the body. The hand holding the weapon went slack, blood mixed with rain, and the street kept moving without them. In this world a name that keeps choosing badly does not get another chance. The story ends here — at the chapter ${leadName} wrote with their own choices.`;
+  }
+  if (fate.victory) {
+    return ar
+      ? `\n\nوانتهى كل شيء على يد ${leadName}. لم يكن حظًا، بل سلسلة قرارات صحيحة، قرارًا بعد قرار، حتى انكسر كل شيء كان يبدو ثابتًا في هذا العالم. الأعداء الذين ظنوا أن النص سيحميهم وجدوا أنفسهم أمام شخص كتب فصله بنفسه. رفع ${leadName} رأسه، ونظر إلى ما تغيّر، وعرف أن هذا النصر لم يكن هدية — كان ثمنه يعرفه من البداية. أُغلقت الحكاية، وهذه المرة باسم لم يكن في النص.`
+      : `\n\nAnd it ended at the hands of ${leadName}. Not luck — a chain of right calls, decision after decision, until everything that had looked fixed in this world broke in their favour. Enemies who thought the script would protect them found themselves facing someone who wrote their own chapter. ${leadName} lifted their head, looked at what had changed, and knew this win was no gift — it was the price they had been paying all along. The story closed, this time around a name that was never in the script.`;
+  }
+  return '';
+}
+
+function fateEpilogue(fate, leadName, lore, state, ar, dead) {
+  const world = (lore && lore.world && lore.world.name) || 'this world';
+  const cw = (typeof findCanonWork === 'function') ? findCanonWork(world) : null;
+  const P = cw ? cw.protag.name : 'the hero', A = cw ? cw.antag.name : 'the enemy';
+  const bond = state && state.heartline && state.heartline.enabled ? state.heartline.bond : 0;
+  const wAr = fateWorldAr(world);
+  if (dead) {
+    return ar
+      ? `خاتمة ${wAr}: بقي ${P} و${A} في مكانهما، والعالم أكمل دورته. أما ${leadName} فصار ذكرى يحكيها من رآه آخر مرة: شخص كان يمكن أن يخرج منتصرًا لو اختار بشكل مختلف. ${bond >= 40 ? 'والحب الذي بدأ يزهر مات معه في مكانه.' : ''}`
+      : `${world} epilogue: ${P} and ${A} remain where the script left them, and the world turns on. ${leadName} becomes a story told by whoever saw them last — someone who could have walked out on top if the choices had gone differently.${bond >= 40 ? ' The love that had started to bloom died where it stood.' : ''}`;
+  }
+  return ar
+    ? `خاتمة ${wAr}: انكسر ${A} أمام ${leadName}، وتغيّر طريق ${P} إلى الأبد. صار اسم ${leadName} يُذكر في ${wAr} كمن غيّر النص من الداخل.${bond >= 40 ? ' وبجانبه من بقي معه حتى النهاية.' : ''}`
+    : `${world} epilogue: ${A} is broken at ${leadName}'s feet and ${P}'s road is changed for good. ${leadName}'s name is spoken across ${world} as the one who turned the script inside out.${bond >= 40 ? ' And beside them, the one who stayed to the last page.' : ''}`;
+}
 
 /* ════════════════════════════════════════════════════════════════════
    2. AI layer — JSON schemas, prompts, Gemini / Local LLM transports
@@ -3363,10 +4085,11 @@ function aiLangCode() { try { return (typeof getLang === 'function' ? getLang() 
 function aiLanguageRule(kind) {
   if (aiLangCode() !== 'ar') return '';
   const base = [
-    'LANGUAGE — ARABIC (Modern Standard Arabic / الفصحى): write EVERY user-facing prose field in fluent, literary, natural Arabic — narrative, chapterTitle, sceneLocation, timeMarker, dialogue, choices (label + detail), recap, worldPulse, butterflyEvents, roster descriptions/roles/weaknesses/encounterNote, inventory, cinematic caption, confrontation, pov hooks, heartline beats, memory fields, lore text (personality, codex, power system, factions, native integration, romance, syncSummary, canonAnchor), tactical read text, and POV narrative.',
+    'LANGUAGE — ARABIC: write EVERY user-facing prose field in clear, simple, natural Arabic that any reader can follow easily — narrative, chapterTitle, sceneLocation, timeMarker, dialogue, choices (label + detail), recap, worldPulse, butterflyEvents, roster descriptions/roles/weaknesses/encounterNote, inventory, cinematic caption, confrontation, pov hooks, heartline beats, memory fields, lore text (personality, codex, power system, factions, native integration, romance, syncSummary, canonAnchor), tactical read text, and POV narrative.',
+    'SIMPLE ARABIC (أهم قاعدة): استخدم عربيًا بسيطًا وواضحًا جدًا — جمل قصيرة، كلمات شائعة يفهمها أي قارئ، بلا فصحى ثقيلة ولا كلمات غريبة ولا تشبيهات معقّدة. الحوار يكون طبيعيًا ومباشرًا كأن الناس تتكلم فعلًا. اكتب كل شيء بعربية سهلة، ولا تترجم حرفيًا من الإنجليزية.',
     'Keep JSON keys unchanged. Keep enum values EXACTLY as the schema requires in English (mood: Calm/Investigation/Tension/Combat/Climax; relation: Ally/Rival/Enemy/Cautious; intent, risk, severity, cinematic type, POV role, heartline status: Not Met/Intrigued/Torn/Courting/Lovers/Devoted/Broken).',
     'Keep ALL imagePrompt and portraitPrompt fields in English for the image model (art style, characters, lighting, "no text, no watermark").',
-    'Proper nouns (characters, places, factions, techniques): use the established Arabic rendering of the name across every field; only an iconic proper name may retain Latin spelling. Never add English translations. اكتب بفصحى حية وحوار حاد ومقتضب، وامنح كل شخصية صوتها الخاص. اجعل أخبار العالم وملفات الشخصيات والخيارات عربية خالصة، وتجنب الترجمة الحرفية. Write numbers and times naturally in Arabic prose.',
+    'Proper nouns (characters, places, factions, techniques): use the established Arabic rendering of the name across every field; only an iconic proper name may retain Latin spelling. Never add English translations. اجعل أخبار العالم وملفات الشخصيات والخيارات عربية خالصة. Write numbers and times naturally in Arabic prose.',
     'Do not translate or mix languages inside English fields, and never write the narrative in English or Franco-Arabic.'
   ];
   if (kind === 'tactical') base.push('The tactical read fields (stance, fightingStyle, tells, blindSpots, exploit, tacticalChoices) are read by the player — write them in Arabic too.');
@@ -3507,7 +4230,9 @@ const SYSTEM_TURN = [
   '15. CONTINUITY MEMORY: treat sagaMemory as the authoritative record of what has already happened. Call back to earlier events, debts, injuries and promises by name instead of re-introducing them from scratch. Never contradict an established fact, never repeat a scene beat or speech verbatim, and pay off open threads within a few chapters. Update memory: chapterSummary (2 sentences, what changed), openThreads (3-5 live unresolved hooks after this chapter), threadsResolved (hooks paid off here), consequences (lasting changes to keep), leadDrive (what the lead wants right now).',
   '16. VARIETY & SMART TENSION: every chapter must escalate, complicate or reverse - never a filler loop. Vary openings, locations, time of day, sentence structures and dialogue styles between chapters. Antagonists act intelligently: they learn from the lead\'s tactics, adapt and hit where it hurts. Dialogue reveals character and moves the plot; no exposition dumps.',
   '17. CHOICES AS TACTICS: each choice is a concrete, scene-specific move rooted in the exact place, objects and people on the page, hinting at a distinct consequence. No two choices share the same approach; at least one should exploit a weakness noticed in the chapter.',
-  '18. ETERNAL CHRONICLE (LONG-SAGA MEMORY): currentState.eternalChronicle and currentState.retrievedPastMemories are the room\'s permanent book of record and its relevance-ranked recall, built by the app for any chapter number (including very large ones like 234,012,401). They are authoritative canon: pinnedOpeningChapters (the exact opening), permanentAnchors (deaths, resolved threads, heartline milestones, lasting consequences, cast entries), eraSummaries (compressed coverage of every later chapter), liveThreadsStillOpen and retrievedPastMemories may NEVER be contradicted, overwritten, silently dropped, or reintroduced as new. The cast ledger names characters even if they are absent from the short roster. Before writing, silently recall the most relevant pinned chapter, anchor, era line, open thread and retrieved memory, weave at least one earned callback by concrete name or detail when it fits, then land the chosen action as the next chapter - no recap paragraph, no "previously on" dump. sagaMemory is the rolling working memory; eternalChronicle is the permanent one.'
+  '18. ETERNAL CHRONICLE (LONG-SAGA MEMORY): currentState.eternalChronicle and currentState.retrievedPastMemories are the room\'s permanent book of record and its relevance-ranked recall, built by the app for any chapter number (including very large ones like 234,012,401). They are authoritative canon: pinnedOpeningChapters (the exact opening), permanentAnchors (deaths, resolved threads, heartline milestones, lasting consequences, cast entries), eraSummaries (compressed coverage of every later chapter), liveThreadsStillOpen and retrievedPastMemories may NEVER be contradicted, overwritten, silently dropped, or reintroduced as new. The cast ledger names characters even if they are absent from the short roster. Before writing, silently recall the most relevant pinned chapter, anchor, era line, open thread and retrieved memory, weave at least one earned callback by concrete name or detail when it fits, then land the chosen action as the next chapter - no recap paragraph, no "previously on" dump. sagaMemory is the rolling working memory; eternalChronicle is the permanent one.',
+  '19. FATE LEDGER (CONSEQUENCES ARE REAL): currentState.fate carries the lead\'s vitality, momentum and flags, and the request states this move\'s deterministic RESOLUTION (triumph | success | pyrrhic | setback | disaster | fatal). You MUST write the narrative to obey that exact outcome: never soften, reverse or reroll it. On triumph/success the lead\'s chosen move lands cleanly and visibly bends the host world; on pyrrhic it lands with a real cost; on setback the move fails, the lead is hurt and the world reacts against them; on disaster the lead is badly wounded, loses ground and barely survives; on fatal the lead dies on-page (no rescue, no last-second save) and the chapter closes the saga with an epilogue. Every choice has teeth in every world: consequences persist in injuries, reputation, allies, enemies, canon deviations and the world\'s state, never reset by the next scene.',
+  '20. DIALOGUE & WORLD EVENTS: each chapter must carry at least 4 spoken dialogue exchanges between the lead and the real canon cast (protagonist, antagonist, ally, factions), each line revealing character, stakes or the consequence of the lead\'s choice — no talking heads, no exposition dumps. Every chapter must also tie its events directly to the chosen world and the lead: one canon event of the host work proceeds or bends because of what the lead did (state it in butterflyEvents and the narrative), not generic background noise.'
 ].join('\n');
 
 const SYSTEM_TACTICAL = [
@@ -3637,6 +4362,16 @@ function buildTurnRequest(ctx) {
   // Active evolvable skill kit + ledger tail: the model must keep it alive, evolve it and log changes.
   digest.skills = (typeof skillsOf === 'function' ? skillsOf(st, lore) : asArray(st.powerScaling)).map(s => ({ name: s.name, kind: s.kind, tier: s.tier, effect: s.effect, note: s.note, chapter: s.chapter }));
   digest.recentSkillChanges = asArray(st.skillHistory).slice(-8).map(e => ({ chapter: e.chapter, change: e.change, skill: e.skill, detail: e.detail }));
+  if (typeof fateRead === 'function') {
+    const fNow = fateRead(st);
+    digest.fate = {
+      vitality: fNow.vitality, momentum: fNow.momentum, outcome: fNow.fateOutcome || 'ongoing',
+      condition: typeof fateCondLabel === 'function' ? fateCondLabel(fNow.vitality, false) : (st.condition || 'Stable'),
+      momentumLabel: typeof fateMomentumLabel === 'function' ? fateMomentumLabel(fNow.momentum, false) : '',
+      lastMove: fNow.fateLast ? { chapter: fNow.fateLast.chapter, label: fNow.fateLast.label, tier: fNow.fateLast.tier, consequence: fNow.fateLast.consequence } : null,
+      recent: fNow.fateLedger.slice(-5).map(e => ({ chapter: e.chapter, label: e.label, tier: e.tier, delta: e.vitalityDelta }))
+    };
+  }
   if (progress) digest.canonProgress = { status: progress.status, latestChapter: progress.latest, asOf: progress.asOf, latestLabel: progress.label, mainStoryEndsAt: progress.mainEnd, unit: progress.unit };
   if (startInfo) digest.canonStartPoint = { point: startInfo.point, chapter: startInfo.chapter, label: startInfo.label };
   if (endPlan) digest.endingSaga = { phase: endPlan.phase, chapterOfSaga: endPlan.stage + 1, totalChapters: endPlan.total, isFinale: endPlan.phase === 'finale', reason: (room.ending && room.ending.reason) || '' };
@@ -3690,7 +4425,16 @@ function buildTurnRequest(ctx) {
       'Label: ' + (action && action.label || 'Continue'),
       'Details: ' + (action && action.detail || ''),
       'Intent: ' + (action && action.intent || 'Calculated') + ' | Risk: ' + (action && action.risk || 'Medium'),
-      action && action.tactical ? 'This action came from a tactical read of the opponent.' : ''
+      action && action.tactical ? 'This action came from a tactical read of the opponent.' : '',
+      (typeof fateForecast === 'function' && action) ? (() => {
+        const fc = fateForecast(room, st, action, ch);
+        const word = (arr, ar) => (Array.isArray(arr) ? (ar ? arr[1] : arr[0]) : arr);
+        return 'FATE LEDGER RESOLUTION (deterministic — write the chapter to obey it exactly): ' + fc.tier.toUpperCase() +
+          ' — ' + (fc.already ? 'the lead is already dead.' :
+            'vitality ' + fc.vitalityBefore + ' → ' + fc.vitalityAfter + (fc.lethal ? ' (FATAL: the lead dies in this chapter; close the saga with an epilogue and empty choices)' : fc.secondWind ? ' (second wind: the lead survives at the brink)' : '') +
+            ' | fit ' + (fc.fit >= 0 ? '+' : '') + fc.fit + ' for ' + fc.intent + ' in ' + fc.mood + ' | momentum ' + (fc.momentumBefore >= 0 ? '+' : '') + fc.momentumBefore) +
+          ' | ' + word(fateTierHint(fc.tier, false));
+      })() : ''
     ].filter(Boolean).join('\n');
   }
   const user = [
@@ -3709,7 +4453,7 @@ function buildTurnRequest(ctx) {
     '- chapterTitle: 2-5 evocative words, NO "Chapter N:" prefix.',
     '- sceneLocation + timeMarker: concrete place and time (e.g. "Mercer Row, Undercity", "02:17, third bell").',
     '- mood: Calm, Investigation, Tension, Combat or Climax depending on what this chapter actually is.',
-    '- narrative: ' + len.words + ' words, ' + len.paras + ' paragraphs separated by blank lines, third-person limited past tense, ' + (inten.hint ? inten.hint + ' ' : '') + 'Open in motion. Include at least one line of sharp dialogue if another character is present. End on forward pressure or a cliffhanger decision — never with a question to the reader.',
+    '- narrative: ' + len.words + ' words, ' + len.paras + ' paragraphs separated by blank lines, third-person limited past tense, ' + (inten.hint ? inten.hint + ' ' : '') + 'Open in motion. Include AT LEAST FOUR sharp spoken dialogue exchanges (quoted lines with names/tags) between the lead and the real canon cast of ' + w.name + ' — dialogue must carry the stakes and the lead\'s previous choice. Show the host world\'s canon event shifting because of the lead, and (when the FATE LEDGER RESOLUTION is present) write its outcome exactly. End on forward pressure or a cliffhanger decision — never with a question to the reader.',
     '- worldPulse: 2-3 off-screen events that happened elsewhere during this chapter (real canon factions, bosses, rival crews, or the host world\'s real canon protagonist). severity low/medium/high. Names must be real canon — never invented.',
     '- butterflyEvents: 1-2 major deviations from host canon caused or triggered here, each with the future consequence it seeds.',
     '- state: divergence (absolute integer 0-100, at least ' + Math.max(1, asNumber(st.divergence) + 2) + ', rising faster for bigger deviations), reputation (absolute integer -100..100), status (short label e.g. Unscarred, Wounded, Hunted, Rising, Legend), condition (Stable, Rattled, Injured, Exhausted, Critical), powerScaling (current adapted abilities).',
@@ -3734,7 +4478,7 @@ function buildTurnRequest(ctx) {
     artDir ? '- ART DIRECTION: render all imagePrompt/portrait prompts in this visual style: ' + artDir : '',
     '- LONG-SAGA RECALL: currentState.eternalChronicle and currentState.retrievedPastMemories are the remembered past, ranked for this exact scene and action. If a recalled chapter, anchor, debt, death, promise or open thread applies, call it back by its concrete names and details and let it shape what happens now. Never contradict it, never act as though the lead forgot it, and never present an old event, dead character or resolved thread as new.',
     '- memory: the saga\'s long-term memory AFTER this chapter. chapterSummary: two sentences on what this chapter changed. openThreads: 3-5 live unresolved hooks (mysteries, debts, enemies, promises) that future chapters must pay off. threadsResolved: hooks from sagaMemory.openThreads that were paid off here (empty if none). consequences: the lasting changes to remember (injuries, deaths, revealed secrets, broken alliances, new debts) — carry forward the old ones that still matter and add today\'s. leadDrive: one sentence on what the lead wants right now.',
-    '- choices: exactly 4 distinct, specific options rooted in this exact scene. Mix intents; no generic "attack" or "flee". Each label under 90 characters, detail one sentence, intent from the schema, risk Low/Medium/High/Extreme.',
+    '- choices: exactly 4 distinct, specific options rooted in this exact scene. Mix intents and risks — each pick is resolved against the FATE LEDGER (intent fit vs. the current mood, risk, vitality, momentum), so the four options must lead to genuinely different outcomes; no generic "attack" or "flee". Each label under 90 characters, detail one sentence, intent from the schema, risk Low/Medium/High/Extreme. If the lead is dead (FATE LEDGER RESOLUTION fatal), return an empty choices array.',
     '- recap: this chapter\'s report. keyOutcome one sentence. casualties only for characters who actually died (name + short note). alliesGained only if an alliance truly formed. reputationShifts signed strings like "+4", "-3" with faction and reason.',
     aiLanguageRule('turn'),
     'Return only JSON matching the schema.'
@@ -4326,7 +5070,9 @@ function initStateFromLore(lore) {
     factions: deepClone(lore.startingFactions || []),
     roster: deepClone(lore.startingRoster || []),
     butterflyLog: [], worldPulseLog: [],
-    heartline
+    heartline,
+    // Fate Ledger (1b): the lead's body and streak — choices move both.
+    vitality: 100, momentum: 0, fateOutcome: '', fateFlags: {}, fateLedger: [], fateLast: null, canonEvent: null
   };
 }
 
@@ -4749,10 +5495,43 @@ function applyTurnResult(room, raw, opts) {
     skills, skillHistory,
     inventory, factions, roster: working, butterflyLog, worldPulseLog, heartline
   });
+  // Fate Ledger (1b): every staged move resolves into a concrete consequence —
+  // vitality, momentum, reputation, and either a fall or a saga-winning run.
+  let fateOut = { fate: null, canonEvent: null, dead: false, victory: false, narrativeAdd: '', ending: null };
+  try {
+    fateOut = fateApplyTurn({ room, prev, state, lore, action: action || null, ch, working, choices, demo: r.demo === true });
+  } catch (e) { /* consequences must never break a chapter */ }
+  // Non-demo engines: append the world event and extra spoken exchanges so every chapter
+  // carries the same longer dialogue and visible canon shift the demo path gets.
+  let fateExtra = '';
+  if (action && r.demo !== true && typeof fateDialogue === 'function') {
+    try {
+      const arX = isAr();
+      const evX = fateOut.canonEvent;
+      if (evX && evX.detail && !String(narrative || '').includes(evX.detail)) {
+        fateExtra += '\n\n' + (arX ? 'حدث العالم: ' : 'World event: ') + evX.detail;
+      }
+      if (!fateOut.dead && !fateOut.victory) {
+        const rowsX = fateDialogue(room, state, { ch, label: action.label || '', tier: fateOut.fate && fateOut.fate.tier, fate: fateOut.fate, ar: arX });
+        if (rowsX.length) fateExtra += '\n\n' + rowsX.join('\n\n');
+      }
+    } catch (e) { /* dialogue add is best-effort; the chapter still lands */ }
+  }
+  const narrativeFinal = narrative + fateExtra + (fateOut.narrativeAdd || '');
+  if (fateOut.fate) { recap.fate = fateOut.fate; recap.consequence = fateOut.fate.consequence; }
+  if (fateOut.canonEvent) { recap.canonEvent = fateOut.canonEvent; recap.worldEvents = fateOut.canonEvent.detail; }
+  if (fateOut.ending) {
+    endingState = fateOut.ending;
+    room.status = 'ended';
+  }
+  if (fateOut.canonEvent) {
+    try { memory.consequences = asArray(memory.consequences).concat(['Ch.' + ch + ' (' + fateOut.canonEvent.world + '): ' + fateOut.canonEvent.detail]).slice(-20); } catch (e) { /* memory stays intact */ }
+  }
   const current = {
-    chapter: ch, chapterTitle: title, sceneLocation, timeMarker, mood, narrative,
+    chapter: ch, chapterTitle: title, sceneLocation, timeMarker, mood, narrative: narrativeFinal,
     worldPulse: pulse, butterflyEvents: bEvents, cinematic, portrait, confrontation, pov, choices, recap,
     romance: romanceRec, memory, ending: endingState,
+    fate: fateOut.fate || null, canonEvent: fateOut.canonEvent || null,
     tacticalRead: null, tacticalUnlocked: false
   };
   // Eternal Chronicle: append this chapter to the room's permanent, bounded book of record.
@@ -5912,6 +6691,16 @@ function demoTurn(ctx) {
     narrative += `\n\nNothing about ${loc} had been clean. The man on the cobbles was still trying to push his own teeth back into place with a thumb when the second one came at ${leadName} with a bottle; ${leadName} gave him the wall, then the gutter, and did not look back to see which of the two held.`;
   }
 
+  // Fate Ledger (1b): the same deterministic resolution applyTurnResult will record.
+  let storyFate = null;
+  if (action && typeof fateResolve === 'function') storyFate = fateResolve(room, prev, action, ch);
+  // Canon world event tied to this chosen work + lead.
+  const canonEventNow = typeof fateCanonEvent === 'function' ? fateCanonEvent(room, lore, prev, ch, storyFate, false) : null;
+  if (canonEventNow && canonEventNow.detail) narrative += '\n\n' + canonEventNow.detail;
+  // More talk: dialogue exchange grounded in the host world and the outcome.
+  const talkNow = typeof fateDialogue === 'function' ? fateDialogue(room, prev, { ch, label, tier: storyFate && storyFate.tier, ar: false }) : [];
+  if (talkNow.length) narrative += '\n\n' + talkNow.join('\n\n');
+
   // World pulse — off-screen moves by factions, the antagonist and the original protagonist.
   const fA = (prev.factions[0] || { name: 'The Lantern Court' }).name, fB = (prev.factions[1] || { name: 'Iron Meridian' }).name, fC = (prev.factions[2] || newFactions[0] || { name: 'The Quiet Choir' }).name;
   const worldPulse = [
@@ -5999,7 +6788,9 @@ function demoTurn(ctx) {
     { label: `Stage a public scene that makes ${antagNow.name} correct a lie`, detail: 'Weaponise the opponent\'s vanity and let the correction expose the crack.', intent: 'Tactical', risk: 'Medium' },
     { label: `Collapse the market scaffold between ${antagNow.name} and backup`, detail: 'Use the terrain to turn their numbers into a liability.', intent: 'Environmental', risk: 'Medium' },
     { label: `Meet the Quiet Choir's broker on Lantern Bridge at dawn`, detail: 'Bring nothing but the truth and a backup blade; learn who is buying the ward\'s silence.', intent: 'Diplomatic', risk: 'Medium' },
-    { label: `Shadow ${protagNow.name} off the main road and follow the watcher`, detail: 'The hero is being tailed. The tail will lead somewhere the raid never will.', intent: 'Stealth', risk: 'Low' }
+    { label: `Shadow ${protagNow.name} off the main road and follow the watcher`, detail: 'The hero is being tailed. The tail will lead somewhere the raid never will.', intent: 'Stealth', risk: 'Low' },
+    { label: `Corner ${antagNow.name} alone in the rain and end the hunt tonight`, detail: 'No court, no curfew, no witness — one killing blow to kill the head of the snake.', intent: 'Aggressive', risk: 'Extreme' },
+    { label: `Call in every debt ${protagNow.name}'s name can pay and ask for a parley`, detail: 'Put your cards on the table before the city does it for you.', intent: 'Diplomatic', risk: 'Low' }
   ];
   const picked = [];
   const used = new Set();
@@ -6414,28 +7205,28 @@ function arDemoTurn(res, ctx) {
   res.timeMarker = time;
 
   const p1 = `${time}، في ${loc}. ${pick([
-    'انهمر المطر من أسلاك الترام، وفي آخر الشارع تسلّل خيط ضوء من تحت باب متجر أُغلق منذ سنوات.',
-    'كان ضبابٌ رقيق يحمل رائحة النهر من المصارف، وكل مصباح يرتدي هالةً بلون الكدمات.',
-    'دفعت الريح أوراقًا ممزقة فوق الحجارة المبتلّة. ومضت لافتة النيون مرّتين ثم انطفأت.'
-  ])} ${lead} وُلد في هذا العالم ويعرف كل كذبةٍ تخبرها أزقّته بعد منتصف الليل.`;
+    'المطر ينزل من أسلاك الترام. وفي آخر الشارع يظهر ضوء خفيف من تحت باب متجر مغلق منذ سنوات.',
+    'ضباب خفيف يحمل رائحة النهر، وهالة كل مصباح حمراء داكنة.',
+    'الريح تدفع أوراقًا ممزقة فوق الحجارة المبللة. ومضت لافتة النيون مرتين ثم انطفأت.'
+  ])} ${lead} وُلد في هذا العالم، ويعرف كل كذبة تقولها أزقته بعد منتصف الليل.`;
 
   const p2 = ch === 1
-    ? `على بُعد عشرين خطوة، انشقّ ${protag} عن الزحام مرفوعَ الرأس بورقةٍ رسمية وصافرةٍ في قبضته. لكن الرجل الذي كان يتعثّر نحو الموقف لم يكن ينظر إليه. كان ينظر إلى ${lead}. وفي ظلّ كشكٍ مغلق وقف ${antag} — معطفٌ جافّ تحت المطر، وعينان تحسبان المخارج قبل الأصدقاء. «عالمٌ صغير»، قالها ${antag}، وكانت ابتسامته تُشبه قياس قبر.`
-    : `${action.label ? '«' + action.label + '». ' : ''}هبطت الحركة على ${loc} قبل أن يستعدّ المكان لها، ولثلاث نبضاتٍ لم يتنفّس أحد. ثم تذكّر الشارع كيف يصرخ.`;
+    ? `على بعد عشرين خطوة، خرج ${protag} من الزحام رافعًا رأسه، وفي يده ورقة رسمية وصافرة. لكن الرجل الذي كان يتعثر نحو الموقف لم يكن ينظر إليه. كان ينظر إلى ${lead}. وفي ظل كشك مغلق وقف ${antag} — معطف جاف تحت المطر، وعينان تحسبان المخارج قبل الأصدقاء. «عالم صغير»، قال ${antag}، وابتسم ابتسامة باردة.`
+    : `${action.label ? '«' + action.label + '». ' : ''}وصلت الحركة إلى ${loc} قبل أن يستعد المكان لها. لثلاث لحظات لم يتنفس أحد. ثم تذكر الشارع كيف يصرخ.`;
 
   const byIntent = {
-    Aggressive: `تحرّك ${lead} أولًا وبقسوة. انطلقت أول شفرةٍ عن غريزة، فدخل ${lead} داخل قوسها، كسر المعصم على الرُّكبة، وترك الرجل مطويًّا حول سلاحه. العنف لغةٌ يتقنها هذا العالم — وكان ${lead} تلميذًا سريعًا.`,
-    Stealth: `سكن ${lead} ثم اختفى. ليست سحرًا — بل حسابٌ قديم للظلال والتوقيت ومدينةٍ مشغولة بجراحها. حين تذكّر أحدهم أن يحصي المخارج، كان ${lead} قد استعمل الباب الذي لم يحرسه أحد.`,
-    Diplomatic: `أبقى ${lead} يديه حيث تراهما كل السكاكين، وترك الصمت يتكلّم. معظم الناس يستعجلون ملء الفراغ؛ الأذكى يسمعون الثمن يُكتب فيه. «${lead} لا يطلب»، قال ${protag} ببطء، «وهذا ما يقلقني».`,
-    Deceptive: `لم يحتج ${lead} إلا إلى كذبة صغيرة. ألقاها بهدوء، وراقب الوجوه ليرى من سيصدّقها أولًا. بحلول الصباح سيُقسم ثلاثةٌ أنها كانت حقيقة. اثنان منهم سيكذبان.`,
-    Investigation: `قرأ ${lead} المشهد كما يقرأ الآخرون العناوين — بسرعةٍ وشكٍّ ويقينٍ أن القصة الحقيقية مدفونة تحت السطور. معطفٌ نظيف بأكمام قذرة. بابٌ بقي مفتوحًا ثانيةً أطول من اللازم. أخطاءٌ صغيرة تشير إلى الجهة نفسها.`,
-    Tactical: `رسم ${lead} خريطة المكان قبل أن يتذكّر أحدٌ أن يتنفّس. ثقلٌ على القدم الخلفية يعني ردًّا مضادًّا؛ والجهة اليسرى المكشوفة تعني أن للردّ وجهة. فباع ${lead} الهجوم الواضح، وتركه يُقدِم، وكان في مكانٍ آخر تمامًا حين وصل.`,
-    Environmental: `ترك ${lead} المكان يقاتل أولًا. كرسيّ مقهى مقلوب، مظلةٌ ساقطة، كتفُ الترام الحديدي — للمدينة قوانين فيزياء، و${lead} يعرف كيف يجعلها شريكة. أول رجلٍ سقط بزخمه قبل أن يفهم أن الأرض تغيّرت.`,
-    Calculated: `لا شيء في ${loc} حدث بالمصادفة. حسب ${lead} الثمن قبل أن يلمس أول خطوة، ودفعه دون أن يرمش، وشاهد الطرف الآخر يكتشف أنه كان يتفاوض مع سكينٍ نصف مسلولة.`
+    Aggressive: `تحرّك ${lead} أولًا وبقوة. ضرب أول شفرة قبل أن يفكر، فدخل ${lead} من جانبها، وكسر المعصم على الرُّكبة، وترك الرجل مطويًّا حول سلاحه. هذا العالم يفهم لغة العنف، و${lead} يتعلمها بسرعة.`,
+    Stealth: `سكن ${lead} ثم اختفى. لم يكن سحرًا، بل حسابًا للظلال والوقت وانشغال المدينة بجراحها. حين تذكر أحدهم أن يحصي المخارج، كان ${lead} قد خرج من الباب الذي لم يحرسه أحد.`,
+    Diplomatic: `أبقى ${lead} يديه مكشوفتين، وترك الصمت يتكلم. معظم الناس يستعجلون الكلام، لكن الأذكى يسمعون الثمن وهو يُكتب. «${lead} لا يطلب»، قال ${protag} ببطء، «وهذا ما يقلقني».`,
+    Deceptive: `لم يكن على ${lead} إلا كذبة صغيرة. قالها بهدوء وراقب الوجوه ليرى من سيصدقها أولًا. بحلول الصباح سيُقسم ثلاثة أنها كانت حقيقة، واثنان منهم سيكذبان.`,
+    Investigation: `قرأ ${lead} المشهد كما يقرأ الآخرون العناوين: بسرعة وشك، وهو متأكد أن القصة الحقيقية تحت السطور. معطف نظيف بأكمام متسخة. باب بقي مفتوحًا ثانية أطول من اللازم. أخطاء صغيرة تشير إلى الجهة نفسها.`,
+    Tactical: `رسم ${lead} خريطة المكان قبل أن يتذكر أحد أن يتنفس. الثقل على القدم الخلفية يعني ردًّا قادمًا، والجهة اليسرى المكشوفة تعني أن للرد وجهة. فباع ${lead} الهجوم الواضح، وتركه يأتي، وكان في مكان آخر تمامًا حين وصل.`,
+    Environmental: `ترك ${lead} المكان يقاتل أولًا. كرسي مقهى مقلوب، مظلة ساقطة، عمود ترام حديدي — للمدينة قوانين فيزياء، و${lead} يعرف كيف يجعلها في صفه. أول رجل سقط قبل أن يفهم أن الأرض تغيّرت.`,
+    Calculated: `لا شيء في ${loc} حدث بالمصادفة. حسب ${lead} الثمن قبل أول خطوة، ودفعه دون أن يرمش، وشاهد الطرف الآخر يكتشف أنه يتفاوض مع سكين نصف مسلولة.`
   };
   const p3 = byIntent[intent] || byIntent.Calculated;
-  const p4 = killName(res.choices) ? `كان ${antag} قد أخطأ بحساب الخصم. الضربة الأولى أدارت الكتف، والثانية أخذت الرُّكبة، والثالثة كانت شبه لطيفة. انطوى ${antag} على الحجارة المبللة، ووقف ${lead} فوق الجسد ينتظر أن يشعر بشيءٍ غير المشكلة التالية.` : `في الجهة المقابلة من ${loc}، لم يتحرّك ${antag} بعد. كان ذلك أسوأ ما في الأمر. يراقب الخرابَ بصبر مالكٍ يشاهد مستأجرًا يطلي جدارًا سيبقى بعد رحيل الجميع. «تظن أن هذا يغيّر الحساب»، قال ${antag} بهدوء. «إنه يغيّر فقط الصفحة التي تموت فيها».`;
-  const p5 = `حين تسلّق أول نداء إنذار التلّة، كان ${lead} قد ابتعد ثلاثة شوارع، حاملًا الشيء الذي سيُخبَر به الجميع في ${lore.world.name} أنهم لم يروه. في النص الأصلي انتهت هذه الليلة بشكلٍ آخر. ولم تعد كذلك.`;
+  const p4 = killName(res.choices) ? `كان ${antag} قد أخطأ في حساب الخصم. الضربة الأولى أدارت الكتف، والثانية أخذت الرُّكبة، والثالثة كانت شبه لطيفة. انطوى ${antag} على الحجارة المبللة، ووقف ${lead} فوقه ينتظر شعورًا لا يأتي.` : `في الجهة المقابلة من ${loc}، لم يتحرك ${antag} بعد. كان ذلك أسوأ ما في الأمر. يراقب الخراب بهدوء رجل يحسب الخسارة قبل الربح. «تظن أن هذا يغير الحساب»، قال ${antag} بهدوء. «إنه يغير فقط الصفحة التي تموت فيها».`;
+  const p5 = `حين انطلق أول إنذار من التلة، كان ${lead} قد ابتعد ثلاثة شوارع، حاملًا الشيء الذي سيخبر به الجميع في ${lore.world.name} أنهم لم يروه. في النص الأصلي انتهت هذه الليلة بشكل آخر. ولم تعد كذلك.`;
 
   let narrative = [p1, p2, p3, p4, p5].join('\n\n');
   const S = store.settings || {};
@@ -6480,27 +7271,35 @@ function arDemoTurn(res, ctx) {
   if (arEndPlan) {
     const arReason = (room.ending && room.ending.reason) || 'أن تنتهي الحكاية بشروط البطل نفسه.';
     if (arEndPlan.phase === 'finale') {
-      res.narrative += '\n\n' + `أُغلق الباب الأخير خلف ${lead} ولم يُفتح ثانية. سقط ${antag}، وأُقفل الدفتر الذي كان يكتب ليالي هذه المدينة معه. وقف ${protag} فوق حطام النص القديم، ولأول مرة لم يعرف كيف تبدأ الجملة التالية. أما ${lead} فكان يعرف؛ كان يعرف دائمًا. انتهت الحرب، ويمكن للرواية الأصلية أن تحتفظ بنهايتها، فهذه النهاية استُحقّت.` + '\n\n' + `خرج ${lead} من ${loc} إلى أول صباحٍ صادقٍ رأته ${lore.world.name} منذ سنوات. لم تكن الخاتمة تاجًا ولا تمثالًا — كانت شارعًا سيستيقظ غدًا بلا نصٍّ لأحدٍ سوى نصّه هو. وما سيأتي بعدها سيكتبه من عاشوه. الحكاية اكتملت.`;
+      res.narrative += '\n\n' + `أُغلق الباب الأخير خلف ${lead} ولم يُفتح ثانية. سقط ${antag}، وأُغلق الدفتر الذي كان يكتب ليالي هذه المدينة. وقف ${protag} فوق حطام النص القديم، ولأول مرة لم يعرف كيف تبدأ الجملة التالية. أما ${lead} فكان يعرف. انتهت الحرب، وللرواية الأصلية أن تحتفظ بنهايتها، فهذه النهاية استحقها ${lead}.` + '\n\n' + `خرج ${lead} من ${loc} إلى أول صباح هادئ رأته ${lore.world.name} منذ سنوات. لم تكن الخاتمة تاجًا ولا تمثالًا، بل شارعًا سيستيقظ غدًا بلا نص لأحد إلا نصه هو. الحكاية اكتملت.`;
       arEnding = { requested: true, done: true, stage: 2, reason: arReason };
     } else if (arEndPlan.phase === 'reckoning') {
-      res.narrative += '\n\n' + `توقّف ${antag} عن الارتجال. كل حليفٍ صنعه ${lead} في ${lore.world.name} يُختبر دفعةً واحدة، والنص القديم — ما بقي منه — ينحني نحو اصطدامٍ أخير. عدّ ${lead} القطع على الرقعة وفهم أن هذه هي الحساب: فصلٌ واحد آخر، وبعدها لن تبقى رقعةٌ يُتقاتل عليها.`;
+      res.narrative += '\n\n' + `توقف ${antag} عن الارتجال. كل حليف صنعه ${lead} في ${lore.world.name} صار على المحك دفعة واحدة، والنص القديم — ما بقي منه — يميل نحو مواجهة أخيرة. عد ${lead} القطع على الرقعة وفهم أن هذه هي الحساب: فصل واحد آخر، وبعدها لا تبقى رقعة يُتقاتل عليها.`;
       arEnding = { requested: true, done: false, stage: arEndPlan.stage, reason: arReason };
     } else {
-      res.narrative += '\n\n' + `${lead} اتخذ القرار الذي كانت المدينة كلها تدور حوله: هذه الحكاية ستنتهي بشروط البطل، لا بشروط النص. أحسّ ${antag} بالرقعة تميل وبدأ يتحرك. التالي هو الحساب، ثم الخاتمة.`;
+      res.narrative += '\n\n' + `${lead} اتخذ القرار الذي كانت المدينة كلها تنتظره: هذه الحكاية ستنتهي بشروط البطل، لا بشروط النص. أحس ${antag} أن الرقعة تميل وبدأ يتحرك. التالي هو الحساب، ثم النهاية.`;
       arEnding = { requested: true, done: false, stage: arEndPlan.stage, reason: arReason };
     }
   }
 
+  // Fate Ledger (Arabic) + canon world event tied to the chosen work + dialogue.
+  let storyFateAr = null;
+  if (ctx.actionInfo && ctx.actionInfo.label && typeof fateResolve === 'function') storyFateAr = fateResolve(room, st, ctx.actionInfo, ch);
+  const canonEventAr = typeof fateCanonEvent === 'function' ? fateCanonEvent(room, lore, st, ch, storyFateAr, true) : null;
+  if (canonEventAr && canonEventAr.detail) res.narrative += '\n\n' + canonEventAr.detail;
+  const talkAr = typeof fateDialogue === 'function' ? fateDialogue(room, st, { ch, label: ctx.actionInfo && ctx.actionInfo.label || '', tier: storyFateAr && storyFateAr.tier, ar: true }) : [];
+  if (talkAr.length) res.narrative += '\n\n' + talkAr.join('\n\n');
+
   function killName() { return roster.some(m => m.status === 'Dead'); }
   res.worldPulse = (res.worldPulse || []).map((p, i) => ({
     faction: p.faction,
-    headline: [`${protag} يداهم مستودعًا للبريد بحثًا عن سجلاتٍ لم تُودَع أبدًا`, `${antag} يحرّك رجالَه في الظل ويطلب أسماءً قبل الفجر`, `همسٌ في الأروقة: خطّةٌ جديدة تُطبخ بعيدًا عن العيون`][i] || 'تحركاتٌ خفية في أروقة السلطة',
-    detail: `بينما كان ${lead} مشغولًا في ${loc}، كانت ${lore.world.name} تُحرّك قطعها في الخفاء — وما يحدث بعيدًا سيصل قريبًا.`,
+    headline: [`${protag} يداهم مستودعًا للبريد بحثًا عن سجلات لم تُودَع أبدًا`, `${antag} يحرّك رجاله في الظل ويطلب أسماءً قبل الفجر`, `همس في الأروقة: خطة جديدة تُطبخ بعيدًا عن العيون`][i] || 'تحركات خفية في أروقة السلطة',
+    detail: `بينما كان ${lead} مشغولًا في ${loc}، كانت ${lore.world.name} تحرّك قطعها في الخفاء، وما يحدث بعيدًا سيصل قريبًا.`,
     severity: p.severity || 'medium'
   }));
   res.butterflyEvents = (res.butterflyEvents || []).map((b, i) => ({
-    event: `${lead} يغيّر مسار الحدث الأصلي في ${loc} — ${intent === 'Aggressive' ? 'بالقوة المفرطة' : 'بخيارٍ لم يكن في النص'}.`,
-    consequence: `كل خطوةٍ من ${lead} تدفع ${lore.world.name} بعيدًا عن قصتها: من يعرف الحقيقة سيبحث عنه، ومن لا يعرف سيخافه.`
+    event: `${lead} يغيّر مسار الحدث الأصلي في ${loc} — ${intent === 'Aggressive' ? 'بالقوة المفرطة' : 'بخيار لم يكن في النص'}.`,
+    consequence: `كل خطوة من ${lead} تدفع ${lore.world.name} بعيدًا عن قصتها: من يعرف الحقيقة سيبحث عنه، ومن لا يعرف سيخافه.`
   }));
   res.cinematic = Object.assign({}, res.cinematic, { caption: res.cinematic && res.cinematic.active ? `لحظةٌ فاصلة في ${loc}: ${lead} يواجه ما لم يتوقّعه النص.` : '' });
   res.confrontation = Object.assign({}, res.confrontation, res.confrontation && res.confrontation.active ? { stakes: `السيطرة على ${loc} — ومن يخرج منها متفوقًا.`, context: `${antag} قرّر أن آخر حركةٍ من ${lead} لا يمكن أن تمرّ بلا جواب.` } : {});
@@ -8851,6 +9650,25 @@ function renderLeftSidebar(room) {
           <div class="pc-chips"><span class="tag">${icon('film')} ${esc(truncate(lore.character.source, 20))}</span><span class="tag tag-teal">${icon('home')} NATIVE BORN</span></div>
         </div>
       </div>
+      ${(() => {
+        if (typeof fateRead !== 'function') return '';
+        const fr = fateRead(st);
+        const vit = fr.vitality;
+        const vCls = vit <= 22 ? 'is-critical' : vit <= 45 ? 'is-wounded' : vit <= 70 ? 'is-bruised' : 'is-stable';
+        return `<div class="fate-hud">
+          <div class="fh-row">
+            <span class="fh-label">${icon('heart-pulse')} ${uiText('Vitality', 'الحيوية')}</span>
+            <strong class="fh-val">${vit}<small>/100</small> · ${esc(fateCondLabel(vit, isAr()))}</strong>
+          </div>
+          <div class="fh-bar ${vCls}" role="progressbar" aria-valuenow="${vit}" aria-valuemin="0" aria-valuemax="100"><span style="width:${vit}%"></span></div>
+          <div class="fh-row fh-mom">
+            <span class="fh-label">${icon('flame')} ${uiText('Momentum', 'الاندفاع')}</span>
+            <strong class="fh-val">${fr.momentum > 0 ? '+' : ''}${fr.momentum} · ${esc(fateMomentumLabel(fr.momentum, isAr()))}</strong>
+          </div>
+          <div class="fh-dots" aria-hidden="true">${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(n => `<i class="${n === fr.momentum ? 'on' : (n < 0 ? 'neg' : 'pos')}${n === fr.momentum ? (n < 0 ? ' on-neg' : ' on-pos') : ''}"></i>`).join('')}</div>
+          ${fr.fateLast && !['dead','victorious'].includes(fr.fateOutcome) ? `<div class="fh-last">${icon('dices')} ${esc(uiText('Last move:', 'آخر خطوة:'))} ${esc(fateTierText(fr.fateLast.tier, isAr()))} · ${esc(uiText('Vitality', 'الحيوية'))} ${fr.fateLast.vitalityDelta >= 0 ? '+' : ''}${fr.fateLast.vitalityDelta}</div>` : ''}
+        </div>`;
+      })()}
       <div class="stat-grid">
         <div class="stat-cell"><span>Divergence</span><strong>${div}%</strong></div>
         <div class="stat-cell"><span>Reputation</span><strong title="${repTier(rep)}">${signed(rep)} <small>${esc(repTier(rep))}</small></strong></div>
@@ -9213,6 +10031,7 @@ function renderStage(room) {
   const heartName = (st.heartline && st.heartline.character) || '';
   return `<div class="stage-stack">
     ${chapterErrorBanner(room)}
+    ${renderFateBanner(room)}
     ${renderCanonEdgeNotice(room)}
     <section class="cinema-panel ${cin.active ? 'is-cinema' : ''}">
       ${cinemaArt}
@@ -9303,17 +10122,72 @@ function renderConfrontation(room) {
   </section>`;
 }
 
+function renderFateBanner(room) {
+  // Fate Ledger banner: the outcome of the last move, and a death card with a rewind door.
+  const cur = room && room.current, st = (room && room.state) || {};
+  if (!cur || typeof fateRead !== 'function') return '';
+  const fr = fateRead(st);
+  const last = cur.fate || fr.fateLast;
+  const dead = fr.fateOutcome === 'dead';
+  const won = fr.fateOutcome === 'victorious';
+  if (dead) {
+    const node = asArray(room.timeline && room.timeline.nodes).find(n => n.id === room.currentNodeId) || {};
+    const canRewind = !!node.parentId;
+    const world = (room.lore && room.lore.world && room.lore.world.name) || 'this world';
+    const lead = (room.lore && room.lore.character && room.lore.character.name) || 'The lead';
+    const ep = (room.ending && room.ending.epilogue) || '';
+    return `<section class="fate-death-card" role="alert">
+      <div class="fd-mark">${icon('skull')}</div>
+      <div class="fd-body">
+        <span class="eyebrow">${icon('skull')} ${uiText('THE LEAD HAS FALLEN', 'سقط البطل')}</span>
+        <h3>${uiText(lead + ' died in ' + world + ' — Chapter ' + (cur.chapter || room.chapter || 0), 'مات ' + lead + ' في ' + world + ' — الفصل ' + (cur.chapter || room.chapter || 0))}</h3>
+        <p>${esc(ep || uiText('A chain of wrong calls closed the story. The world moves on without its lead.', 'سلسلة قرارات خاطئة أقفلت الحكاية. العالم يمضي دون بطله.'))}</p>
+        <div class="fd-actions">
+          ${canRewind ? `<button type="button" class="btn btn-primary" data-action="rewind-died" data-id="${escapeAttr(node.parentId)}">${icon('rewind')} ${uiText('Rewind one chapter & try again', 'ارجع فصلًا واحدًا وحاول مجددًا')}</button>` : ''}
+          <button type="button" class="btn btn-ghost" data-action="open-timeline">${icon('git-branch')} ${uiText('Open timeline', 'افتح الخط الزمني')}</button>
+          <button type="button" class="btn btn-ghost" data-action="go-hub">${icon('home')} ${uiText('New lobby', 'ردهة جديدة')}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  if (!last) return '';
+  const tier = won ? 'victory' : last.tier;
+  const label = won ? uiText('Victory — the saga is sealed', 'انتصار — أُقفلت الملحمة') : fateTierText(tier, isAr());
+  const cls = won ? 'is-victory' : (['triumph', 'success'].includes(tier) ? 'is-good' : tier === 'pyrrhic' ? 'is-costly' : 'is-bad');
+  const d = Number(last.vitalityDelta) || 0;
+  return `<div class="fate-banner ${cls}" role="status">
+    <span class="fb-icon">${icon(won ? 'crown' : ['triumph', 'success'].includes(tier) ? 'sparkles' : tier === 'pyrrhic' ? 'scale' : 'alert-triangle')}</span>
+    <div class="fb-copy">
+      <strong>${esc(uiText('FATE LEDGER', 'سجل المصير'))} · ${esc(label)}</strong>
+      <span>${esc(last.consequence || fateTierHint(tier, isAr()))}${d ? ' · ' + esc(uiText('Vitality', 'الحيوية') + ' ' + (d > 0 ? '+' : '') + d) : ''}</span>
+    </div>
+  </div>`;
+}
+
+function renderFateForecast(room, choice, ch) {
+  if (typeof fateForecast !== 'function') return '';
+  try {
+    const fc = fateForecast(room, room.state || {}, choice, ch || ((room.chapter || 0) + 1));
+    const ar = isAr();
+    const lbl = fateTierText(fc.tier, ar);
+    const cls = fc.dead ? 'is-fatal' : ['triumph', 'success'].includes(fc.tier) ? 'is-good' : fc.tier === 'pyrrhic' ? 'is-costly' : 'is-bad';
+    const vit = ar ? ('الحيوية ' + fc.vitalityBefore + ' ← ' + fc.vitalityAfter) : ('Vitality ' + fc.vitalityBefore + ' → ' + fc.vitalityAfter);
+    return `<span class="fate-chip ${cls}" title="${escapeAttr(fateTierHint(fc.tier, ar))}">${icon('dices')} ${esc(ar ? 'توقّع: ' : 'Forecast: ')}${esc(lbl)} · ${esc(vit)}</span>`;
+  } catch (e) { return ''; }
+}
+
 function renderChoices(room) {
   // 4d: a sealed ending leaves no moves on the board - the Ending dock carries the final state.
   if ((room.ending && room.ending.done) || room.status === 'ended') return '';
+  if (typeof fateRead === 'function' && fateRead(room.state).fateOutcome === 'dead') return '';
   const cur = room.current, choices = asArray(cur.choices);
   const staged = room.stagedAction;
   const tacticalUnlocked = !!cur.tacticalUnlocked || choices.some(c => c.tactical);
   const gated = typewriterPendingFor(room);
   return `<section class="choices-panel${gated ? ' is-gated' : ''}"${gated ? ' hidden aria-hidden="true"' : ''}>
     <div class="choices-head">
-      <h3>${icon('swords')} Choose Your Move</h3>
-      <span class="sub">${tacticalUnlocked ? 'Tactical read applied — exploit the opening.' : 'Pick one. The world will answer.'}</span>
+      <h3>${icon('swords')} ${uiText('Choose Your Move', 'اختر خطوتك')}</h3>
+      <span class="sub">${tacticalUnlocked ? uiText('Tactical read applied — exploit the opening.', 'قراءة تكتيكية جاهزة — استغل الثغرة.') : uiText('Pick one. The world will answer — and the forecast shows what each move risks.', 'اختر واحدة. العالم سيرد — والتوقّع يبيّن ما تخسره أو تربحه.')}</span>
     </div>
     ${tacticalUnlocked ? `<div class="staged-banner" style="border-color:rgba(245,165,36,.36)"><div class="sb-text"><strong>${icon('scan-eye')} TACTICAL READ UNLOCKED</strong>Four calculated options replaced the generic board. Each one follows from ${esc((cur.tacticalRead && cur.tacticalRead.enemy) || (cur.confrontation && cur.confrontation.enemy) || 'the opponent')}'s tells and blind spots.</div></div>` : ''}
     ${staged ? `<div class="staged-banner">
@@ -9328,7 +10202,7 @@ function renderChoices(room) {
           <span class="choice-body">
             <span class="choice-label">${esc(c.label)}</span>
             <span class="choice-detail">${esc(c.detail)}</span>
-            <span class="choice-tags"><span class="tag">${esc(c.intent)}</span><span class="tag risk-${esc(String(c.risk || 'Medium').toLowerCase())}">${esc(String(c.risk || 'Medium').toUpperCase())} RISK</span>${c.tactical ? `<span class="tag tag-amber">${icon('zap')} TACTICAL</span>` : ''}</span>
+            <span class="choice-tags"><span class="tag">${esc(c.intent)}</span><span class="tag risk-${esc(String(c.risk || 'Medium').toLowerCase())}">${esc(String(c.risk || 'Medium').toUpperCase())} ${uiText('RISK', 'خطر')}</span>${c.tactical ? `<span class="tag tag-amber">${icon('zap')} ${uiText('TACTICAL', 'تكتيكي')}</span>` : ''}${renderFateForecast(room, c, (room.chapter || 0) + 1)}</span>
           </span>
         </button>`;
       }).join('')}
@@ -9527,12 +10401,24 @@ function renderEndingDock(room) {
   const plan = (typeof endingPlan === 'function') ? endingPlan(room) : null;
   if (ending && ending.done) {
     const endCh = ending.endedChapter || room.chapter || 0;
-    return `<section class="ending-dock ended">
-      <div class="ed-icon">${icon('crown')}</div>
+    const fr = (typeof fateRead === 'function') ? fateRead(room.state) : null;
+    const outcome = ending.outcome || (fr && fr.fateOutcome === 'dead' ? 'death' : fr && fr.fateOutcome === 'victorious' ? 'victory' : '');
+    const isDeath = outcome === 'death';
+    const ic = isDeath ? 'skull' : 'crown';
+    const eyebrow = isDeath ? uiText('THE LEAD HAS FALLEN', 'سقط البطل') : uiText('STORY COMPLETE', 'اكتملت الحكاية');
+    const head = isDeath
+      ? uiText('A LIFE CUT SHORT — Chapter ' + endCh, 'حياةٌ انقطعت — الفصل ' + endCh)
+      : uiText('THE END — sealed at Chapter ' + endCh, 'النهاية — أُقفلت عند الفصل ' + endCh);
+    const ep = (ending.epilogue || '').trim();
+    const sub = ep || (isDeath
+      ? uiText('The lead fell after a chain of wrong calls. The host world turns on without them.', 'سقط البطل بعد سلسلة قرارات خاطئة. العالم يمضي من دونهم.')
+      : uiText('The Ending Saga finished its run. The epilogue is written and the story is complete — nothing is left pending.', 'أتمّت ملحمة النهاية جولتها. كُتبت الخاتمة واكتملت الحكاية — لم يبقَ شيء معلّقًا.'));
+    return `<section class="ending-dock ended${isDeath ? ' ended-death' : (outcome === 'victory' ? ' ended-victory' : '')}">
+      <div class="ed-icon">${icon(ic)}</div>
       <div class="ed-copy">
-        <span class="eyebrow">${icon('flag-triangle-right')} ${uiText('STORY COMPLETE', 'اكتملت الحكاية')}</span>
-        <h3>${uiText('THE END — sealed at Chapter ' + endCh, 'النهاية — أُقفلت عند الفصل ' + endCh)}</h3>
-        <p>${uiText('The Ending Saga finished its run. The epilogue is written and the story is complete — nothing is left pending.', 'أتمّت ملحمة النهاية جولتها. كُتبت الخاتمة واكتملت الحكاية — لم يبقَ شيء معلّقًا.')}</p>
+        <span class="eyebrow">${icon('flag-triangle-right')} ${eyebrow}</span>
+        <h3>${head}</h3>
+        <p>${esc(sub)}</p>
       </div>
       <div class="ed-actions">
         <button type="button" class="btn btn-subtle btn-sm" data-action="open-timeline">${icon('git-branch')} ${uiText('Timeline', 'الخط الزمني')}</button>
@@ -10275,6 +11161,9 @@ function audioFxSettings(d) {
     ['romance', 'Romance', 'رومانسية'], ['chime', 'Chime', 'رنين'], ['glitch', 'Glitch', 'خلل'], ['portal', 'Portal', 'بوابة'],
     ['heal', 'Heal', 'شفاء'], ['shield', 'Shield', 'درع'], ['block', 'Block', 'صد'], ['crit', 'Critical', 'ضربة حاسمة'],
     ['dodge', 'Dodge', 'مراوغة'], ['ghost', 'Ghost', 'شبح'], ['teleport', 'Teleport', 'انتقال'], ['banish', 'Banish', 'طرد']
+    , ['fate-triumph', 'Fate: Triumph', 'المصير: انتصار'], ['fate-setback', 'Fate: Setback', 'المصير: انتكاسة'], ['fate-victory', 'Fate: Victory', 'المصير: نصر'], ['fate-death', 'Fate: Death', 'المصير: مصرع'],
+    ['wound', 'Wound', 'جرح'], ['oath', 'Oath', 'قَسَم'], ['parley', 'Parley', 'هدنة'], ['crowd', 'Crowd', 'همس الجمهور'],
+    ['chapter', 'Chapter sting', 'افتتاح فصل'], ['sting', 'Sting', 'طعنة موسيقية'], ['heart-plus', 'Heart rises', 'القلب يرتفع'], ['heart-min', 'Heart falls', 'القلب يهبط']
   ];
   const soundboard = sounds.map(([name, en, ar]) => `<button type="button" class="sfx-btn" data-action="preview-sfx" data-sfx="${name}">${icon('volume-2')}<span>${uiText(en, ar)}</span></button>`).join('');
   return `<div class="settings-section" tabindex="-1" id="set-sound">
@@ -10292,7 +11181,7 @@ function audioFxSettings(d) {
       ${sel('musicTempo', 'Music tempo', 'سرعة الموسيقى', [['slow', 'Slow', 'بطيء'], ['normal', 'Normal', 'عادي'], ['fast', 'Fast', 'سريع']])}
     </div>
     <div class="field-row af-two">
-      ${sel('ambientLayer', 'Ambient bed', 'الصوت المحيط', [['auto', 'Auto (follow vibe)', 'تلقائي (حسب الأجواء)'], ['rain', 'Rain', 'مطر'], ['wind', 'Wind', 'ريح'], ['city', 'City', 'مدينة'], ['fire', 'Fire', 'نار'], ['space', 'Deep space', 'فضاء عميق'], ['off', 'Off', 'إيقاف']])}
+      ${sel('ambientLayer', 'Ambient bed', 'الصوت المحيط', [['auto', 'Auto (follow vibe)', 'تلقائي (حسب الأجواء)'], ['rain', 'Rain', 'مطر'], ['wind', 'Wind', 'ريح'], ['city', 'City', 'مدينة'], ['fire', 'Fire', 'نار'], ['space', 'Deep space', 'فضاء عميق'], ['storm', 'Storm', 'عاصفة'], ['tavern', 'Tavern murmur', 'همهمة المقهى'], ['off', 'Off', 'إيقاف']])}
       <div class="field">${' '}</div>
     </div>
     ${sw('muffle', 'Muffle filter', 'مرشح كتم الصوت', 'Low-pass the entire mix like a wall between you and the scene.', 'مرشح تمرير منخفض للمزيج كله كأن جدارًا يفصلك عن المشهد.')}
@@ -10435,6 +11324,25 @@ function renderRecapModal() {
     <div class="rep-shift"><span class="rs-val ${romBeat.bondDelta < 0 ? 'neg' : ''}">${romBeat.bondDelta > 0 ? '+' : ''}${romBeat.bondDelta}</span><div class="rs-body"><strong>Bond ${romBeat.bond}/100 · ${esc(romBeat.status || '')}</strong><span>${esc(romBeat.beat || 'The thread between them shifted.')}</span></div></div>
     ${romBeat.canonPartnerReaction ? `<div class="recap-empty" style="margin-top:8px">${icon('heart-crack')} ${esc(romBeat.canonPartnerReaction)}</div>` : ''}
   </div>` : '';
+  // Fate Ledger box: what the staged move did to the lead's body, streak and world.
+  let fateBox = '';
+  try {
+    if (typeof fateRead === 'function') {
+      const fr = fateRead(st);
+      const last = cur.fate || fr.fateLast;
+      const ar = isAr();
+      const lead = (room.lore && room.lore.character && room.lore.character.name) || 'The lead';
+      const tierLine = last ? (last.dead ? fateTierText('fatal', ar) : last.victory ? (ar ? 'انتصار' : 'Victory') : fateTierText(last.tier, ar)) : '';
+      const cls = last && (last.dead || ['setback', 'disaster'].includes(last.tier)) ? 'is-bad' : last && ['triumph', 'success'].includes(last.tier) ? 'is-good' : last && last.tier === 'pyrrhic' ? 'is-costly' : '';
+      const evList = cur.canonEvent ? [cur.canonEvent.window || cur.canonEvent.title, cur.canonEvent.detail].filter(Boolean) : [];
+      fateBox = `<div class="recap-box recap-fate ${cls}" style="margin-top:12px">
+        <h4>${icon('dices')} ${uiText('Fate Ledger — what your choice did', 'سجل المصير — ما فعلته خطوتك')}</h4>
+        <div class="rep-shift"><span class="rs-val ${fr.vitality <= 45 ? 'neg' : ''}">${fr.vitality}</span><div class="rs-body"><strong>${uiText('Vitality ', 'الحيوية ')}${fr.vitality}/100 · ${esc(fateCondLabel(fr.vitality, ar))} · ${uiText('Momentum ', 'الاندفاع ')}${fr.momentum > 0 ? '+' : ''}${fr.momentum} (${esc(fateMomentumLabel(fr.momentum, ar))})</strong><span>${esc(last ? last.consequence : (ar ? 'لا نتيجة مسجلة بعد.' : 'No outcome recorded yet.'))}</span></div></div>
+        ${tierLine ? `<div class="recap-fate-tier">${icon(last && last.victory ? 'crown' : last && last.dead ? 'skull' : 'sparkles')} ${uiText('Outcome: ', 'النتيجة: ')}${esc(tierLine)}${last && last.label ? ' — «' + esc(last.label) + '»' : ''}</div>` : ''}
+        ${evList.length ? `<div class="recap-fate-world"><strong>${icon('globe')} ${uiText('World event tied to ', 'حدث العالم المرتبط بـ ')}${esc(lead)}</strong><span>${esc(evList.join(' — '))}</span></div>` : ''}
+      </div>`;
+    }
+  } catch (e) { fateBox = ''; }
   const next = `<div class="recap-next">
     <div class="rn-text">
       <small>${icon('play')} NEXT · CHAPTER ${pad2(nextCh)}</small>
@@ -10446,7 +11354,7 @@ function renderRecapModal() {
   </div>`;
 
   const body = `<div class="modal-body">
-    ${hero}${stats}${cols}${repBox}${heartBox}${next}
+    ${hero}${stats}${fateBox}${cols}${repBox}${heartBox}${next}
   </div>
   <div class="modal-foot">
     <div class="foot-left">${staged ? 'The world is waiting on your staged move.' : 'Pick a move on the stage to continue.'}</div>
@@ -10990,6 +11898,13 @@ function acceptedNodeId(tl, room) {
 /* ── Chapter generation ───────────────────────────────── */
 async function runChapter(room) {
   if (!room || busy.chapter) return;
+  // Fate Ledger: a dead lead writes no more chapters. Rewind or start a new lobby.
+  const fGuard = (typeof fateRead === 'function') ? fateRead(room.state) : null;
+  if (fGuard && fGuard.fateOutcome === 'dead') {
+    showToast(uiText('The lead has fallen. Rewind the timeline or start a new lobby.', 'سقط البطل. ارجع في الخط الزمني أو ابدأ ردهة جديدة.'), 'error');
+    return;
+  }
+  if (room.status === 'ended' || (room.ending && room.ending.done)) return;
   // 4d: the opening chapter is numbered from the chosen canon start position (Ch 1 / middle / end);
   // every chapter after it is the next number - infinite.
   const isOpening = !room.current;
@@ -11030,11 +11945,39 @@ async function runChapter(room) {
     ui.customActionDraft = '';
     const saved = commitRoom(room);
     audio.setScene(roomMusicVibe(room), current.mood);
-    audio.playSfx(isOpening ? 'chapter' : (current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : 'chapter'));
-    const beatKind = current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : (isOpening ? 'reveal' : 'triumph');
-    audio.beat(beatKind);
-    try { if (typeof fx !== 'undefined') fx.onNarrativeBeat(beatKind, { mood: current.mood, isOpening }); } catch (e) { /* visual fx optional */ }
-    if (wasEnding && room.ending && room.ending.requested) {
+    // Fate Ledger cues: the outcome of the choice lands in the ear before the eye reads it.
+    const fateNow = (typeof fateRead === 'function') ? fateRead(state) : null;
+    const lastFate = (current && current.fate) || (fateNow && fateNow.fateLast) || null;
+    if (lastFate && lastFate.dead) {
+      audio.playSfx('fate-death');
+      audio.beat('threat');
+    } else if (lastFate && lastFate.victory) {
+      audio.playSfx('fate-victory');
+      audio.beat('triumph');
+      try { if (typeof fx !== 'undefined') fx.flash && fx.flash('gold'); } catch (e2) { /* fx optional */ }
+    } else if (lastFate && (lastFate.tier === 'triumph' || lastFate.tier === 'success')) {
+      audio.playSfx('fate-triumph');
+      audio.beat('triumph');
+    } else if (lastFate && (lastFate.tier === 'setback' || lastFate.tier === 'disaster' || lastFate.tier === 'pyrrhic')) {
+      audio.playSfx('fate-setback');
+      audio.beat('combat');
+    } else {
+      audio.playSfx(isOpening ? 'chapter' : (current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : 'chapter'));
+      audio.beat(current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : (isOpening ? 'reveal' : 'triumph'));
+    }
+    try { if (typeof fx !== 'undefined') fx.onNarrativeBeat(current.mood === 'Combat' || current.mood === 'Climax' ? 'combat' : (isOpening ? 'reveal' : 'triumph'), { mood: current.mood, isOpening }); } catch (e) { /* visual fx optional */ }
+    if (lastFate && lastFate.secondWind) {
+      showToast(uiText('Second wind — the lead survives at the brink. One more bad call and it is over.', 'نجاة بأعجوبة — البطل نجا على الحافة. خطأ آخر وينتهي كل شيء.'), 'warning');
+    }
+    if (lastFate && lastFate.dead) {
+      room.status = 'ended';
+      commitRoom(room);
+      showToast(uiText('The lead has fallen at Chapter ' + nextChapter + '. The story is sealed.', 'سقط البطل في الفصل ' + nextChapter + '. أُقفلت الحكاية.'), 'error');
+    } else if (lastFate && lastFate.victory) {
+      room.status = 'ended';
+      commitRoom(room);
+      showToast(uiText('Victory! The lead closed the saga at Chapter ' + nextChapter + '.', 'انتصار! أنهى البطل الملحمة في الفصل ' + nextChapter + '.'), 'success');
+    } else if (wasEnding && room.ending && room.ending.requested) {
       // 4d: Ending Saga - the FINALE seals the story; earlier ending chapters auto-advance.
       if (room.ending.done) {
         room.status = 'ended';
@@ -11188,16 +12131,43 @@ async function ensurePov(room, index, force) {
 /* ── Timeline rewind ──────────────────────────────────── */
 function rewindToNode(room, nodeId) {
   if (!room) return false;
-  const node = asArray(room.timeline.nodes).find(n => n.id === nodeId);
+  let node = asArray(room.timeline.nodes).find(n => n.id === nodeId);
   if (!node || !node.snapshot || !node.snapshot.current || !node.snapshot.state) {
     showToast('That timeline node has no restorable snapshot.', 'error');
     return false;
   }
+  // Fate Ledger: a sealed snapshot (death / sealed victory) has no playable move left —
+  // rewinding to it lands on the chapter before the seal instead of a stuck empty board.
+  try {
+    let guard = 0;
+    while (node && guard++ < 500) {
+      const sf = (typeof fateRead === 'function') ? fateRead(node.snapshot.state) : null;
+      if (!sf || (sf.fateOutcome !== 'dead' && sf.fateOutcome !== 'victorious')) break;
+      const parent = asArray(room.timeline.nodes).find(n => n.id === node.parentId && n.snapshot && n.snapshot.current && n.snapshot.state);
+      if (!parent) break;
+      node = parent;
+    }
+  } catch (e) { /* fall through to the snapshot as-is */ }
   const snap = node.snapshot;
   // Any chapter number is valid, including 234,012,401.
   room.chapter = Math.max(1, Math.round(asNumber(snap.chapter, node.chapter || 1)));
   room.current = deepClone(snap.current);
   room.state = deepClone(snap.state);
+  // Fate Ledger: rewinding out of a death restores a living board and clears the sealed ending.
+  try {
+    if (typeof ensureFate === 'function') ensureFate(room.state);
+    const fr = (typeof fateRead === 'function') ? fateRead(room.state) : null;
+    if (fr && (fr.fateOutcome === 'dead' || fr.fateOutcome === 'victorious')) {
+      room.state.fateOutcome = '';
+      room.state.fateLast = null;
+      if (room.state.fateFlags) { delete room.state.fateFlags.deadAtChapter; delete room.state.fateFlags.wonAtChapter; }
+      if (typeof fateRead === 'function' && fr.vitality <= 0) room.state.vitality = 35;
+      room.current.choices = asArray(room.current.choices);
+    }
+    if (room.ending && room.ending.done && room.ending.outcome) {
+      room.ending = { requested: false, stage: 0, done: false, reason: '', endedChapter: null };
+    }
+  } catch (e) { /* rewind stays usable */ }
   room.history = deepClone(asArray(snap.history));
   // Rewind restores the book of record as it stood on that node, so a fork never carries its abandoned future.
   if (typeof hydrateChronicle === 'function') {
@@ -11643,15 +12613,40 @@ function onDocClick(ev) {
     case 'retry-turn': {
       if (busy.chapter) break;
       closeModal();
-      if (room) runChapter(room);
+      if (room) {
+        if (typeof fateRead === 'function' && fateRead(room.state).fateOutcome === 'dead') {
+          showToast(uiText('The lead has fallen. Rewind the timeline or start a new lobby.', 'سقط البطل. ارجع في الخط الزمني أو ابدأ ردهة جديدة.'), 'error');
+          break;
+        }
+        runChapter(room);
+      }
       break;
     }
     case 'choose': {
       if (!room || !room.current) break;
       if (room.status === 'ended' || (room.ending && room.ending.done)) break;
+      if (typeof fateRead === 'function' && fateRead(room.state).fateOutcome === 'dead') break;
       const idx = Number(el.getAttribute('data-index'));
       const c = asArray(room.current.choices)[idx]; if (!c) break;
       stageAction(room, { choiceId: c.id, label: c.label, detail: c.detail, intent: c.intent, risk: c.risk, custom: false, tactical: !!c.tactical });
+      break;
+    }
+    case 'rewind-died': {
+      // Fate Ledger: step back one node from a fatal chapter and keep playing.
+      if (!room) break;
+      const nodes = asArray(room.timeline && room.timeline.nodes);
+      const curNode = nodes.find(n => n.id === room.currentNodeId) || nodes.find(n => n.id === (room.timeline && room.timeline.currentId));
+      const targetId = el.getAttribute('data-id') || (curNode && curNode.parentId) || '';
+      const ok = targetId ? rewindToNode(room, targetId) : false;
+      if (ok) {
+        audio.playSfx('rewind');
+        showToast(uiText('Timeline rewound to Chapter ' + pad2(room.chapter) + '. The lead lives again — make a better call.', 'رجعنا في الخط الزمني إلى الفصل ' + pad2(room.chapter) + '. عاد البطل للحياة — اتخذ قرارًا أفضل.'), 'success');
+        renderAll();
+        window.scrollTo(0, 0);
+      } else {
+        audio.playSfx('error');
+        showToast(uiText('No earlier chapter to rewind to. Start a new lobby.', 'لا يوجد فصل سابق للرجوع إليه. ابدأ ردهة جديدة.'), 'error');
+      }
       break;
     }
     case 'end-story': {
@@ -11845,6 +12840,11 @@ async function onDocSubmit(ev) {
 
   if (kind === 'custom-action') {
     const room = activeRoomFromRoute(); if (!room || !room.current) return;
+    if ((room.status === 'ended' || (room.ending && room.ending.done)) && !(typeof fateRead === 'function' && fateRead(room.state).fateOutcome)) return;
+    if (typeof fateRead === 'function' && fateRead(room.state).fateOutcome === 'dead') {
+      showToast(uiText('The lead has fallen. Rewind the timeline or start a new lobby.', 'سقط البطل. ارجع في الخط الزمني أو ابدأ ردهة جديدة.'), 'error');
+      return;
+    }
     const input = form.querySelector('input[name="customAction"]');
     const text = String(input ? input.value : ui.customActionDraft).replace(/\s+/g, ' ').trim();
     if (!text) { showToast('Write the move first — then stage it.', 'warning'); if (input) try { input.focus(); } catch (e) { /* ignore */ } return; }
