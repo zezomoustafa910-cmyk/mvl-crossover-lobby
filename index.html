@@ -1423,6 +1423,33 @@ html.fx-shaking #view,html.fx-shaking #topbar{animation:fxShake .42s linear}
 .lead-fit-card .lf-vibe svg{width:14px;height:14px;flex:0 0 auto;margin-top:2px;color:#818cf8}
 html[dir="rtl"] .lead-fit-card .lf-grid>div{flex-direction:row}
 
+/* 1e: user reference images — create modal + chapter @IMAGE attachments */
+.img-file-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px!important}
+.img-attach-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid rgba(245,165,36,.42);background:rgba(245,165,36,.08);color:#fbbf24;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .16s,border-color .16s}
+.img-attach-btn:hover{background:rgba(245,165,36,.16);border-color:rgba(245,165,36,.7)}
+.img-attach-btn svg{width:15px;height:15px}
+.img-hint{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.55;color:#94a3b8}
+.img-hint svg{width:13px;height:13px;flex:0 0 auto;margin-top:2px;color:#fbbf24}
+.lead-img-field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.lead-img-preview{margin:0;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 5px;border-radius:11px;border:1px solid var(--line2);background:rgba(5,8,15,.5);max-width:100%}
+.lead-img-preview img{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
+.lead-img-preview figcaption{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#cbd5e1;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aimg-x{border:0;background:rgba(255,255,255,.06);color:#fca5a5;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:1;font-size:13px}
+.custom-action{flex-wrap:wrap;align-items:center;position:relative}
+.custom-action .input-wrap{flex:1 1 220px}
+.action-img-tray{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}
+.aimg-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:10px;border:1px solid rgba(245,165,36,.36);background:rgba(245,165,36,.08);color:#eae6dc;font-size:11.5px;max-width:210px}
+.aimg-chip img{width:34px;height:34px;object-fit:cover;border-radius:7px;display:block}
+.aimg-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aimg-chip button{border:0;background:rgba(255,255,255,.08);color:#fca5a5;width:18px;height:18px;border-radius:50%;cursor:pointer;line-height:1;flex:0 0 auto}
+.custom-action .img-hint{flex:1 0 100%}
+.user-ref-strip{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 2px}
+.user-ref{margin:0;position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(245,165,36,.34);background:rgba(5,8,15,.6);width:132px}
+.user-ref img{width:100%;height:96px;object-fit:cover;display:block}
+.user-ref figcaption{display:flex;align-items:center;gap:5px;padding:5px 7px;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.1em;color:#fbbf24;text-transform:uppercase}
+.user-ref figcaption svg{width:11px;height:11px}
+.staged-thumbs{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.staged-thumbs img{width:26px;height:26px;object-fit:cover;border-radius:6px;border:1px solid rgba(245,165,36,.4)}
 </style>
 </head>
 <body>
@@ -2127,7 +2154,7 @@ const ui = {
   dossierSelected: null,
   loading: null,
   settingsDraft: null,
-  createDraft: { character: '', world: '', twist: '', romance: false, loveInterest: '', startPosition: 'beginning', error: '' },
+  createDraft: { character: '', world: '', twist: '', romance: false, loveInterest: '', startPosition: 'beginning', error: '', image: null },
   createError: '',
   renameDraft: { roomId: null, title: '', error: '' },
   deleteRoomId: null,
@@ -2139,6 +2166,7 @@ const ui = {
   tacticalError: '',
   turnError: '',
   customActionDraft: '',
+  actionImages: [],
   imageLightbox: null
 };
 
@@ -2524,10 +2552,15 @@ function sanitizeRoom(raw) {
   room.chapter = Math.max(0, Math.floor(asNumber(room.chapter, 0)));
   room.status = asText(room.status, room.current ? 'active' : 'ready');
   room.current = room.current && typeof room.current === 'object' ? room.current : null;
+  if (room.current && !Array.isArray(room.current.userImages)) room.current.userImages = [];
   room.history = asArray(room.history);
   room.povCache = room.povCache && typeof room.povCache === 'object' ? room.povCache : {};
   room.stagedAction = room.stagedAction && typeof room.stagedAction === 'object' ? room.stagedAction : null;
   room.directorNote = typeof room.directorNote === 'string' ? room.directorNote.slice(0, 600) : '';
+  // 1e: reference image store (lead look + chapter @IMAGE attachments), bounded and validated.
+  room.images = (typeof imgSanitizeMap === 'function') ? imgSanitizeMap(room.images) : (room.images && typeof room.images === 'object' ? room.images : {});
+  if (room.seed && typeof room.seed === 'object' && room.seed.characterImage && !(typeof imgValidDataUrl === 'function' && imgValidDataUrl(room.seed.characterImage))) delete room.seed.characterImage;
+  if (room.stagedAction && Array.isArray(room.stagedAction.images)) room.stagedAction.images = room.stagedAction.images.filter(x => x && room.images[x.id]).slice(0, 4);
   const st = room.state && typeof room.state === 'object' ? room.state : {};
   st.divergence = clamp(asNumber(st.divergence, 0), 0, 100);
   st.reputation = clamp(asNumber(st.reputation, 0), -100, 100);
@@ -4807,6 +4840,118 @@ function fateDoomLabel(st, ar) {
 }
 
 /* ════════════════════════════════════════════════════════════════════
+   1e. User reference images — lead look + chapter @IMAGE attachments
+   Images are compressed client-side to bounded JPEG data URLs, stored in
+   room.images (actions) or room.seed.characterImage (lead look), and sent
+   as inline parts to Gemini / image_url parts to a vision-capable local LLM.
+   ════════════════════════════════════════════════════════════════════ */
+const IMG_ATTACH_MAX = 2;
+const IMG_MAX_SIDE = 1024;
+const IMG_JPEG_QUALITY = 0.78;
+const IMG_MAX_DATA_LEN = 1600000;
+const IMG_RAW_MAX_BYTES = 14 * 1024 * 1024;
+const IMG_MIME_RE = /^data:image\/(png|jpeg|webp|gif);base64,/i;
+
+function imgValidDataUrl(u) {
+  if (typeof u !== 'string' || u.length > IMG_MAX_DATA_LEN) return false;
+  if (!IMG_MIME_RE.test(u)) return false;
+  const comma = u.indexOf(',');
+  if (comma < 0 || u.length - comma < 32) return false;
+  return /^[A-Za-z0-9+/=\r\n]+$/.test(u.slice(comma + 1, comma + 400));
+}
+function imgParse(dataUrl) {
+  const m = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(String(dataUrl || ''));
+  if (!m) return null;
+  return { mime: m[1].toLowerCase(), data: m[2].replace(/\s+/g, '') };
+}
+function imgGeminiPart(dataUrl) {
+  const p = imgParse(dataUrl);
+  return p ? { inlineData: { mimeType: p.mime === 'image/jpg' ? 'image/jpeg' : p.mime, data: p.data } } : null;
+}
+function imgOpenAiPart(dataUrl) {
+  return { type: 'image_url', image_url: { url: String(dataUrl || '') } };
+}
+function imgSanitizeMap(images) {
+  const out = {};
+  if (!images || typeof images !== 'object') return out;
+  Object.keys(images).slice(-16).forEach(k => {
+    const v = images[k];
+    const u = typeof v === 'string' ? v : (v && v.dataUrl);
+    if (!imgValidDataUrl(u)) return;
+    out[k] = { name: truncate(String((v && v.name) || 'Image'), 80), dataUrl: u };
+  });
+  return out;
+}
+function imgStoreRoomImage(room, img) {
+  if (!room || !img || !imgValidDataUrl(img.dataUrl)) return null;
+  room.images = room.images && typeof room.images === 'object' ? room.images : {};
+  const id = uid('img');
+  room.images[id] = { name: truncate(String(img.name || 'Image'), 80), dataUrl: img.dataUrl };
+  const keys = Object.keys(room.images);
+  if (keys.length > 12) keys.slice(0, keys.length - 12).forEach(k => { delete room.images[k]; });
+  return { id: id, name: room.images[id].name };
+}
+function imgResolve(room, refs) {
+  return asArray(refs).map(r => {
+    if (!r) return null;
+    const id = typeof r === 'string' ? r : r.id;
+    const row = room && room.images && room.images[id];
+    if (!row || !imgValidDataUrl(row.dataUrl)) return null;
+    return { id: id, name: (r && r.name) || row.name || 'Image', dataUrl: row.dataUrl };
+  }).filter(Boolean);
+}
+
+/* Read a File, scale it under IMG_MAX_SIDE, re-encode as JPEG, return a
+   bounded data URL. Rejects non-images, GIF/SVG oddities are flattened. */
+function imgFileToPayload(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//i.test(String(file.type || ''))) { reject(new Error('Only image files can be attached.')); return; }
+    if (file.size > IMG_RAW_MAX_BYTES) { reject(new Error('Image is too large (max 14 MB before compression).')); return; }
+    if (/svg/i.test(String(file.type || ''))) { reject(new Error('SVG is not supported — use PNG, JPEG or WebP.')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read that image file.'));
+    reader.onload = () => {
+      const src = String(reader.result || '');
+      if (!/^data:image\//i.test(src)) { reject(new Error('That file is not a readable image.')); return; }
+      const img = new Image();
+      img.onerror = () => reject(new Error('That image could not be decoded.'));
+      img.onload = () => {
+        try {
+          const w0 = img.naturalWidth || img.width || 1, h0 = img.naturalHeight || img.height || 1;
+          const scale = Math.min(1, IMG_MAX_SIDE / Math.max(w0, h0));
+          const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#ffffff';
+          cx.fillRect(0, 0, w, h);
+          cx.drawImage(img, 0, 0, w, h);
+          let out = cv.toDataURL('image/jpeg', IMG_JPEG_QUALITY);
+          if (out.length > IMG_MAX_DATA_LEN) out = cv.toDataURL('image/jpeg', 0.62);
+          if (!imgValidDataUrl(out)) { reject(new Error('Image is still too large after compression — try a smaller picture.')); return; }
+          resolve({ name: String(file.name || 'image').slice(0, 80), dataUrl: out, width: w, height: h });
+        } catch (e) { reject(new Error('Image compression failed on this browser.')); }
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Prompt block describing attached images for the AI. */
+function imgPromptBlock(charRef, actionImgs, leadName) {
+  const lines = [];
+  if (imgValidDataUrl(charRef)) {
+    lines.push('CHARACTER REFERENCE IMAGE (attached, first inline image): the user supplied this exact picture of the crossover lead ' + (leadName || '') + '. Treat it as the canonical visual description of the lead\'s face, hair, build, skin, outfit and vibe. Describe the lead consistently with it in EVERY chapter and keep those visual details in portrait/image prompts. If the picture is not a face, adapt its defining visual features to the lead instead.');
+  }
+  const imgs = asArray(actionImgs).filter(x => x && imgValidDataUrl(x.dataUrl));
+  if (imgs.length) {
+    lines.push('ACTION REFERENCE IMAGES (attached after the character reference, in order): ' + imgs.length + ' image(s). The user wrote the action below and may have written "@image", "@image1"' + (imgs.length > 1 ? ', "@image2"' : '') + ' or described the picture in their own words. Any such token means: LOOK at that attached image and make its visible content (who/what is in it, the lead\'s current look, outfit, pose, setting, object, damage, expression, or anything the user points at) true in this chapter. Example: "my char looks like dat right now" + an image = the lead now looks exactly like the attached picture in this chapter; describe that look/change concretely in the narrative. Never ignore an attached image and never claim you cannot see it.');
+  }
+  return lines;
+}
+
+/* ════════════════════════════════════════════════════════════════════
    2. AI layer — JSON schemas, prompts, Gemini / Local LLM transports
    ════════════════════════════════════════════════════════════════════ */
 class AIError extends Error {
@@ -5005,6 +5150,9 @@ function buildLoreRequest(ctx) {
   const progressLine = knownProgress
     ? 'CANON PROGRESS (real-world as of ' + STORY_PROGRESS_AS_OF + '): ' + knownProgress.label + ' | status: ' + knownProgress.status + '. Return canonProgress.latestChapter as "' + knownProgress.latest + '", status "' + knownProgress.status + '", latestLabel "' + knownProgress.label.replace(/"/g, '\\"') + '".'
     : 'CANON PROGRESS: return world.canonProgress = { latestChapter: the latest real published chapter/version number as a string (e.g. "318"); status: one of "ongoing" | "completed" | "hiatus"; latestLabel: one exact sentence naming that chapter/version and its release date }. If you are not certain of the exact latest number, give your best verified figure and mark status "ongoing".';
+  // 1e: optional lead reference image attached to lore sync.
+  const charRef = (seed && seed.characterImage && typeof imgValidDataUrl === 'function' && imgValidDataUrl(seed.characterImage)) ? seed.characterImage : '';
+  const loreImgLines = (typeof imgPromptBlock === 'function') ? imgPromptBlock(charRef, [], seed.character) : [];
   const user = [
     'CROSSOVER SEED',
     'Character Name: ' + seed.character,
@@ -5012,6 +5160,8 @@ function buildLoreRequest(ctx) {
     'Optional Creator Directive: ' + (twist || 'None - follow canon faithfully until the lead\'s native existence starts bending it.'),
     startLine,
     progressLine,
+    loreImgLines.join('\n'),
+    loreImgLines.length ? 'Write the lead\'s look, portraitPrompt, nativeIdentity and description to match the attached CHARACTER REFERENCE IMAGE exactly (face, hair, skin, build, clothing, vibe).' : '',
     '',
     'Build the complete Lore Sync JSON dossier. Requirements:',
     'CANON CAST LOCK: the Target World is an existing published work. Identify the REAL work and use ONLY its real canonical characters, protagonists, antagonists, factions, gangs and organizations. NEVER invent fake protagonists, fake villains or made-up factions/gangs (no "Elias Kane", no "Ashen Choir"). If the Target World is a real work (e.g. Viral Hit), the roster and factions must use its real names (e.g. Hobin Yoo, Taehoon Seong, Jinho Lee, Newtuber, and the actual fighters and crews of that work). The only added named person is the Crossover Lead. STRICT NO-OC RULE: never build an original character, original cast, original faction or original world; if the Target World or character is a vague description, an unnamed idea or an invented/fan-made world, silently map it to the closest real published work and use that work\'s real title, real canon cast and real factions. قانون الأصالة ينطبق هنا: استخدم فقط الشخصيات والفصائل الحقيقية من العمل الأصلي، ويُمنع اختراع أسماء أو فصائل وهمية. لا توجد شخصيات أصلية (OC) ولا عوالم من تأليف المستخدم: اربط أي وصف عام أو فكرة أصلية بأقرب عمل منشور حقيقي واستخدم عنوانه وشخصياته الحقيقية.',
@@ -5034,7 +5184,7 @@ function buildLoreRequest(ctx) {
     aiLanguageRule('lore'),
     'Return only JSON.'
   ].filter(Boolean).join('\n');
-  return { system: [SYSTEM_LORE, aiLanguageRule('lore'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: loreSchema };
+  return { system: [SYSTEM_LORE, aiLanguageRule('lore'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: loreSchema, images: charRef ? [charRef] : [] };
 }
 
 function compactRosterForPrompt(roster, chapter) {
@@ -5065,6 +5215,12 @@ function buildTurnRequest(ctx) {
   const progress = typeof loreProgress === 'function' ? loreProgress(lore) : null;
   const startInfo = typeof resolveStartPoint === 'function' ? resolveStartPoint(room.seed, lore, room.seed && room.seed.startPoint) : null;
   const endPlan = typeof endingPlan === 'function' ? endingPlan(room) : null;
+  // 1e: lead reference image + per-chapter @IMAGE attachments go inline with this turn.
+  const charRef = (room.seed && room.seed.characterImage && typeof imgValidDataUrl === 'function' && imgValidDataUrl(room.seed.characterImage)) ? room.seed.characterImage : '';
+  const actionImgs = (typeof imgResolve === 'function') ? imgResolve(room, action && action.images) : [];
+  const turnImages = (charRef ? [charRef] : []).concat(actionImgs.map(x => x.dataUrl));
+  const turnImgLines = (typeof imgPromptBlock === 'function') ? imgPromptBlock(charRef, actionImgs, c.name) : [];
+  const turnImgBlock = turnImgLines.join('\n');
   const briefLore = {
     character: { name: c.name, source: c.source, personality: c.personality, fightingStyle: c.fightingStyle, abilities: c.signatureAbilities, codex: c.codexSummary },
     world: { name: w.name, source: w.source, genre: w.genre, powerSystem: w.powerSystem, canonTimeline: w.canonTimeline, tone: w.tone, artStyle: w.artStyle },
@@ -5175,6 +5331,7 @@ function buildTurnRequest(ctx) {
   if (isOpening) {
     prevBlock = [
       'MODE: OPENING CHAPTER — CHAPTER 1.',
+      turnImgBlock,
       'No previous chapter. Drop the reader directly into motion using nativeIntegration.openingHook and startingPosition. Establish the lead as native to this world, put them in a live situation with stakes and at least one roster character on-page, and end on a sharp decision point.',
       heart ? 'HEARTLINE OPENING: give ' + heart.character + ' an on-page entrance in this chapter. Show the first spark (' + (heart.whyTheyFall || 'the pull neither of them asked for') + ') through action, proximity and subtext — do not rush it into romance yet; bond starts at its current value and moves at most +8.' : '',
       'Canon timeline at entry: ' + w.canonTimeline
@@ -5213,6 +5370,8 @@ function buildTurnRequest(ctx) {
     '',
     prevBlock,
     '',
+    turnImgBlock,
+    '',
     'WRITE CHAPTER ' + ch + ' NOW. Deliver:',
     '- chapterTitle: 2-5 evocative words, NO "Chapter N:" prefix.',
     '- sceneLocation + timeMarker: concrete place and time (e.g. "Mercer Row, Undercity", "02:17, third bell").',
@@ -5247,7 +5406,7 @@ function buildTurnRequest(ctx) {
     aiLanguageRule('turn'),
     'Return only JSON matching the schema.'
   ].filter(Boolean).join('\n');
-  return { system: [SYSTEM_TURN, aiLanguageRule('turn'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: turnSchema };
+  return { system: [SYSTEM_TURN, aiLanguageRule('turn'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: turnSchema, images: turnImages };
 }
 
 function buildTacticalRequest(ctx) {
@@ -5442,9 +5601,12 @@ async function callGemini(req) {
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   // Generation tuning: temperature pinned to 0.85, Google Search grounding on so
   // obscure or newly published characters/worlds resolve from the live web.
+  // 1e: attached reference images ride as inlineData parts right after the prompt text.
+  const userParts = [{ text: req.user }];
+  asArray(req.images).forEach(u => { const part = (typeof imgGeminiPart === 'function') ? imgGeminiPart(u) : null; if (part) userParts.push(part); });
   const body = {
     systemInstruction: { parts: [{ text: req.system }] },
-    contents: [{ role: 'user', parts: [{ text: req.user }] }],
+    contents: [{ role: 'user', parts: userParts }],
     tools: [{ google_search: {} }],
     generationConfig: {
       temperature: 0.85,
@@ -5547,7 +5709,12 @@ async function localFetch(messages, withFormat) {
 }
 async function callLocal(req) {
   const fullSystem = req.system + '\n\nReturn ONLY a single JSON object (no markdown fences) that validates against this JSON Schema:\n' + JSON.stringify(req.schema);
-  const messages = [{ role: 'system', content: fullSystem }, { role: 'user', content: req.user }];
+  // 1e: vision-capable local models get the reference images as OpenAI-style image_url parts.
+  const localAtt = asArray(req.images).filter(u => typeof imgValidDataUrl !== 'function' || imgValidDataUrl(u));
+  const localUser = localAtt.length
+    ? [{ type: 'text', text: req.user }].concat(localAtt.map(u => (typeof imgOpenAiPart === 'function') ? imgOpenAiPart(u) : { type: 'image_url', image_url: { url: u } }))
+    : req.user;
+  const messages = [{ role: 'system', content: fullSystem }, { role: 'user', content: localUser }];
   let res = await localFetch(messages, true);
   if (!res.ok && res.status === 400) {
     const t = await res.text().catch(() => '');
@@ -6339,10 +6506,12 @@ function applyTurnResult(room, raw, opts) {
   if (fateOut.canonEvent) {
     try { memory.consequences = asArray(memory.consequences).concat(['Ch.' + ch + ' (' + fateOut.canonEvent.world + '): ' + fateOut.canonEvent.detail]).slice(-20); } catch (e) { /* memory stays intact */ }
   }
+  // 1e: freeze the resolved reference images on the chapter so rewinds/recaps keep them.
+  const userImages = (typeof imgResolve === 'function') ? imgResolve(room, action && action.images).map(x => ({ name: x.name, dataUrl: x.dataUrl })) : [];
   const current = {
     chapter: ch, chapterTitle: title, sceneLocation, timeMarker, mood, narrative: narrativeFinal,
     worldPulse: pulse, butterflyEvents: bEvents, cinematic, portrait, confrontation, pov, choices, recap,
-    romance: romanceRec, memory, ending: endingState,
+    romance: romanceRec, memory, ending: endingState, userImages,
     fate: fateOut.fate || null, canonEvent: fateOut.canonEvent || null,
     tacticalRead: null, tacticalUnlocked: false
   };
@@ -7752,6 +7921,20 @@ function demoTurn(ctx) {
     };
   }
 
+  // 1e: offline demo cannot see pixels, but it acknowledges every attached reference so the
+  // user's @IMAGE intent is reflected in the prose. Online engines read the real image.
+  const demoImgs = asArray(action && action.images).filter(x => x && x.id);
+  const demoLeadRef = !!(room.seed && room.seed.characterImage);
+  if (demoImgs.length) {
+    narrativeOut += '\n\n' + leadName + ' held up the reference — ' + (demoImgs.length > 1 ? demoImgs.length + ' pictures' : 'a single picture') +
+      ' of how things look right now' + (label && /@image/i.test(label) ? ' — the @IMAGE the move pointed at' : '') + '. ' +
+      'Every detail in it was made true on the spot: stance, clothes, damage, the room around, the exact look in the eye. The scene bent to match the image instead of the other way round, and the people present reacted to what they now saw. ' +
+      'For full visual recognition, switch to a vision-capable engine (Gemini or a local LLM with a vision model); the picture is already attached to the prompt.';
+  }
+  if (demoLeadRef && (ch === 1 || isOpening)) {
+    narrativeOut += '\n\nThe lead\'s look was already locked from the user\'s reference picture — face, hair, build and outfit kept consistent from the first frame.';
+  }
+
   if (ch > 1 && typeof retrieveChronicleMemories === 'function') {
     try {
       const recallQuery = [
@@ -8391,6 +8574,14 @@ function arDemoTurn(res, ctx) {
     res.memory.consequences = (res.memory.consequences || []).slice(-6).map((c, i) => i === 0 ? `ف${ch}: ${res.recap.keyOutcome}` : c);
     res.memory.threadsResolved = ch > 1 ? ['الغارة على مستودع البريد — أُجيب عنها في الشوارع.'] : [];
     res.memory.leadDrive = ch === 1 ? `معرفة من صاغ الأثر الذي يحمل اسم ${lead} قبل أن يستعمله ${antag}.` : `البقاء خطوةً قبل ${antag} و${protag} بينما يتمزّق النص.`;
+  }
+  // 1e: acknowledge attached reference images in Arabic prose (online engines see the pixels).
+  const arActionImgs = asArray(action.images).filter(x => x && x.id);
+  if (arActionImgs.length) {
+    res.narrative += `\n\nرفع ${lead} الصورة المرجعية أمام الجميع — ${arActionImgs.length > 1 ? arActionImgs.length + ' صور' : 'صورة واحدة'} تُظهر كيف تبدو الأمور الآن${action.label && /@image/i.test(action.label) ? '، وهي التي أشار إليها النص بـ @IMAGE' : ''}. صار كل تفصيلٍ فيها حقيقةً في المشهد: الهيئة والثياب والأثر والغرفة ومن حوله، والنظرة في العين. انحنى المشهد ليطابق الصورة، وتفاعل الحاضرون مع ما رأوه. للمحرّك المتصل بالذكاء الاصطناعي تُرسَل الصورة ضمن الطلب فيراها مباشرة.`;
+  }
+  if (ch === 1 && typeof imgValidDataUrl === 'function' && room.seed && imgValidDataUrl(room.seed.characterImage)) {
+    res.narrative += '\n\nملامح البطل كانت مثبّتةً منذ البداية على الصورة المرجعية التي رفعها المستخدم — الوجه والشعر والبنية والزيّ نفسها في كل فصل.';
   }
   arLocalizeSkillState(res, ch);
   res.ending = arEnding;
@@ -12840,6 +13031,7 @@ function renderStage(room) {
         ${romBeat.beat ? `<p>${esc(romBeat.beat)}</p>` : ''}
         ${romBeat.canonPartnerReaction ? `<small>${icon('heart-crack')} ${esc(romBeat.canonPartnerReaction)}</small>` : ''}
       </div>` : ''}
+      ${renderUserRefStrip(room)}
       <div class="post-prose-actions">
         ${pov.available && povTargets.length ? `<button type="button" class="btn btn-pov" data-action="open-pov">
           ${icon('eye')}
@@ -12986,6 +13178,17 @@ function renderFateForecast(room, choice, ch) {
   } catch (e) { return ''; }
 }
 
+/* 1e: lead look reference + chapter @IMAGE attachments shown beside the prose. */
+function renderUserRefStrip(room) {
+  const leadRef = room && room.seed && room.seed.characterImage;
+  const imgs = asArray(room && room.current && room.current.userImages).filter(x => x && typeof x.dataUrl === 'string');
+  if (!leadRef && !imgs.length) return '';
+  return `<div class="user-ref-strip">
+    ${leadRef ? `<figure class="user-ref"><img class="is-loaded" src="${escapeAttr(leadRef)}" alt="${escapeAttr(uiText('Lead reference image', 'صورة مرجعية للبطل'))}" loading="lazy"><figcaption>${icon('user')} ${esc(uiText('LEAD LOOK', 'هيئة البطل'))}</figcaption></figure>` : ''}
+    ${imgs.map((im, i) => `<figure class="user-ref"><img class="is-loaded" src="${escapeAttr(im.dataUrl)}" alt="${escapeAttr(im.name || ('Reference ' + (i + 1)))}" loading="lazy"><figcaption>${icon('image')} ${esc(uiText('@IMAGE', 'مرجع'))} ${i + 1}</figcaption></figure>`).join('')}
+  </div>`;
+}
+
 function renderChoices(room) {
   // 4d: a sealed ending leaves no moves on the board - the Ending dock carries the final state.
   if ((room.ending && room.ending.done) || room.status === 'ended') return '';
@@ -13001,7 +13204,7 @@ function renderChoices(room) {
     </div>
     ${tacticalUnlocked ? `<div class="staged-banner" style="border-color:rgba(245,165,36,.36)"><div class="sb-text"><strong>${icon('scan-eye')} TACTICAL READ UNLOCKED</strong>Four calculated options replaced the generic board. Each one follows from ${esc((cur.tacticalRead && cur.tacticalRead.enemy) || (cur.confrontation && cur.confrontation.enemy) || 'the opponent')}'s tells and blind spots.</div></div>` : ''}
     ${staged ? `<div class="staged-banner">
-      <div class="sb-text"><strong>${icon('check-circle-2')} NEXT MOVE STAGED${staged.custom ? ' · CUSTOM' : staged.tactical ? ' · TACTICAL' : ''}</strong>${esc(staged.label)}</div>
+      <div class="sb-text"><strong>${icon('check-circle-2')} NEXT MOVE STAGED${staged.custom ? ' · CUSTOM' : staged.tactical ? ' · TACTICAL' : ''}</strong>${esc(staged.label)}${(function(){ const si = (typeof imgResolve === 'function') ? imgResolve(room, staged.images) : []; return si.length ? `<span class="staged-thumbs">${si.map(x => `<img src="${escapeAttr(x.dataUrl)}" alt="${escapeAttr(x.name || 'Reference')}">`).join('')}</span>` : ''; })()}</div>
       <div class="sb-actions"><button type="button" class="btn btn-primary btn-sm" data-action="review-staged">${icon('scroll-text')} Review Recap &amp; Continue</button><button type="button" class="btn btn-ghost btn-sm" data-action="clear-staged">${icon('x')} Clear</button></div>
     </div>` : ''}
     <div class="choice-grid">
@@ -13018,8 +13221,12 @@ function renderChoices(room) {
       }).join('')}
     </div>
     <form class="custom-action" data-form="custom-action" autocomplete="off">
-      <div class="input-wrap">${icon('pen-line')}<input type="text" name="customAction" maxlength="220" placeholder="Or write your own move — anything the scene allows…" value="${escapeAttr(ui.customActionDraft)}" aria-label="Write a custom action"></div>
-      <button type="submit" class="btn btn-ghost">${icon('arrow-right')} Stage Move</button>
+      <div class="input-wrap">${icon('pen-line')}<input type="text" name="customAction" maxlength="220" placeholder="${escapeAttr(uiText('Write your own move — type @IMAGE to point at an attached picture…', 'اكتب حركتك — اكتب @IMAGE للإشارة إلى صورة مرفقة…'))}" value="${escapeAttr(ui.customActionDraft)}" aria-label="${escapeAttr(uiText('Write a custom action', 'اكتب حركة مخصّصة'))}"></div>
+      <input id="action-img-input" class="img-file-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-img-input="action">
+      <label class="img-attach-btn" for="action-img-input" title="${escapeAttr(uiText('Attach a picture the AI must look at', 'أرفق صورة يجب أن يراها المحرّك'))}">${icon('image')} ${esc(uiText('Attach Image', 'أرفق صورة'))}</label>
+      <button type="submit" class="btn btn-ghost">${icon('arrow-right')} ${esc(uiText('Stage Move', 'جهّز الحركة'))}</button>
+      ${(ui.actionImages && ui.actionImages.length) ? `<div class="action-img-tray">${ui.actionImages.map((im, i) => `<span class="aimg-chip"><img src="${escapeAttr(im.dataUrl)}" alt=""><span>${esc(im.name || ('Image ' + (i + 1)))}</span><button type="button" data-action="remove-action-image" data-index="${i}" aria-label="${escapeAttr(uiText('Remove image', 'احذف الصورة'))}">×</button></span>`).join('')}</div>` : ''}
+      <span class="img-hint">${icon('sparkles')} ${isAr() ? `أرفق حتى صورتين لكل حركة. اكتب <span class="ar-keep">@IMAGE</span> في حركتك واشرح ما الذي تغيّر — مثل «شكل شخصيتي هكذا الآن». المحرّك يقرأ الصورة.` : 'Attach up to 2 pictures per move. Type @IMAGE in your move and say what changed — e.g. "my char looks like this right now". The AI reads the picture.'}</span>
     </form>
   </section>`;
 }
@@ -13862,6 +14069,16 @@ function renderLeadSuggest(d) {
   const inner = leadSuggestInner(d);
   return `<div class="lead-suggest" data-lead-suggest${inner ? '' : ' hidden'}>${inner}</div>`;
 }
+/* 1e: optional character reference picture in the create form. */
+function renderCreateImageField(d) {
+  const im = d && d.image;
+  return `<div class="lead-img-field">
+    <input id="cr-lead-image" class="img-file-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-img-input="lead">
+    <label class="img-attach-btn" for="cr-lead-image">${icon('image')} ${esc(uiText('Add lead look image', 'أضف صورة لهيئة البطل'))}</label>
+    <span class="img-hint">${esc(uiText('Optional. The AI matches your lead\'s face, hair, outfit and vibe to this picture in every chapter.', 'اختياري. يطابق المحرّك وجه بطلك وشعره وزيّه وهيئته مع هذه الصورة في كل فصل.'))}</span>
+    ${im && im.dataUrl ? `<figure class="lead-img-preview"><img src="${escapeAttr(im.dataUrl)}" alt="${escapeAttr(im.name || 'Lead reference')}"><figcaption><span>${esc(im.name || uiText('Lead reference', 'مرجع البطل'))}</span><button type="button" class="aimg-x" data-action="remove-lead-image" aria-label="${escapeAttr(uiText('Remove image', 'احذف الصورة'))}">×</button></figcaption></figure>` : ''}
+  </div>`;
+}
 function renderLeadFitPreview(d) {
   const lang = isAr() ? 'ar' : 'en';
   const world = String((d && d.world) || '').trim();
@@ -13964,6 +14181,7 @@ function renderCreateModal() {
         <label for="cr-character">${uiText('Character name','اسم الشخصية')} <small>${uiText('real canon character only - no OC','شخصية أصلية من عمل منشور فقط - بلا OC')}</small></label>
         <input id="cr-character" class="input" type="text" data-cdraft="character" value="${escapeAttr(d.character)}" placeholder="${escapeAttr(leadPlaceholder(d.world))}" maxlength="80" required autofocus>
         ${renderLeadSuggest(d)}
+        ${renderCreateImageField(d)}
       </div>
       <div class="x-vs"><span></span><b>×</b><span></span></div>
       <div class="field">
@@ -14783,6 +15001,8 @@ function createRoom(seed, lore) {
     character: String(seed.character || '').trim(), world: String(seed.world || '').trim(), twist: String(seed.twist || '').trim(),
     romance: !!seed.romance, loveInterest: String(seed.loveInterest || '').trim(), startPosition: pos
   };
+  // 1e: lead reference image travels with the seed (lore + every later chapter prompt).
+  if (seed.characterImage && typeof imgValidDataUrl === 'function' && imgValidDataUrl(seed.characterImage)) cleanSeed.characterImage = seed.characterImage;
   // 4d: chosen canon start position resolves to the exact chapter the first chapter is numbered as.
   const startPoint = typeof resolveStartPoint === 'function' ? resolveStartPoint(cleanSeed, lore, pos) : null;
   if (startPoint && cleanSeed.startPosition !== startPoint.point) cleanSeed.startPosition = startPoint.point;
@@ -14795,7 +15015,7 @@ function createRoom(seed, lore) {
     ending: null,
     chronicle: (typeof emptyChronicle === 'function' ? emptyChronicle() : null),
     history: [], timeline: { nodes: [], currentId: null, rootId: null }, currentNodeId: null,
-    povCache: {}, stagedAction: null, createdAt: now, updatedAt: now
+    povCache: {}, stagedAction: null, images: {}, createdAt: now, updatedAt: now
   };
   if (room.lore && typeof room.lore === 'object') room.lore.startPoint = room.startPoint;
   return room;
@@ -15753,8 +15973,19 @@ function onDocClick(ev) {
     }
     case 'clear-staged': {
       if (!room) break;
-      room.stagedAction = null; saveRoom(room);
+      room.stagedAction = null; saveRoom(room); ui.actionImages = [];
       audio.playSfx('click'); renderAll(); break;
+    }
+    case 'remove-action-image': {
+      const idx = Number(el.getAttribute('data-index'));
+      if (!Number.isFinite(idx) || !Array.isArray(ui.actionImages)) break;
+      ui.actionImages.splice(idx, 1);
+      audio.playSfx('click'); renderAll(); refreshIcons(); break;
+    }
+    case 'remove-lead-image': {
+      if (ui.createDraft) ui.createDraft.image = null;
+      captureCreateFromDom();
+      audio.playSfx('click'); renderModalKeepScroll(); refreshIcons(); break;
     }
     case 'read-opponent': {
       if (!room) break;
@@ -15895,6 +16126,44 @@ function onDocChange(ev) {
   if(ev.target.id==='room-sort')return onDocInput(ev);
   const t = ev.target;
   if (!t || !t.dataset) return;
+  /* 1e: image inputs — lead look picture (create modal) and @IMAGE chapter attachments. */
+  if (t.dataset.imgInput === 'lead') {
+    const file = t.files && t.files[0]; t.value = '';
+    if (!file) return;
+    imgFileToPayload(file).then(p => {
+      if (!ui.createDraft) ui.createDraft = {};
+      ui.createDraft.image = { name: p.name, dataUrl: p.dataUrl };
+      audio.playSfx('select');
+      showToast(uiText('Lead reference attached — the AI will match this look.', 'أُرفقت صورة البطل — سيطابق المحرّك هذه الهيئة.'), 'success');
+      if (ui.modal && ui.modal.type === 'create') { renderModalKeepScroll(); refreshIcons(); }
+    }).catch(err => showToast((err && err.message) || 'Could not attach that image.', 'error'));
+    return;
+  }
+  if (t.dataset.imgInput === 'action') {
+    const files = Array.from(t.files || []); t.value = '';
+    if (!files.length) return;
+    const room = activeRoomFromRoute();
+    if (!room) return;
+    const curCount = Array.isArray(ui.actionImages) ? ui.actionImages.length : 0;
+    const roomLeft = Math.max(0, IMG_ATTACH_MAX - curCount);
+    if (!roomLeft) { showToast(uiText('Up to ' + IMG_ATTACH_MAX + ' images per move — remove one first.', 'حتى ' + IMG_ATTACH_MAX + ' صور لكل حركة — احذف واحدة أولًا.'), 'warning'); return; }
+    const take = files.slice(0, roomLeft);
+    if (files.length > roomLeft) showToast(uiText('Only ' + roomLeft + ' more image(s) fit on this move.', 'يتبقّى مكان لـ ' + roomLeft + ' صورة فقط في هذه الحركة.'), 'warning');
+    Promise.all(take.map(f => imgFileToPayload(f).catch(err => ({ error: (err && err.message) || 'Could not read image' })))).then(results => {
+      let added = 0, lastErr = '';
+      results.forEach(p => {
+        if (p.error) { lastErr = p.error; return; }
+        const stored = imgStoreRoomImage(room, p);
+        if (stored) { if (!Array.isArray(ui.actionImages)) ui.actionImages = []; ui.actionImages.push(stored); added++; }
+      });
+      const input = document.querySelector('#view input[name="customAction"]');
+      if (input) ui.customActionDraft = input.value;
+      if (added) { saveRoom(room); audio.playSfx('select'); showToast(uiText('Image attached — type @IMAGE in your move and say what it shows.', 'أُرفقت الصورة — اكتب @IMAGE في حركتك واشرح ماذا تُظهر.'), 'success'); }
+      if (lastErr) showToast(lastErr, 'error');
+      renderAll(); refreshIcons();
+    });
+    return;
+  }
   if (t.dataset.sdraft || t.dataset.langSelect) {
     onDocInput(ev);
     if (t.dataset.langSelect) {
@@ -15934,9 +16203,17 @@ async function onDocSubmit(ev) {
       return;
     }
     const input = form.querySelector('input[name="customAction"]');
-    const text = String(input ? input.value : ui.customActionDraft).replace(/\s+/g, ' ').trim();
-    if (!text) { showToast('Write the move first — then stage it.', 'warning'); if (input) try { input.focus(); } catch (e) { /* ignore */ } return; }
-    stageAction(room, { choiceId: null, label: truncate(text, 118), detail: 'A custom move written on the spot — the world will answer in kind.', intent: 'Calculated', risk: 'Medium', custom: true, tactical: false });
+    const stagedImages = asArray(ui.actionImages).map(x => ({ id: x.id, name: x.name })).filter(x => room.images && room.images[x.id]);
+    let text = String(input ? input.value : ui.customActionDraft).replace(/\s+/g, ' ').trim();
+    if (!text && !stagedImages.length) { showToast(uiText('Write the move first — then stage it.', 'اكتب الحركة أولًا — ثم جهّزها.'), 'warning'); if (input) try { input.focus(); } catch (e) { /* ignore */ } return; }
+    if (!text) text = '@IMAGE — react to the attached picture and what it shows right now';
+    const imgNote = stagedImages.length ? ` [attached ${stagedImages.length} reference image${stagedImages.length > 1 ? 's' : ''}: @IMAGE]` : '';
+    ui.actionImages = []; ui.customActionDraft = '';
+    if (input) input.value = '';
+    stageAction(room, {
+      choiceId: null, label: truncate(text, 118), detail: 'A custom move written on the spot — the world will answer in kind.' + imgNote,
+      intent: 'Calculated', risk: 'Medium', custom: true, tactical: false, images: stagedImages
+    });
     return;
   }
 
@@ -15947,7 +16224,8 @@ async function onDocSubmit(ev) {
       character: String(ui.createDraft.character || '').trim(), world: String(ui.createDraft.world || '').trim(),
       twist: String(ui.createDraft.twist || '').trim(),
       romance: !!ui.createDraft.romance, loveInterest: String(ui.createDraft.loveInterest || '').trim(),
-      startPosition: ['beginning', 'middle', 'end'].includes(ui.createDraft.startPosition) ? ui.createDraft.startPosition : 'beginning'
+      startPosition: ['beginning', 'middle', 'end'].includes(ui.createDraft.startPosition) ? ui.createDraft.startPosition : 'beginning',
+      characterImage: (ui.createDraft.image && ui.createDraft.image.dataUrl) || ''
     };
     if (!seed.character || !seed.world) { ui.createError = 'Name both a character and a target world to forge the lobby.'; renderModal(); refreshIcons(); return; }
     if (looksLikeOCRequest(seed.character + ' ' + seed.world + ' ' + seed.twist)) {
@@ -15966,7 +16244,7 @@ async function onDocSubmit(ev) {
       const room = createRoom(seed, lore);
       const saved = saveRoom(room);
       hideLoading();
-      ui.modal = null; ui.createDraft = { character: '', world: '', twist: '', romance: false, loveInterest: '', startPosition: 'beginning', error: '' }; ui.createError = '';
+      ui.modal = null; ui.createDraft = { character: '', world: '', twist: '', romance: false, loveInterest: '', startPosition: 'beginning', error: '', image: null }; ui.createError = '';
       audio.playSfx('reveal');
       if (saved) showToast('Canon synced — a new lobby for ' + lore.character.name + ' × ' + lore.world.name + '.', 'success');
       goHash('#/room/' + room.id);
@@ -16010,7 +16288,7 @@ function onRouteChange() {
   ui.drawerOpen = false;
   ui.turnError = ''; ui.tacticalError = ''; ui.tacticalLoading = false;
   ui.pov = null; ui.timelineSelectedId = null; ui.confirmRewindId = null; ui.deleteRoomId = null;
-  ui.dossierSelected = null; ui.customActionDraft = ''; ui.createError = '';
+  ui.dossierSelected = null; ui.customActionDraft = ''; ui.actionImages = []; ui.createError = '';
   const room = activeRoomFromRoute();
   if (room) {
     try { ensureRoomIntegrity(room); } catch (e) { /* keep room playable */ }
