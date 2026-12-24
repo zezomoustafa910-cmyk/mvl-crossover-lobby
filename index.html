@@ -1349,6 +1349,15 @@ html.fx-shaking #view,html.fx-shaking #topbar{animation:fxShake .42s linear}
 .fate-chip .fc-impact{opacity:.85;font-family:var(--font-mono);font-size:9.5px}
 [dir="rtl"] .choice-btn[aria-keyshortcuts]::after{inset-inline-end:auto;inset-inline-start:auto;left:10px}
 .post-prose-actions .hint svg{width:12px;height:12px}
+/* Page reading progress + back to top + reader A-/A+ */
+#scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#f59e0b,#38bdf8 55%,#a78bfa);transform:scaleX(0.0001);transform-origin:left center;pointer-events:none;box-shadow:0 0 12px rgba(56,189,248,.45)}
+[dir="rtl"] #scroll-progress{transform-origin:right center}
+.back-to-top{position:fixed;bottom:20px;right:18px;z-index:9000;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(245,158,11,.4);background:linear-gradient(145deg,#1e293b,#0f172a);color:#fbbf24;box-shadow:0 10px 26px rgba(2,6,23,.55);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}
+.back-to-top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+.back-to-top svg{width:18px;height:18px}
+[dir="rtl"] .back-to-top{right:auto;left:18px}
+.reader-tools button[data-action="reader-size-step"] span{font-family:var(--font-mono);font-weight:800;font-size:11px}
+.recap-foot .btn svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -3323,6 +3332,10 @@ class SoundEngine {
     switch (name) {
       case 'click':
         this.tone(620, t, 0.055, 0.075, 'triangle', { to: 440, dest: 'sfx' }); break;
+      case 'dice':
+        this.tone(520, t, 0.055, 0.06, 'triangle', { to: 660, dest: 'sfx' });
+        this.tone(780, t + 0.06, 0.05, 0.05, 'sine', { to: 620, dest: 'sfx' });
+        this.noise(t + 0.11, 0.08, 0.035, 'bandpass', 1800, 0.8, 'sfx'); break;
       case 'hover':
         this.tone(1480, t, 0.028, 0.018, 'sine', { to: 1620, dest: 'sfx', attack: 0.001 }); break;
       case 'focus':
@@ -11582,6 +11595,10 @@ function renderCreateModal() {
         <label for="cr-twist">Optional creative directive <small>optional</small></label>
         <textarea id="cr-twist" class="textarea" data-cdraft="twist" placeholder="${uiText('Tone, starting arc, a canon faction to spotlight, a canon relationship to twist - or leave blank to trust canon. No OC or invented lore.','النبرة، نقطة البداية، فصيل أصلي لتسليط الضوء عليه، علاقة أصلية لتغيير مسارها - أو اتركه فارغاً ليثق بالأصالة. بلا OC أو أحداث مُختلقة.')}" maxlength="280">${esc(d.twist)}</textarea>
       </div>
+      <div class="form-note" style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        ${icon('dices')} ${uiText('Not sure where to start? Roll a random canon lead × world crossover.', 'مو عارف من وين تبدأ؟ اسحب بطلاً وعالماً حقيقيين عشوائيًا.')}
+        <button type="button" class="btn btn-outline btn-sm" data-action="surprise-seed" title="${escapeAttr(uiText('Random canon character and published world', 'شخصية أصلية وعالم منشور عشوائي'))}">${icon('dices')} ${uiText('Surprise Me', 'فاجئني')}</button>
+      </div>
       <div class="romance-toggle ${d.romance ? 'on' : ''}">
         <div class="sw-text">
           <strong>${icon('heart')} Heartline romance</strong>
@@ -11751,6 +11768,8 @@ function readerTools(cur){
   const focused=document.documentElement.classList.contains('reading-focus');
   return `<div class="reader-tools">
     <span>${icon('clock')}${isAr()?'مدة القراءة نحو '+minutes+' د':minutes+' min read'}</span>
+    <button type="button" data-action="reader-size-step" data-step="-1" aria-label="${escapeAttr(uiText('Smaller text', 'نص أصغر'))}" title="${escapeAttr(uiText('Smaller text', 'نص أصغر'))}">${icon('minus')}<span>A−</span></button>
+    <button type="button" data-action="reader-size-step" data-step="1" aria-label="${escapeAttr(uiText('Larger text', 'نص أكبر'))}" title="${escapeAttr(uiText('Larger text', 'نص أكبر'))}">${icon('plus')}<span>A+</span></button>
     <button type="button" data-action="reading-settings">${icon('type')}${uiText('Text','النص')}</button>
     <button type="button" data-action="reading-focus" aria-pressed="${focused}">${icon('scan')}<span>${focusLabel(focused)}</span></button></div>`;
 }
@@ -11865,6 +11884,7 @@ function renderRecapModal() {
   </div>
   <div class="modal-foot">
     <div class="foot-left">${staged ? 'The world is waiting on your staged move.' : 'Pick a move on the stage to continue.'}</div>
+    <button type="button" class="btn btn-ghost" data-action="copy-recap">${icon('copy')} Copy Recap</button>
     <button type="button" class="btn btn-ghost" data-action="close-modal">${icon('x')} Close</button>
   </div>`;
   return modalShell(modalHead('scroll-text', '', 'Chapter ' + pad2(room.chapter || 0) + ' Recap', 'What this chapter changed in the host world — and what it costs next.', 'END-OF-CHAPTER DEBRIEF') + body, 'mw-lg');
@@ -12344,6 +12364,24 @@ function renderLightboxModal() {
    ════════════════════════════════════════════════════════════════════ */
 const busy = { chapter: false, lore: false };
 let endingAutoTimer = null;
+
+function copyPlainTextSafe(text, onDone) {
+  const finish = ok => { try { onDone(!!ok); } catch (e) { /* toast optional */ } };
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = String(text || ''); ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = (() => { try { return document.execCommand('copy'); } catch (e) { return false; } })();
+      ta.remove(); finish(ok);
+    } catch (e) { finish(false); }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(text || '')).then(() => finish(true)).catch(fallback);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
 
 const SNAPSHOT_HISTORY_KEEP = 120;
 function makeSnapshot(room) {
@@ -13011,6 +13049,19 @@ function onDocClick(ev) {
   switch (action) {
     case 'jump-settings': audio.playSfx('click'); jumpSettings(el.dataset.section); break;
     case 'reading-settings': openSettingsModal(false);jumpSettings('reader');break;
+    case 'reader-size-step': {
+      const sizes = ['small', 'auto', 'large', 'xl'];
+      const step = Number(el.getAttribute('data-step')) || 1;
+      let idx = sizes.indexOf(store.settings.readerSize);
+      if (idx < 0) idx = 1;
+      const nextIdx = clamp(idx + step, 0, sizes.length - 1);
+      store.settings.readerSize = sizes[nextIdx];
+      persistSettings(); applyReader();
+      audio.playSfx('toggle');
+      const names = { small: ['Small', 'صغير'], auto: ['Default', 'افتراضي'], large: ['Large', 'كبير'], xl: ['Extra large', 'كبير جدًا'] };
+      showToast(uiText('Text size: ', 'حجم النص: ') + uiText(names[sizes[nextIdx]][0], names[sizes[nextIdx]][1]), 'info');
+      break;
+    }
     case 'reset-audio-fx': {
       captureSettingsFromDom();
       ['soundEnabled','masterVolume','sfxEnabled','sfxVolume','ambienceVolume','musicEnabled','musicVolume','uiSoundsEnabled','ambientLayer','echoMix','muffle','musicTempo','fxEnabled','fxIntensity','fxParticles','fxGlow','fxShake','fxFlash','fxScanlines','fxCursor','fxTransitions','fxTypeGlow','fxCombatBurst'].forEach(k => { ui.settingsDraft[k] = DEFAULT_SETTINGS[k]; });
@@ -13070,6 +13121,26 @@ function onDocClick(ev) {
     case 'new-room':
       ui.createError = ''; ui.settingsFromCreate = false; ui.modal = { type: 'create' };
       audio.playSfx('open'); renderModal(); refreshIcons(); focusSoon('cr-character'); break;
+    case 'surprise-seed': {
+      // Curated real canon pairings: every name and world exists in published media.
+      const rolls = [
+        ['Hobin Yoo', 'Viral Hit'], ['Sung Jinwoo', 'Solo Leveling'], ['Twenty-Fifth Bam', 'Tower of God'], ['Daniel Park', 'Lookism'],
+        ['Mori Jin', 'The God of High School'], ['Naruto Uzumaki', 'Naruto'], ['Monkey D. Luffy', 'One Piece'], ['Yuji Itadori', 'Jujutsu Kaisen'],
+        ['Tanjiro Kamado', 'Demon Slayer'], ['Eren Yeager', 'Attack on Titan'], ['Izuku Midoriya', 'My Hero Academia'], ['Ichigo Kurosaki', 'Bleach'],
+        ['Denji', 'Chainsaw Man'], ['Gon Freecss', 'Hunter x Hunter'], ['Son Goku', 'Dragon Ball Z'], ['Saitama', 'One Punch Man'],
+        ['V', 'Cyberpunk 2077'], ['Bruce Wayne', 'Batman'], ['Peter Parker', 'Spider-Man'], ['Mark Grayson', 'Invincible']
+      ];
+      const prev = ui.createDraft || {};
+      const cur = (prev.character || '') + '|' + (prev.world || '');
+      let pick = rolls[Math.floor(Math.random() * rolls.length)];
+      if (cur === pick[0] + '|' + pick[1]) pick = rolls[(rolls.indexOf(pick) + 1) % rolls.length];
+      ui.createDraft = Object.assign({}, prev, { character: pick[0], world: pick[1], startPosition: ['beginning', 'middle', 'end'][Math.floor(Math.random() * 3)], error: '' });
+      ui.createError = '';
+      audio.playSfx('dice');
+      renderModal(); refreshIcons();
+      showToast(uiText('Rolled ' + pick[0] + ' × ' + pick[1] + '. Edit it or forge the lobby.', 'سحبنا ' + pick[0] + ' × ' + pick[1] + '. عدّل أو أنشئ الردهة.'), 'success');
+      break;
+    }
 
     /* hub cards */
     case 'open-rename': {
@@ -13227,18 +13298,21 @@ function onDocClick(ev) {
       if (!room || !room.current) break;
       const cur = room.current;
       const body = [cur.chapterTitle, cur.sceneLocation + (cur.timeMarker ? ' · ' + cur.timeMarker : ''), cur.narrative].filter(Boolean).join('\n\n');
-      const done = (ok) => showToast(ok ? uiText('Chapter copied to clipboard.', 'نُسخ الفصل إلى الحافظة.') : uiText('Clipboard blocked by the browser — select the prose and copy manually.', 'المتصفح منع الحافظة — حدّد النص وانسخه يدويًا.'), ok ? 'success' : 'warning');
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(body).then(() => done(true)).catch(() => {
-            const ta = document.createElement('textarea'); ta.value = body; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-            document.body.appendChild(ta); ta.select(); const ok = (() => { try { return document.execCommand('copy'); } catch (e) { return false; } })(); ta.remove(); done(ok);
-          });
-        } else {
-          const ta = document.createElement('textarea'); ta.value = body; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select(); const ok = (() => { try { return document.execCommand('copy'); } catch (e) { return false; } })(); ta.remove(); done(ok);
-        }
-      } catch (e) { done(false); }
+      copyPlainTextSafe(body, ok => showToast(ok ? uiText('Chapter copied to clipboard.', 'نُسخ الفصل إلى الحافظة.') : uiText('Clipboard blocked by the browser — select the prose and copy manually.', 'المتصفح منع الحافظة — حدّد النص وانسخه يدويًا.'), ok ? 'success' : 'warning'));
+      break;
+    }
+    case 'copy-recap': {
+      if (!room || !room.current) break;
+      const cur = room.current, rec = cur.recap || {};
+      const lastFate = room.state && room.state.fateLast;
+      const body = [
+        uiText('Chapter ', 'الفصل ') + pad2(room.chapter || 0) + ' — ' + (cur.chapterTitle || ''),
+        cur.sceneLocation + (cur.timeMarker ? ' · ' + cur.timeMarker : ''),
+        rec.keyOutcome || '',
+        lastFate && lastFate.consequence ? lastFate.consequence : '',
+        cur.narrative || ''
+      ].filter(Boolean).join('\n\n');
+      copyPlainTextSafe(body, ok => showToast(ok ? uiText('Recap copied to clipboard.', 'نُسخت الخلاصة إلى الحافظة.') : uiText('Clipboard blocked by the browser.', 'المتصفح منع الحافظة.'), ok ? 'success' : 'warning'));
       break;
     }
     case 'open-recap':
@@ -13608,6 +13682,39 @@ function consumeUrlKey() {
   } catch (e) { /* ignore malformed URLs */ }
 }
 
+/* Page chrome: thin reading-progress bar at the top and a back-to-top button. */
+function bindPageChrome() {
+  if (document.getElementById('scroll-progress')) return;
+  const bar = document.createElement('div');
+  bar.id = 'scroll-progress'; bar.setAttribute('aria-hidden', 'true');
+  const topBtn = document.createElement('button');
+  topBtn.id = 'back-to-top'; topBtn.type = 'button'; topBtn.className = 'back-to-top';
+  topBtn.innerHTML = icon('arrow-up');
+  topBtn.title = uiText('Back to top', 'العودة إلى الأعلى');
+  topBtn.setAttribute('aria-label', topBtn.title);
+  topBtn.addEventListener('click', () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } });
+  document.body.appendChild(bar);
+  document.body.appendChild(topBtn);
+  let raf = 0;
+  const paint = () => {
+    raf = 0;
+    try {
+      const doc = document.documentElement;
+      const max = Math.max(1, (doc.scrollHeight || 0) - (window.innerHeight || 0));
+      const y = window.scrollY || doc.scrollTop || 0;
+      const p = clamp(y / max, 0, 1);
+      bar.style.transform = 'scaleX(' + (p || 0.0001) + ')';
+      topBtn.classList.toggle('show', y > 420);
+      topBtn.title = isAr() ? 'العودة إلى الأعلى' : 'Back to top';
+      topBtn.setAttribute('aria-label', topBtn.title);
+    } catch (e) { /* chrome is optional */ }
+  };
+  const schedule = () => { if (raf || typeof requestAnimationFrame !== 'function') return; raf = requestAnimationFrame(paint); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  paint();
+}
+
 function initApp() {
   try { loadSettings(); } catch (e) { store.settings = Object.assign({}, DEFAULT_SETTINGS); }
   applyReader();
@@ -13617,6 +13724,7 @@ function initApp() {
   try { if (typeof fx !== 'undefined') fx.configure(store.settings); } catch (e) { /* visual fx optional */ }
   try { applyLangDom(); installLangObserver(); } catch (e) { /* localization is an enhancement */ }
   bindGlobalEvents();
+  try { bindPageChrome(); } catch (e) { /* chrome optional */ }
   if (!location.hash) {
     try { history.replaceState(null, '', '#/hub'); } catch (e) { location.hash = '#/hub'; }
   }
