@@ -644,6 +644,14 @@ img{max-width:100%}
 .toast.warning{border-color:rgba(245,165,36,.4)} .toast.warning svg{color:var(--amber)}
 .toast.leaving{opacity:0;transform:translateY(-6px);transition:all .25s}
 
+/* Progress-bar loading overlay (replaces elapsed-time counter) */
+.loading-progress{position:relative;width:260px;max-width:78vw;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px auto 0;border:1px solid rgba(255,255,255,.08)}
+.loading-progress-fill{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#38bdf8);box-shadow:0 0 14px rgba(56,189,248,.45);transition:width .16s linear}
+.loading-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;width:260px;max-width:78vw;margin:5px auto 0;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:#cbd5e1}
+.loading-progress-pct{color:#fbbf24;font-weight:700}
+.loading-progress-step{color:#94a3b8}
+.loading-overlay .loading-note{font-family:var(--font-mono);font-size:9px;line-height:1.6;letter-spacing:.04em;color:#64748b;margin:6px 0 0;min-height:0}
+[dir="rtl"] .loading-progress-meta{direction:rtl}
 /* ── Recap modal ──────────────────────────────────────── */
 .recap-hero{position:relative;border-radius:14px;border:1px solid rgba(245,165,36,.3);background:linear-gradient(135deg,rgba(40,31,17,.8),rgba(13,17,28,.9));padding:16px 17px;margin-bottom:14px;overflow:hidden}
 .recap-hero::before{content:"";position:absolute;right:-40px;top:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,165,36,.18),transparent 65%);pointer-events:none}
@@ -1928,7 +1936,7 @@ const DEFAULT_SETTINGS = {
   fxTransitions: true,
   fxTypeGlow: true,
   fxCombatBurst: true,
-  temperature: 0.9,
+  temperature: 0.85,
   chapterLength: 'standard',
   intensity: 'source',
   artPreset: 'auto',
@@ -3988,13 +3996,15 @@ function fateApplyTurn(b) {
   const repBefore = clamp(Math.round(asNumber(state.reputation, 0)), -100, 100);
   let repDelta = 0;
   if (!fate.dead) {
-    repDelta = { triumph: 4, success: 2, pyrrhic: 0, setback: -2, disaster: -5 }[fate.tier] || 0;
-    if (fate.secondWind) repDelta = Math.max(repDelta, -5);
+    repDelta = { triumph: 6, success: 3, pyrrhic: 0, setback: -3, disaster: -7 }[fate.tier] || 0;
+    if (fate.secondWind) repDelta = Math.min(repDelta, -7);
   }
   const repAfter = clamp(repBefore + repDelta, -100, 100);
   state.reputation = repAfter;
+  // Every move bends the timeline: small calls still move the needle, and a
+  // pyrrhic/setback contingency leaves a visible scar rather than a free pass.
   let divNow = clamp(Math.round(asNumber(state.divergence, 0)), 0, 100);
-  divNow = clamp(divNow + (fate.victory ? 12 : fate.dead ? 6 : fate.tier === 'triumph' ? 4 : fate.tier === 'disaster' ? 4 : fate.tier === 'setback' ? 2 : 1), 0, 100);
+  divNow = clamp(divNow + (fate.victory ? 15 : fate.dead ? 8 : fate.tier === 'triumph' ? 8 : fate.tier === 'success' ? 4 : fate.tier === 'pyrrhic' ? 3 : fate.tier === 'setback' ? 5 : fate.tier === 'disaster' ? 8 : 1), 0, 100);
   state.divergence = divNow;
 
   // Vitality, condition, momentum.
@@ -4600,6 +4610,7 @@ const CANON_CAST_LAW = [
   '- NO OC / NO ORIGINAL CHARACTERS / NO ORIGINAL WORLDS: this app has no original-character, original-cast or original-world option at all. Every named character besides the crossover lead, every faction, every location and every target world MUST already exist in a real published Anime, Manhwa, Manga, Western Comic, Video Game, Novel or similar work. If the user types a vague description, a trope, an unnamed idea, or an "OC / original character / original world / fan-made world" label, silently resolve it to the closest real published work and use that work\'s real title, real canon cast, real factions and real setting. Never invent an original character, original cast, original faction or original world, and never present invented names as canon.',
   '- اللغة العربية: ينطبق هذا القانون على كل المخرجات العربية أيضاً وبالقوة نفسها. عند اختيار عالم من أنمي أو مانجا أو مانهوا أو كوميكس أو لعبة فيديو موجودة، يجب استخدام الشخصيات الحقيقية والأبطال والأشرار والفصائل والعصابات والمنظمات الحقيقية من العمل الأصلي فقط. يُمنع منعاً باتاً اختراع أبطال وهميين أو أشرار وهميين أو فصائل أو عصابات أو منظمات بأسماء من نسج الخيال. مثال: عالم Viral Hit يجب أن يستخدم Hobin Yoo وTaehoon Seong وJinho Lee ومنظمات العمل الحقيقية مثل Newtuber، وليس أسماء وهمية مثل Elias Kane أو Ashen Choir. الأسماء الحقيقية تُكتب بالحروف العربية المتعارف عليها أو باللاتينية، ولا تُستبدل أبداً بأسماء مخترعة. لا توجد شخصيات أصلية (OC) ولا عوالم من تأليف المستخدم: إذا كتب المستخدم وصفاً عاماً أو وصفاً لشخصية أو عالم من نسج خياله، اربطه بأقرب عمل منشور حقيقي واستخدم عنوانه الحقيقي وشخصياته الحقيقية.'
 ].join('\n');
+const GROUNDED_LOOKUP_LAW = '- GOOGLE SEARCH GROUNDING IS ENABLED: for any obscure, brand-new, cult, foreign, or unfamiliar character, world, comic, manhwa, game, novel or faction the seed mentions, rely on live Google Search results to identify the real published work and its real cast. Never guess, never invent a canon name, and prefer verified names from the search results. If search returns nothing exact, bind to the closest real published work and use only cast members you are sure of.';
 
 const SYSTEM_LORE = [
   'You are the Lore Sync Engine of a premium crossover interactive-fiction application.',
@@ -4693,7 +4704,7 @@ function buildLoreRequest(ctx) {
     aiLanguageRule('lore'),
     'Return only JSON.'
   ].filter(Boolean).join('\n');
-  return { system: [SYSTEM_LORE, aiLanguageRule('lore')].filter(Boolean).join('\n'), user, schema: loreSchema };
+  return { system: [SYSTEM_LORE, aiLanguageRule('lore'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: loreSchema };
 }
 
 function compactRosterForPrompt(roster, chapter) {
@@ -4895,7 +4906,7 @@ function buildTurnRequest(ctx) {
     aiLanguageRule('turn'),
     'Return only JSON matching the schema.'
   ].filter(Boolean).join('\n');
-  return { system: [SYSTEM_TURN, aiLanguageRule('turn')].filter(Boolean).join('\n'), user, schema: turnSchema };
+  return { system: [SYSTEM_TURN, aiLanguageRule('turn'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: turnSchema };
 }
 
 function buildTacticalRequest(ctx) {
@@ -4924,7 +4935,7 @@ function buildTacticalRequest(ctx) {
     'Return the tactical read JSON. enemy field = the named opponent. stance, fightingStyle, 2-3 tells, 2-3 blindSpots, one exploit, and exactly 4 tacticalChoices that exploit the read and replace generic options. Keep every claim grounded in the facts above.',
     aiLanguageRule('tactical')
   ].filter(Boolean).join('\n');
-  return { system: [SYSTEM_TACTICAL, aiLanguageRule('tactical')].filter(Boolean).join('\n'), user, schema: tacticalSchema };
+  return { system: [SYSTEM_TACTICAL, aiLanguageRule('tactical'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: tacticalSchema };
 }
 
 function buildPovRequest(ctx) {
@@ -4946,7 +4957,7 @@ function buildPovRequest(ctx) {
     'Rewrite this exact scene from ' + target.subject + '\'s third-person-limited POV. Same events, different eyes: what they notice, assume, fear, conceal, misread. 200-300 words, 3-4 paragraphs. title = a short evocative POV title. ' + (normalizeMaturity(store.settings && store.settings.maturity) === 'clean' ? 'Keep any intimacy non-explicit, same as the chapter.' : 'Match the chapter\'s explicitness — if the canonical text is explicit adult content, stay explicit and adult; never involve minors.') + ' Return JSON only.',
     aiLanguageRule('pov')
   ].filter(Boolean).join('\n');
-  return { system: [SYSTEM_POV, aiLanguageRule('pov')].filter(Boolean).join('\n'), user, schema: povSchema };
+  return { system: [SYSTEM_POV, aiLanguageRule('pov'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: povSchema };
 }
 
 /* Every engine is held to the same showrunner bar: identical law set, identical JSON schema,
@@ -5073,7 +5084,13 @@ async function geminiFetchOnce(url, key, body, model) {
     const fr = cand.finishReason || 'unknown';
     throw new AIError('Gemini returned an empty response (finish reason: ' + fr + '). Retry, or lower the temperature in Settings.', 'EMPTY');
   }
-  return { text, finishReason: cand.finishReason || '' };
+  return { text, finishReason: cand.finishReason || '', sources: geminiSourcesFromData(data) };
+}
+function geminiSourcesFromData(data) {
+  const gm = data && data.candidates && data.candidates[0] && data.candidates[0].groundingMetadata;
+  const chunks = (gm && gm.groundingChunks) || [];
+  return chunks.map(c => c && c.web && { title: String(c.web.title || ''), uri: String(c.web.uri || '') })
+    .filter(s => s.title || s.uri).slice(0, 12);
 }
 
 async function callGemini(req) {
@@ -5082,11 +5099,14 @@ async function callGemini(req) {
   const model = String(store.settings.model || DEFAULT_SETTINGS.model).trim().replace(/^models\//, '');
   if (!/^[A-Za-z0-9._-]+$/.test(model)) throw new AIError('The Gemini model name contains invalid characters. Use "' + DEFAULT_SETTINGS.model + '" in Settings.', 'MODEL');
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  // Generation tuning: temperature pinned to 0.85, Google Search grounding on so
+  // obscure or newly published characters/worlds resolve from the live web.
   const body = {
     systemInstruction: { parts: [{ text: req.system }] },
     contents: [{ role: 'user', parts: [{ text: req.user }] }],
+    tools: [{ google_search: {} }],
     generationConfig: {
-      temperature: clamp(store.settings.temperature, 0.2, 1.3),
+      temperature: 0.85,
       topP: 0.95,
       maxOutputTokens: 8192,
       responseMimeType: 'application/json',
@@ -5105,21 +5125,42 @@ async function callGemini(req) {
     } catch (err) {
       lastErr = err;
       const hs = err && err.httpStatus;
+      const msg = String((err && err.apiMessage) || '');
       const transient = hs === 500 || hs === 502 || hs === 503 || hs === 504 || (err && err.code === 'NETWORK');
-      // Some Gemini endpoints or proxy gateways reject thinkingConfig; drop it and retry right away.
-      if (err && hs === 400 && body.generationConfig.thinkingConfig) {
-        delete body.generationConfig.thinkingConfig;
-        try { out = await geminiFetchOnce(url, key, body, model); }
-        catch (err2) { lastErr = err2; if (!(err2 && (err2.httpStatus === 500 || err2.httpStatus === 502 || err2.httpStatus === 503 || err2.httpStatus === 504))) throw err2; }
-        continue;
+      // Progressive capability fallback on HTTP 400: drop fields the endpoint rejects,
+      // keeping schema and tools whenever possible.
+      if (hs === 400) {
+        let retried = null;
+        if (body.generationConfig.thinkingConfig && /thinking|thought/i.test(msg)) {
+          delete body.generationConfig.thinkingConfig;
+          retried = 'thinking';
+        } else if (body.tools && /google_?search|tools?|grounding|function/i.test(msg)) {
+          delete body.tools;
+          retried = 'tools';
+        } else if (body.generationConfig.responseSchema && /responseschema|schema/i.test(msg)) {
+          delete body.generationConfig.responseSchema;
+          retried = 'schema';
+        }
+        if (retried) {
+          try { out = await geminiFetchOnce(url, key, body, model); }
+          catch (err2) { lastErr = err2; if (!(err2 && (err2.httpStatus === 500 || err2.httpStatus === 502 || err2.httpStatus === 503 || err2.httpStatus === 504))) throw err2; }
+          continue;
+        }
       }
       if (!transient) throw err;
     }
   }
   if (!out) throw lastErr || new AIError('Gemini did not return a response. Retry the request.', 'EMPTY');
-  try { return parseJsonLoose(out.text); }
+  try {
+    const parsed = parseJsonLoose(out.text);
+    if (out.sources && out.sources.length) {
+      try { lastGeminiSources = out.sources; } catch (e) { /* diagnostics only */ }
+    }
+    return parsed;
+  }
   catch (e) { throw new AIError('Gemini returned malformed JSON' + (out.finishReason === 'MAX_TOKENS' ? ' (output was cut off at max tokens)' : '') + '. Retry the action — state is unchanged.', 'PARSE'); }
 }
+var lastGeminiSources = [];
 
 /* ── Local LLM transport (LM Studio / Ollama OpenAI-compatible) ── */
 function resolveLocalEndpoint(raw) {
@@ -12175,38 +12216,95 @@ const LOADING_LINES = {
   turn: ['World Pulse sweeping off-screen factions…', 'Canon timeline bending under pressure…', 'Updating dossiers and butterfly effects…', 'Composing the next chapter…'],
   chapter: ['Chapter 01 — the board is set…', 'Foreshadowing off-screen moves…', 'Reading the room for choices…', 'Writing in Seinen / Noir tempo…']
 };
+const LOADING_LINES_AR = {
+  lore: ['مطابقة قواعد البيانات الأصلية…', 'إعادة صياغة أصلٍ وُلد في هذا العالم…', 'ضبط القوى على فيزياء العالم المستضيف…', 'توزيع الفصائل وفتح قائمة الشخصيات…'],
+  turn: ['نبض العالم يتابع تحركات الفصائل البعيدة…', 'خط الكانون ينحني تحت الضغط…', 'تحديث الملفات وتأثيرات الفراشة…', 'كتابة الفصل التالي…'],
+  chapter: ['الفصل الأول — الرقعة جاهزة…', 'الإشارات القادمة من خارج المشهد…', 'قراءة المكان لاقتراح الاختيارات…', 'الكتابة بإيقاع سينين / نوار…']
+};
+const LOADING_META = {
+  lore: { ms: 9000, en: 'Syncing Lore', ar: 'مزامنة عالم القصة' },
+  turn: { ms: 12000, en: 'Writing Chapter', ar: 'كتابة الفصل' },
+  chapter: { ms: 14000, en: 'Opening Chapter', ar: 'افتتاح الفصل' }
+};
 function showLoading(kind, label) {
-  const lines = LOADING_LINES[kind] || LOADING_LINES.turn;
-  ui.loading = { kind, label: label || '', line: lines[0], started: Date.now() };
+  const ar = isAr();
+  const lines = (ar ? LOADING_LINES_AR[kind] : LOADING_LINES[kind]) || LOADING_LINES.turn;
+  const meta = LOADING_META[kind] || LOADING_META.turn;
+  const seq = (showLoading._seq = (showLoading._seq || 0) + 1);
+  ui.loading = { kind, label: label || '', line: lines[0], started: Date.now(), lines, ms: meta.ms, seq };
   const root = document.getElementById('loading-root');
   if (!root) return;
-  let i = 0;
-  const paint = () => {
-    if (!ui.loading) return;
-    const st = ui.loading;
-    root.innerHTML = `<div class="loading-overlay" role="status" aria-live="polite" aria-busy="true">
-      <div class="loading-box">
-        <div class="loader-ring">${icon('layers')}</div>
-        <div class="eyebrow" style="justify-content:center;color:var(--amber)">${icon('sparkles')} ${esc(st.label || 'SYNCING')}</div>
-        <h3>${kind === 'lore' ? 'Syncing Lore' : kind === 'chapter' ? 'Opening Chapter' : 'Writing Chapter'}</h3>
-        <p>${esc(lines[i % lines.length])}</p>
-        <div class="loading-bar"></div>
-        <p style="font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:var(--dim);min-height:0">${Math.floor((Date.now() - st.started) / 1000)}s · DO NOT REFRESH</p>
+  const heading = ar ? meta.ar : meta.en;
+  const labelAr = (() => {
+    const raw = String(label || '');
+    if (!ar || !raw) return raw;
+    const fixed = { 'OPENING CHAPTER': 'الفصل الافتتاحي', 'WORLD IN MOTION': 'العالم يتحرّك', 'SYNCING CANON': 'مزامنة الكانون' }[raw.toUpperCase()];
+    if (fixed) return fixed;
+    const m = /^CHAPTER\s+(\d+)$/i.exec(raw);
+    return m ? 'الفصل ' + m[1] : raw;
+  })();
+  const shownLabel = labelAr || uiText('SYNCING', 'جارٍ المزامنة');
+  root.innerHTML = `<div class="loading-overlay" role="status" aria-live="polite" aria-busy="true">
+    <div class="loading-box">
+      <div class="loader-ring">${icon('layers')}</div>
+      <div class="eyebrow" style="justify-content:center;color:var(--amber)">${icon('sparkles')} ${esc(shownLabel)}</div>
+      <h3>${esc(heading)}</h3>
+      <p class="loading-stage">${esc(lines[0])}</p>
+      <div class="loading-progress" id="loading-progress" role="progressbar" aria-label="${escapeAttr(heading)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="loading-progress-fill" id="loading-progress-fill"></span>
       </div>
-    </div>`;
-    refreshIcons();
-    i++;
+      <div class="loading-progress-meta">
+        <span class="loading-progress-pct" id="loading-progress-pct">0%</span>
+        <span class="loading-progress-step" id="loading-progress-step">${ar ? 'الخطوة 1 من ' + lines.length : 'Step 1 of ' + lines.length}</span>
+      </div>
+      <p class="loading-note">${esc(uiText('Grounded by Google Search · the bar tracks progress until the chapter lands', 'مدعوم بالبحث من Google · الشريط يتابع التقدّم حتى يصل الفصل'))}</p>
+    </div>
+  </div>`;
+  refreshIcons();
+  const paint = () => {
+    if (!ui.loading || ui.loading.seq !== seq) return;
+    const st = ui.loading;
+    const t = Date.now() - st.started;
+    // Asymptotic curve: fast early movement, creeps toward ~98% while waiting, never stalls at zero.
+    const progress = Math.max(0.02, Math.min(0.985, 1 - Math.exp(-3.1 * t / st.ms)));
+    const pct = Math.round(progress * 100);
+    const step = Math.min(lines.length, Math.floor(progress * lines.length) + 1);
+    const fill = document.getElementById('loading-progress-fill');
+    const bar = document.getElementById('loading-progress');
+    const pctEl = document.getElementById('loading-progress-pct');
+    const stepEl = document.getElementById('loading-progress-step');
+    const stageEl = root.querySelector('.loading-stage');
+    if (fill) fill.style.width = pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(pct));
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (stepEl) stepEl.textContent = ar ? ('الخطوة ' + step + ' من ' + lines.length) : ('Step ' + step + ' of ' + lines.length);
+    if (stageEl) stageEl.textContent = lines[Math.min(lines.length - 1, step - 1)];
   };
   paint();
   clearInterval(showLoading._timer);
-  showLoading._timer = setInterval(paint, 2600);
+  showLoading._timer = setInterval(paint, 120);
   syncBodyLock();
 }
 function hideLoading() {
-  ui.loading = null;
   clearInterval(showLoading._timer);
+  const st = ui.loading;
   const root = document.getElementById('loading-root');
-  if (root) root.innerHTML = '';
+  const seq = showLoading._seq;
+  if (root && st) {
+    const fill = document.getElementById('loading-progress-fill');
+    const bar = document.getElementById('loading-progress');
+    const pctEl = document.getElementById('loading-progress-pct');
+    if (fill) fill.style.width = '100%';
+    if (bar) bar.setAttribute('aria-valuenow', '100');
+    if (pctEl) pctEl.textContent = '100%';
+    clearTimeout(hideLoading._hideTimer);
+    hideLoading._hideTimer = setTimeout(() => {
+      if (showLoading._seq === seq && !ui.loading && root) root.innerHTML = '';
+    }, 140);
+  } else if (root) {
+    root.innerHTML = '';
+  }
+  ui.loading = null;
   syncBodyLock();
 }
 
