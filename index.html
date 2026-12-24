@@ -1342,6 +1342,13 @@ html.fx-shaking #view,html.fx-shaking #topbar{animation:fxShake .42s linear}
 .world-event-banner .web-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#94a3b8;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.16);padding:2px 8px;border-radius:99px}
 .world-event-banner .web-tag svg{width:11px;height:11px}
 
+/* Chapter meta copy button + choice key hints + forecast impact */
+.chapter-meta .chapter-copy-btn{padding:3px 9px;font-size:10.5px;border-radius:99px;margin-inline-start:4px;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.chapter-meta .chapter-copy-btn svg{width:12px;height:12px}
+.choice-btn[aria-keyshortcuts]::after{content:attr(aria-keyshortcuts);position:absolute;top:8px;inset-inline-end:10px;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;font-family:var(--font-mono);font-size:10px;font-weight:700;color:#94a3b8;background:rgba(148,163,184,.1);border:1px solid rgba(148,163,184,.18);pointer-events:none}
+.fate-chip .fc-impact{opacity:.85;font-family:var(--font-mono);font-size:9.5px}
+[dir="rtl"] .choice-btn[aria-keyshortcuts]::after{inset-inline-end:auto;inset-inline-start:auto;left:10px}
+.post-prose-actions .hint svg{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -10513,7 +10520,8 @@ function renderStage(room) {
           <span>${icon('map-pin')} ${esc(cur.sceneLocation)}</span>
           <span>${icon('clock')} ${esc(cur.timeMarker)}</span>
           <span class="mood-badge mood-${esc(String(cur.mood || 'Tension').toLowerCase())}">${esc(cur.mood || 'Tension')}</span>
-          <span>${icon('book-open')} ${String(cur.narrative || '').trim().split(/\s+/).length} words</span>
+          <span>${icon('book-open')} ${String(cur.narrative || '').trim().split(/\s+/).length} ${esc(uiText('words', 'كلمة'))} · ~${Math.max(1, Math.ceil(String(cur.narrative || '').trim().split(/\s+/).length / 210))} ${esc(uiText('min read', 'دقيقة قراءة'))}</span>
+          <button type="button" class="btn btn-ghost btn-sm chapter-copy-btn" data-action="copy-chapter" title="${escapeAttr(uiText('Copy this chapter as plain text', 'انسخ هذا الفصل كنصّ عادي'))}">${icon('copy')} ${esc(uiText('Copy', 'نسخ'))}</button>
         </div>
       </div>
       ${renderWorldPulse(cur.worldPulse, room.chapter)}
@@ -10658,8 +10666,19 @@ function renderFateForecast(room, choice, ch) {
     const ar = isAr();
     const lbl = fateTierText(fc.tier, ar);
     const cls = fc.dead ? 'is-fatal' : ['triumph', 'success'].includes(fc.tier) ? 'is-good' : fc.tier === 'pyrrhic' ? 'is-costly' : 'is-bad';
-    const vit = ar ? ('الحيوية ' + fc.vitalityBefore + ' ← ' + fc.vitalityAfter) : ('Vitality ' + fc.vitalityBefore + ' → ' + fc.vitalityAfter);
-    return `<span class="fate-chip ${cls}" title="${escapeAttr(fateTierHint(fc.tier, ar))}">${icon('dices')} ${esc(ar ? 'توقّع: ' : 'Forecast: ')}${esc(lbl)} · ${esc(vit)}</span>`;
+    const at = fc.dead ? 0 : fc.vitalityAfter;
+    const vit = ar ? ('الحيوية ' + fc.vitalityBefore + ' ← ' + at) : ('Vitality ' + fc.vitalityBefore + ' → ' + at);
+    // Surface the non-vitality stakes too: reputation and timeline divergence this move is
+    // projected to cause (mirrors the post-resolution shifts in fateApplyTurn).
+    let repD = 0, divD = 0;
+    if (fc.dead) { divD = 8; }
+    else {
+      repD = { triumph: 6, success: 3, pyrrhic: 0, setback: -3, disaster: -7 }[fc.tier] || 0;
+      if (fc.secondWind) repD = -7;
+      divD = { triumph: 8, success: 4, pyrrhic: 3, setback: 5, disaster: 8 }[fc.tier] || 1;
+    }
+    const impact = ` · ${esc(uiText('Rep', 'سمعة'))} ${repD >= 0 ? '+' : ''}${repD} · ${esc(uiText('Div', 'انحراف'))} +${divD}`;
+    return `<span class="fate-chip ${cls}" title="${escapeAttr(fateTierHint(fc.tier, ar))}">${icon('dices')} ${esc(ar ? 'توقّع: ' : 'Forecast: ')}${esc(lbl)} · ${esc(vit)}${impact}</span>`;
   } catch (e) { return ''; }
 }
 
@@ -10674,7 +10693,7 @@ function renderChoices(room) {
   return `<section class="choices-panel${gated ? ' is-gated' : ''}"${gated ? ' hidden aria-hidden="true"' : ''}>
     <div class="choices-head">
       <h3>${icon('swords')} ${uiText('Choose Your Move', 'اختر خطوتك')}</h3>
-      <span class="sub">${tacticalUnlocked ? uiText('Tactical read applied — exploit the opening.', 'قراءة تكتيكية جاهزة — استغل الثغرة.') : uiText('Pick one. The world will answer — and the forecast shows what each move risks.', 'اختر واحدة. العالم سيرد — والتوقّع يبيّن ما تخسره أو تربحه.')}</span>
+      <span class="sub">${tacticalUnlocked ? uiText('Tactical read applied — exploit the opening.', 'قراءة تكتيكية جاهزة — استغل الثغرة.') : uiText('Pick one. The world will answer — and the forecast shows what each move risks.', 'اختر واحدة. العالم سيرد — والتوقّع يبيّن ما تخسره أو تربحه.')} · ${icon('keyboard')} ${uiText('Keys 1–4 pick · Enter reviews a staged move', 'المفاتيح 1–4 للاختيار · Enter لمراجعة الخطوة المجهّزة')}</span>
     </div>
     ${tacticalUnlocked ? `<div class="staged-banner" style="border-color:rgba(245,165,36,.36)"><div class="sb-text"><strong>${icon('scan-eye')} TACTICAL READ UNLOCKED</strong>Four calculated options replaced the generic board. Each one follows from ${esc((cur.tacticalRead && cur.tacticalRead.enemy) || (cur.confrontation && cur.confrontation.enemy) || 'the opponent')}'s tells and blind spots.</div></div>` : ''}
     ${staged ? `<div class="staged-banner">
@@ -10684,7 +10703,7 @@ function renderChoices(room) {
     <div class="choice-grid">
       ${choices.map((c, i) => {
         const isStaged = staged && ((staged.choiceId && staged.choiceId === c.id) || (!staged.choiceId && staged.label === c.label));
-        return `<button type="button" class="choice-btn ${isStaged ? 'is-staged' : ''}" data-action="choose" data-index="${i}">
+        return `<button type="button" class="choice-btn ${isStaged ? 'is-staged' : ''}" data-action="choose" data-index="${i}" aria-keyshortcuts="${i + 1}" title="${escapeAttr(uiText('Or press the ' + (i + 1) + ' key', 'أو اضغط المفتاح ' + (i + 1)))}">
           <span class="choice-letter">${esc(c.id || String.fromCharCode(65 + i))}</span>
           <span class="choice-body">
             <span class="choice-label">${esc(c.label)}</span>
@@ -13204,6 +13223,24 @@ function onDocClick(ev) {
       cancelEndingNow(room);
       break;
     }
+    case 'copy-chapter': {
+      if (!room || !room.current) break;
+      const cur = room.current;
+      const body = [cur.chapterTitle, cur.sceneLocation + (cur.timeMarker ? ' · ' + cur.timeMarker : ''), cur.narrative].filter(Boolean).join('\n\n');
+      const done = (ok) => showToast(ok ? uiText('Chapter copied to clipboard.', 'نُسخ الفصل إلى الحافظة.') : uiText('Clipboard blocked by the browser — select the prose and copy manually.', 'المتصفح منع الحافظة — حدّد النص وانسخه يدويًا.'), ok ? 'success' : 'warning');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(body).then(() => done(true)).catch(() => {
+            const ta = document.createElement('textarea'); ta.value = body; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); const ok = (() => { try { return document.execCommand('copy'); } catch (e) { return false; } })(); ta.remove(); done(ok);
+          });
+        } else {
+          const ta = document.createElement('textarea'); ta.value = body; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); const ok = (() => { try { return document.execCommand('copy'); } catch (e) { return false; } })(); ta.remove(); done(ok);
+        }
+      } catch (e) { done(false); }
+      break;
+    }
     case 'open-recap':
     case 'review-staged': {
       if (!room || !room.current) break;
@@ -13491,6 +13528,20 @@ function onKeyDown(ev) {
     const t = ev.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
     if (ui.tw.active && !ui.tw.done) { ev.preventDefault(); finishTypewriter(true); }
+    return;
+  }
+  // Speed keys: 1–4 pick a choice on the stage, Enter opens the staged recap.
+  if (ui.loading || ui.modal || ui.drawerOpen || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const t = ev.target;
+  if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (/^[1-9]$/.test(ev.key)) {
+    const btn = document.querySelector('.choices-panel .choice-btn[data-index="' + (Number(ev.key) - 1) + '"]');
+    if (btn && !btn.disabled) { ev.preventDefault(); btn.click(); }
+    return;
+  }
+  if (ev.key === 'Enter' && (!document.activeElement || document.activeElement === document.body)) {
+    const review = document.querySelector('.staged-banner [data-action="review-staged"]');
+    if (review) { ev.preventDefault(); review.click(); }
   }
 }
 
