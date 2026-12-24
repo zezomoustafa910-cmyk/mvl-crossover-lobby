@@ -1288,6 +1288,9 @@ html.fx-shaking #view,html.fx-shaking #topbar{animation:fxShake .42s linear}
 .fate-hud .fh-dots i.on-pos{background:#34d399;color:#34d399}
 .fate-hud .fh-last{margin-top:6px;font-size:11px;color:#a8b3c5}
 .fate-hud .fh-last svg{width:12px;height:12px;vertical-align:-2px}
+.fate-hud .fh-doom{margin-top:5px;font-size:11px;font-weight:600;color:#fbbf24;letter-spacing:.02em}
+.fate-hud .fh-doom svg{width:12px;height:12px;vertical-align:-2px}
+.fate-hud .fh-doom:dir(rtl){letter-spacing:0}
 .fate-banner{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:14px;margin:0 0 12px;border:1px solid rgba(255,255,255,.09);background:rgba(10,14,22,.82)}
 .fate-banner .fb-icon{flex:0 0 auto;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06)}
 .fate-banner .fb-icon svg{width:17px;height:17px}
@@ -2539,15 +2542,29 @@ function sanitizeRoom(raw) {
   // Heartline (romance option) — keep older saves compatible and clamp values.
   const hRaw = st.heartline && typeof st.heartline === 'object' ? st.heartline : {};
   const hOn = !!hRaw.enabled;
+  const hBond = clamp(Math.round(asNumber(hRaw.bond, 0)), 0, 100);
+  const hStages = (typeof ROMANCE_ARC_STAGES !== 'undefined' && Array.isArray(ROMANCE_ARC_STAGES)) ? ROMANCE_ARC_STAGES : [];
+  const hArc = (typeof romanceArcStage === 'function') ? romanceArcStage(hBond) : { index: 0, id: 'spark', label: 'First Spark', ar: 'أول شرارة' };
+  const hPrevStage = Number.isFinite(Number(hRaw.stage)) ? Math.max(0, Math.min(Math.max(0, hStages.length - 1), Math.round(Number(hRaw.stage)))) : 0;
+  const hStageIdx = Math.max(hPrevStage, hArc.index || 0);
+  const hStageRow = hStages[hStageIdx] || hArc;
   st.heartline = {
     enabled: hOn,
     character: asText(hRaw.character, ''), role: asText(hRaw.role, ''),
     canonAttachment: asText(hRaw.canonAttachment, ''), canonPartner: asText(hRaw.canonPartner, ''),
     whyTheyFall: asText(hRaw.whyTheyFall, ''), firstSpark: asText(hRaw.firstSpark, ''),
-    bond: clamp(Math.round(asNumber(hRaw.bond, 0)), 0, 100),
+    bond: hBond,
     status: HEARTLINE_STATUSES.includes(hRaw.status) ? hRaw.status : (hOn ? 'Not Met' : 'None'),
     beats: asArray(hRaw.beats).filter(b => b && typeof b === 'object').map(b => ({ chapter: Math.max(0, Math.round(asNumber(b.chapter, 0))), text: asText(b.text, '') })).slice(-48),
-    canonPartnerReaction: asText(hRaw.canonPartnerReaction, '')
+    canonPartnerReaction: asText(hRaw.canonPartnerReaction, ''),
+    stage: hOn ? hStageIdx : 0,
+    arcStage: hOn ? (hStageRow.id || 'spark') : 'spark',
+    arcStageLabel: hOn ? (hStageRow.label || 'First Spark') : 'First Spark',
+    arcHistory: asArray(hRaw.arcHistory).filter(x => x && typeof x === 'object').map(x => ({
+      chapter: Math.max(0, Math.round(asNumber(x.chapter, 0))),
+      stage: asText(x.stage, 'spark'), label: asText(x.label, ''),
+      beat: truncate(asText(x.beat, ''), 400)
+    })).slice(-12)
   };
   room.state = st;
   // Fate Ledger (1b): old saves get living vitality/momentum fields; sealed outcomes stay clamped.
@@ -4559,6 +4576,237 @@ function fateWorldEvent(W, ch, ctx, ar) {
 }
 
 /* ════════════════════════════════════════════════════════════════════
+   1d. Adult Romance Arcs — a chapter-spanning mature route for the chosen
+   love interest, identical across every host world (comics, manga, games,
+   anime, originals). Canon stays canon; the lead is the only added person.
+   Every partner is an adult: non-adult canon hearts are replaced by an
+   adult from the same work's canon cast, and explicit scenes require
+   isAdultLoveInterest(name) + a non-clean maturity setting.
+   ════════════════════════════════════════════════════════════════════ */
+
+const ROMANCE_MALE_PICKS = ['Moonsung', 'Baek Seungchul', 'Kakashi Hatake', 'Kento Nanami', 'Giyu Tomioka', 'Levi Ackerman', 'All Might', 'Kisuke Urahara', 'Chrollo Lucilfer', 'Zhongli'];
+function romancePronouns(name) {
+  const n = String(name || '').trim().toLowerCase();
+  const male = ROMANCE_MALE_PICKS.some(x => x.toLowerCase() === n);
+  return male ? { s: 'he', o: 'him', p: 'his', ar: 'm' } : { s: 'she', o: 'her', p: 'her', ar: 'f' };
+}
+
+/* Adult canon partner per world where the canon heart is not flagged adult.
+   Names are real canon cast members already present in that work's roster. */
+const ROMANCE_ADULT_PICKS = {
+  'Viral Hit': { name: 'Moonsung', role: 'Rival Fighter', look: 'cropped black hair, a boxer\'s taped knuckles and a champion\'s sharp jaw, hoodie under a tracksuit jacket', emotion: 'confident', partner: 'Hobin Yoo' },
+  'Tower of God': { name: 'Yuri Zahard', role: 'Ranker', look: 'long wine-red hair tied off her shoulder, a Ranker\'s black coat and a sword carried like a joke she has not finished', emotion: 'amused', partner: 'Twenty-Fifth Bam' },
+  'Lookism': { name: 'Eli Jang', role: 'Hostel Leader', look: 'dark hair under a loose hood, a long worn coat and eyes that have already counted every exit', emotion: 'guarded', partner: 'Daniel Park' },
+  'The God of High School': { name: 'Baek Seungchul', role: 'Tournament Commissioner', look: 'neat dark hair going grey at the temples, a pressed suit and the flat stare of a man who has read the bracket', emotion: 'composed', partner: 'Jin Mori' },
+  'Naruto': { name: 'Kakashi Hatake', role: 'Jonin', look: 'silver hair falling over a masked face, one scarred eye and a worn flak jacket, a book he never quite finishes', emotion: 'wry', partner: 'Naruto Uzumaki' },
+  'Jujutsu Kaisen': { name: 'Kento Nanami', role: 'Special Grade Sorcerer', look: 'blond hair parted neatly, small round glasses, a tan suit and a spotted tie he irons himself', emotion: 'weary', partner: 'Yuji Itadori' },
+  'Demon Slayer': { name: 'Giyu Tomioka', role: 'Hashira', look: 'black hair tied low, a half-patterned haori and a face that gives away exactly nothing on purpose', emotion: 'reserved', partner: 'Tanjiro Kamado' },
+  'Attack on Titan': { name: 'Levi Ackerman', role: 'Survey Corps Captain', look: 'black hair cut short and severe, a survey corps cloak, cravat and a face like a closed knife', emotion: 'cold', partner: 'Eren Yeager' },
+  'My Hero Academia': { name: 'All Might', role: 'Symbol of Peace', look: 'a tall sunken frame in a too-loose hero coat, sharp blond hair and a smile he puts on like armor', emotion: 'warm', partner: 'Izuku Midoriya' },
+  'Bleach': { name: 'Kisuke Urahara', role: 'Shopkeeper & Former Captain', look: 'a striped bucket hat over pale blond hair, a dark green coat and a paper fan that hides most of the joke', emotion: 'amused', partner: 'Ichigo Kurosaki' },
+  'Hunter x Hunter': { name: 'Chrollo Lucilfer', role: 'Phantom Troupe Leader', look: 'dark hair shed of its product, a cross on his forehead and a long coat over folded arms', emotion: 'unreadable', partner: 'Gon Freecss' },
+  'Genshin Impact': { name: 'Zhongli', role: 'Owner of Wangsheng Funeral Parlor', look: 'long dark hair fading to amber at the ends, a brown consultant\'s coat with gold trim and eyes that have watched too many centuries', emotion: 'composed', partner: 'Aether' },
+  'Honkai: Star Rail': { name: 'Kafka', role: 'Stellaron Hunter', look: 'wine-dark hair, a Stellaron Hunter\'s coat and sunglasses she only takes off when it matters', emotion: 'amused', partner: 'Stelle' },
+  'Elden Ring': { name: 'Ranni the Witch', role: 'Snow Witch', look: 'a witch\'s wide hat, a porcelain doll body with four arms and a blue glow where a face should be', emotion: 'composed', partner: 'The Tarnished' }
+};
+
+const ROMANCE_ARC_STAGES = [
+  { id: 'spark',   min: 0,  explicit: false, label: 'First Spark',   ar: 'أول شرارة' },
+  { id: 'tension', min: 12, explicit: false, label: 'Tension',       ar: 'التوتّر' },
+  { id: 'turning', min: 30, explicit: false, label: 'Turning Point', ar: 'نقطة التحوّل' },
+  { id: 'lovers',  min: 48, explicit: true,  label: 'First Night',   ar: 'الليلة الأولى' },
+  { id: 'devoted', min: 68, explicit: true,  label: 'No Distance Left', ar: 'لم تبقَ مسافة' },
+  { id: 'bound',   min: 88, explicit: true,  label: 'The Vow',       ar: 'العهد' }
+];
+
+function romanceAdultPick(worldName) {
+  const k = String(worldName || '').trim();
+  return ROMANCE_ADULT_PICKS[k] || null;
+}
+
+/* The canon heart if adult; otherwise the work's adult canon pick; otherwise null. */
+function romanceCanonHeart(work) {
+  if (!work) return null;
+  const adult = !!(work.love && work.love.adult === true);
+  if (adult) return work.love;
+  return romanceAdultPick(work.name) || null;
+}
+
+function romanceAdultFromCast(worldName, roster) {
+  const pick = romanceAdultPick(worldName);
+  if (!pick) return null;
+  const hit = (roster || []).find(m => m && normName(m.name) === normName(pick.name));
+  return hit ? pick : pick;
+}
+
+function romanceArcStage(bond) {
+  const b = clamp(Math.round(asNumber(bond, 0)), 0, 100);
+  let idx = 0;
+  for (let i = 0; i < ROMANCE_ARC_STAGES.length; i++) if (b >= ROMANCE_ARC_STAGES[i].min) idx = i;
+  return { index: idx, ...ROMANCE_ARC_STAGES[idx] };
+}
+
+/* Explicit intimacy is allowed in every world when the rating is not clean and the
+   partner is an adult. No genre or source-rating gate. */
+function romanceExplicitAllowed(partnerName, maturity) {
+  const mat = typeof normalizeMaturity === 'function' ? normalizeMaturity(maturity) : (maturity || 'canon');
+  if (mat === 'clean') return false;
+  return typeof isAdultLoveInterest === 'function' ? isAdultLoveInterest(partnerName) : true;
+}
+
+/* The per-chapter arc beat. stageIndex is 0..5; chapter picks variant. */
+function romanceArcBeat(stageId, vars) {
+  const v = vars || {};
+  const lead = v.lead || 'the lead', li = v.li || 'her', P = v.P || 'the hero', A = v.A || 'the enemy';
+  const pron = (typeof romancePronouns === 'function') ? romancePronouns(li) : { s: 'she', o: 'her', p: 'her' };
+  const en = {
+    spark: [
+      `${li} finds ${lead} at ${v.loc || 'the edge of the light'} and neither of them pretends the air did not change. Something ordinary is asked; the answer still sounds like a confession.`,
+      `${li} stops a step closer than the script allows. "You keep showing up where I am," ${li} says, and it is not an accusation.`
+    ],
+    tension: [
+      `${li} builds the reason for being near ${lead} like a case to win — and loses it when ${lead} looks up.`,
+      `${li} hands ${lead} a weapon and does not let go right away; a thumb rests against ${lead}'s for one held breath before ${li} steps back.`
+    ],
+    turning: [
+      `${li} stays after the others go. In the quiet, the one truth ${P} never heard comes out — voice steady, hand flat on the table, and ${lead} watches what it costs to say it.`,
+      `${li} takes a wound meant for ${lead}. When the pain eases, ${li} breathes out a laugh through the blood, and the words between them finally run out.`
+    ],
+    lovers: [
+      `${li} does not knock. The door closes behind them, and ${lead} understands the night has decided what it is going to be.`,
+      `${li} takes ${lead}'s hand in the half-dark and leads him where nobody will ask. "Tonight I am not anyone's canon anything," ${li} says. "I am yours."`
+    ],
+    devoted: [
+      `${li} and ${lead} move through the day like two people who have already chosen each other and are simply deciding how loudly the world should hear it.`,
+      `${li} falls asleep against ${lead}'s shoulder mid-sentence and wakes to a hand still in ${pron.p} hair — and knows there is no going back to the life the old text wrote.`
+    ],
+    bound: [
+      `${li} puts a hand over ${lead}'s heart on a quiet morning and says the thing neither of them has said yet. The enemy is still out there, and it no longer matters as much as this.`,
+      `${li} breathes once, slow, and stands ground beside ${lead} — whatever ${A} sends next, ${lead} will not face it alone.`
+    ]
+  };
+  const ar = {
+    spark: [
+      `في ${v.loc || 'الشارع'}، ${li} و${lead} في مسافةٍ أقصر مما يسمح به النص، ولا يعترف أيٌّ منهما أن الهواء تغيّر. سؤالٌ عادي، وصوتٌ يجعل الجواب يبدو كاعتراف.`,
+      `بين ${li} و${lead} خطوةٌ أقل مما يسمح به المشهد. «ظهورك هنا ليس صدفة.» لا نبرةَ اتهامٍ في الجملة، لكنها ليست بريئة.`
+    ],
+    tension: [
+      `حول ${li} و${lead} قضيةٌ لم تُحسم بعد؛ كلٌّ منهما يتظاهر بأنها خطة، وكلٌّ منهما يعرف أنها ليست كذلك.`,
+      `يُسلَّم ${lead} سلاحًا ولا تُفلت اليد فورًا؛ يبقى الإبهام على اليد لنَفَسٍ واحد قبل التراجع.`
+    ],
+    turning: [
+      `بعد رحيل الباقين لا يبقى إلا ${li} و${lead}. في الهدوء تخرج الحقيقة الوحيدة التي لم يسمعها ${P} — صوتٌ ثابت، وكفٌّ على الطاولة، و${lead} يراقب ثمن قولها.`,
+      `جرحٌ كان موجّهًا إلى ${lead} يستقرّ في جسد ${li} بدلًا منه. وحين يعود النفس، يخرج ضحكٌ من خلف الدم، وتنفد أخيرًا كل الكلمات بينهما.`
+    ],
+    lovers: [
+      `بابٌ يُغلق خلف ${li} دون أن يقرع أحد. لا حاجة إلى كلام: الليلة قرّرت ما ستكون عليه.`,
+      `يد ${li} تأخذ يد ${lead} في نصف العتمة، والخطوات تجد طريقها حيث لا يسأل أحد. «الليلة لستُ ملك أحد... أنا لك.»`
+    ],
+    devoted: [
+      `يتحرّكان في اليوم كمن اختارا بعضهما بالفعل، ويقرّران فقط كم يريد العالم أن يسمع.`,
+      `رأس ${li} على كتف ${lead} في منتصف الجملة، ثم نومٌ خفيف، واستيقاظٌ ويدٌ لا تزال في الشعر — ولا عودة إلى الحياة التي كتبها النص القديم.`
+    ],
+    bound: [
+      `كفّ ${li} على قلب ${lead} في صباحٍ هادئ، وقولٌ ما لم يقله أيٌّ منهما بعد. العدوّ لا يزال هناك، ولم يعد ذلك يهمّ بقدر ما يهمّ هذا.`,
+      `ومهما أرسل ${A} تاليًا، فللـ${li} مكانٌ قرّرته مسبقًا — وليس حيث كتبه الأصل.`
+    ]
+  };
+  const bank = (v.ar ? ar : en)[stageId] || (v.ar ? ar : en).spark;
+  const n = Math.max(0, (Number(v.ch) || 1) - 1);
+  const raw = bank[n % bank.length];
+  return String(raw)
+    .replace(/\$\{li\}/g, li).replace(/\$\{lead\}/g, lead).replace(/\$\{P\}/g, P).replace(/\$\{A\}/g, A);
+}
+
+/* Chapter-specific adult scene for each arc stage. Gate: adult partner + not clean.
+   ch 1 never explicit. Stage `turning` (30+) is charged but not explicit; explicit starts stage `lovers` (48+)
+   or at bond >= 30 when a mature rating was chosen (legacy promise kept). */
+function romanceArcScene(vars, opts) {
+  const v = vars || {};
+  const o = opts || {};
+  const li = v.li || 'her', lead = v.lead || 'the lead';
+  const pron = (typeof romancePronouns === 'function') ? romancePronouns(li) : { s: 'she', o: 'her', p: 'her' };
+  const stageId = v.stageId || 'spark';
+  const ar = !!v.ar;
+  const explicit = !!o.explicit;
+  const bond = Math.round(asNumber(v.bond, 0));
+  const ch = Math.max(1, Math.round(asNumber(v.ch, 1)));
+  if (ch <= 1) return '';
+  if (explicit) {
+    if (bond >= 88) {
+      return ar
+        ? `\n\nلم يبقَ بينهما باب. في تلك الليلة ${li} و${lead} في غرفةٍ بلا شهود: ثوبٌ يهبط، وسلاحٌ يُخلَع، وهواءٌ يصير ثقيلًا. قبلةٌ تتبع ندوبًا لم يرها أحد، ثم جسدٌ يستند إلى جسدٍ بلا درع. تسكن الحركة إلى إيقاعٍ بطيءٍ عميق، ويضيع الزمن بين أنفاسٍ متقطّعة وأسماءٍ تُهمس. وحين يهدأ كل شيء يبقيان ملتصقين، صدرًا بصدر، لا يفصل بينهما شيء. «لن أعود إلى أي نص،» تُقال الجملة أخيرًا. «هذا هو النص.»`
+        : `\n\nThere is no door left between them. ${li} comes back to ${lead} the way a person comes home: every guard comes off, and ${li} stands in front of him with nothing covered. He kisses the heat of ${li}, the scars, every place the world taught ${li} to hide, then lifts ${li} against him and sinks in slowly until ${li} forgets where the body ends. His name breaks out of ${li} like a promise; breath, mouth and fingertips dug into his shoulders answer for every word. When the motion finally stills neither of them pulls away — they stay pressed together, chest to chest, until the pulse settles. "I'm not going back to anyone's canon," ${li} whispers. "This is the text now."`;
+    }
+    if (bond >= 68) {
+      return ar
+        ? `\n\nفي الغرفة الوحيدة التي أُوصد بابها، يُدفع ${lead} إلى الحائط بقبلةٍ تحسم جدالًا أخيرًا. فخذٌ يرتفع إلى الورك، ودفءٌ يصل عبر القماش، وفمٌ يهبط من العنق إلى الفك ثم يلتقي بالفم. تنكسر الأنفاس حين تنزلق يدٌ تحت الثوب. «لا تتوقف.» لا توقف. على السرير الضيّق يتعلّم كلٌّ منهما جسد الآخر بلا عجلة: طعم الرقبة، انحناء الظهر، اللمسة التي ترفع الوركين وتكسر الصوت. إيقاعٌ يتحوّل إلى لهفة، والغرفة لا تبقى إلا أنفاسًا وحرارةً واسمًا واحدًا يتكرر.`
+        : `\n\nIn the one room with the door locked, ${li} pushes ${lead} against the wall and kisses him like it settles an argument for good. One thigh slides up over his hip, the heat of ${li} coming through the cloth; a mouth travels down his throat, along his jaw, back to his. Fingers lace, breath breaks when his hand slips under the cloth. "Don't stop," ${li} says — and he doesn't. On the narrow bed each learns the other's body without hurry: the taste of a neck, the arch of a back, the touch that lifts the hips and breaks the voice. The rhythm turns desperate, and the room is nothing but breath and heat and one name repeated.`;
+    }
+    return ar
+      ? `\n\nعلى بسطة الدرج، توقّفٌ ثم استدارة. «أنت لا تكفّ عن فعل ذلك،» يرد الصوت هامسًا قريبًا. «تنظر إليّ كأنني لك بالفعل.» لا تراجع. قبلةٌ حادّة تقطع المسافة، ليست لأعين الناس: شفتان دافئتان، وشدّةٌ خفيفة على الشفة السفلى، وأنفاسٌ تلتقط إيقاعها حين تنفصل القبلة. «ليس بعد،» تُقال الجملة بابتسامةٍ كتحدٍّ. «لكن قريبًا.»`
+      : `\n\nOn the stairwell landing, ${li} stops walking and turns. "You keep doing that," ${li} says, voice low and close. "Looking at me like I'm already yours." ${lead} does not step back. ${li} closes the distance first, a hand flat on his chest, and the kiss is not gentle and not for anyone watching. The lips are warm, teeth catch his lower lip for a heartbeat, and when it breaks ${li} breathes hard with a thumb still hooked in his collar. "Not yet," ${li} says, and smiles like a dare. "But soon."`;
+  }
+  // Non-explicit beat for later chapters — tension and intimacy without bodies.
+  const soft = {
+    spark: ar
+      ? `\n\nفي ${v.loc || 'الشارع'}، ${li} أقرب إلى ${lead} مما ينبغي، ولا شكوى من أحد.`
+      : `\n\nAt ${v.loc || 'the street'} ${li} passes close enough to ${lead} that neither of them pretends it was an accident.`,
+    tension: ar
+      ? `\n\nكفّ ${li} تصلح ياقة ${lead} وتبقى هناك لحظةً أطول مما يحتاجه الإصلاح.`
+      : `\n\n${li} reaches to fix ${lead}'s collar, then leaves a hand there a moment longer than the collar needs fixing.`,
+    turning: ar
+      ? `\n\nوقوف ${li} إلى جانب ${lead} علنًا أمام من لا ينبغي أن يعرفوا، وثمنٌ يُدفع لاحقًا في الخفاء.`
+      : `\n\n${li} takes ${lead}'s side in front of people who should not have seen it, and pays the price for it alone afterward.`,
+    lovers: ar
+      ? `\n\nعلى السطح، ${li} بانتظار ${lead} حتى يصل، ثم رأسٌ يسند إلى كتف ولا كلمة.`
+      : `\n\n${li} waits for ${lead} on the rooftop until ${pron.s} arrives, then leans a head onto his shoulder and says nothing.`,
+    devoted: ar
+      ? `\n\nفي الصباح قميص ${lead} على كتفي ${li} وقهوةٌ لاثنين، كأن الأمر محسوم.`
+      : `\n\nIn the morning ${li} is wearing ${lead}'s shirt and making coffee for two like it is a settled fact.`,
+    bound: ar
+      ? `\n\nكفّ ${li} على قلب ${lead} في صباحٍ هادئ، وقولٌ ما لم يقله أيٌّ منهما بعد.`
+      : `\n\n${li} puts a hand over ${lead}'s heart on a quiet morning and says the thing neither of them has said yet.`
+  };
+  return soft[stageId] || soft.spark;
+}
+
+/* Romance-flavored choice for the 4-slot board when the lead has a heartline.
+   Deterministic per chapter; intent/risk keep Fate Ledger math in force. */
+function romanceChoiceFor(room, ch, vars) {
+  const v = vars || {};
+  const li = v.li || 'the love interest', lead = v.lead || 'the lead';
+  const pron = (typeof romancePronouns === 'function') ? romancePronouns(li) : { s: 'she', o: 'her', p: 'her' };
+  const ar = !!v.ar;
+  const stage = romanceArcStage(v.bond);
+  const rows = ar ? [
+    { label: `خذ ${li} جانبًا قبل أن يبدأ القتال واسأل عمّا يُخفى`, detail: `ضع ${li} بينك وبين الخطة — واكسب الحقيقة والخطر.`, intent: 'Diplomatic', risk: 'Medium' },
+    { label: `أعطِ ${li} السلاح وثق أن الظهر مغطّى`, detail: `الثقة في ${li} قد تنكشف، أو تصير أقوى ما لديك.`, intent: 'Tactical', risk: 'Medium' },
+    { label: `استعمل ${li} طُعمًا لجرّ ${v.A || 'العدو'} إلى العلن`, detail: `تكسب الجولة على حساب قلب ${li} — ولن يُنسى ذلك.`, intent: 'Deceptive', risk: 'High' },
+    { label: `اقتحم ${v.A || 'العدو'} وحدك لتحمي ${li}`, detail: `اترك ${li} في مأمن خلفك، وتواجه أنت كل الخطر.`, intent: 'Aggressive', risk: 'High' }
+  ] : [
+    { label: `Pull ${li} aside before the fight and ask what ${pron.s} is hiding`, detail: `Put ${li} between you and the plan — and earn ${pron.p} truth, and ${pron.p} danger.`, intent: 'Diplomatic', risk: 'Medium' },
+    { label: `Hand ${li} a weapon and trust ${pron.o} to cover your back`, detail: `Trust in ${li} could get ${pron.o} exposed — or become the strongest thing you have.`, intent: 'Tactical', risk: 'Medium' },
+    { label: `Use ${li} as bait to drag ${v.A || 'the enemy'} into the open`, detail: `Win the round at the cost of ${li}'s heart — and ${pron.s} will not forget it.`, intent: 'Deceptive', risk: 'High' },
+    { label: `Charge ${v.A || 'the enemy'} alone to keep ${li} out of it`, detail: `Leave ${li} safe behind you and take all of the danger yourself.`, intent: 'Aggressive', risk: 'High' }
+  ];
+  const pick = rows[(Math.max(1, ch) - 1) % rows.length];
+  return Object.assign({}, pick, { romanceArc: stage.id, label: truncate(pick.label, 96) });
+}
+
+/* Lethal-stakes helper: how close the lead is to death, for the forecast strip. */
+function fateDoomLabel(st, ar) {
+  const r = st || {};
+  const vit = clamp(Math.round(asNumber(r.vitality, 100)), 0, 100);
+  const wind = !!(r.fateFlags && r.fateFlags.secondWindUsed);
+  if (r.fateOutcome === 'dead' || (vit <= 0 && wind)) return ar ? 'قُضي الأمر' : 'Sealed';
+  if (vit <= 12) return wind ? (ar ? 'الضربة القادمة قاتلة' : 'Next fall is fatal') : (ar ? 'على حافة الهاوية' : 'On the brink');
+  if (vit <= 30) return wind ? (ar ? 'خطر شديد' : 'Critical') : (ar ? 'جريح' : 'Wounded');
+  if (vit <= 55) return ar ? 'متعب' : 'Bruised';
+  return ar ? 'ثابت' : 'Steady';
+}
+
+/* ════════════════════════════════════════════════════════════════════
    2. AI layer — JSON schemas, prompts, Gemini / Local LLM transports
    ════════════════════════════════════════════════════════════════════ */
 class AIError extends Error {
@@ -4896,17 +5144,28 @@ function buildTurnRequest(ctx) {
     const seedNow = Object.assign({}, room.seed || {});
     if (room.directorNote) seedNow.directorNote = room.directorNote;
     const srcAdult = typeof sourceIsAdult === 'function' ? sourceIsAdult(seedNow, lore) : false;
+    // 1d: the Heartline partner is always an adult in every host world (non-adult
+    // canon hearts are swapped for an adult from the same cast), so Adult +18 mode
+    // is not limited to +18 source works.
+    const heartAdult = !!(heart && (typeof isAdultLoveInterest === 'function' ? isAdultLoveInterest(heart.character) : true));
     digest.sourceRating = srcAdult ? 'adult' : 'standard';
-    maturityDirective = srcAdult
-      ? 'MATCH THE SOURCE — ADULT (+18 / NSFW) SOURCE: this host world is an adult work, so keep its adult rating and write the chapter at that same explicitness. When intimacy lands between adults, write it explicitly and completely — direct vocabulary, evolving positions and contact, arousal and scent, emotional stakes — then carry the consequences into the plot. Same craft as the action; no euphemism, no fade to black, no apology. Every person in any romantic or sexual situation is an adult.'
+    digest.heartlineAdult = heartAdult;
+    maturityDirective = (srcAdult || heartAdult)
+      ? 'MATCH THE SOURCE — ADULT (+18) HEARTLINE: this saga\'s romance is between adults and the chosen rating keeps it adult. Write intimacy explicitly and completely when the bond and story earn it — direct vocabulary, evolving positions and contact, arousal and scent, emotional stakes — then carry the consequences into the plot. Same craft as the action; no euphemism, no fade to black, no apology. Every person in any romantic or sexual situation is an adult.'
       : 'MATCH THE SOURCE — STANDARD RELEASE: this host world is a standard non-explicit work, so keep this chapter standard too. Sensual tension and subtext are fine; do not turn it into explicit sex. Every person in any romantic or sexual situation is an adult.';
   }
   if (heart) {
+    const heartBond = clamp(Math.round(asNumber(heart.bond, 0)), 0, 100);
+    const arcNow = (typeof romanceArcStage === 'function') ? romanceArcStage(heartBond) : { id: 'spark', label: 'First Spark' };
+    const arcNext = (typeof ROMANCE_ARC_STAGES !== 'undefined' && Array.isArray(ROMANCE_ARC_STAGES)) ? ROMANCE_ARC_STAGES.find(s => s.min > heartBond) : null;
     digest.heartline = {
       character: heart.character, role: heart.role, canonAttachment: heart.canonAttachment,
       canonPartner: heart.canonPartner, whyTheyFall: heart.whyTheyFall,
       bond: heart.bond, status: heart.status, recentBeats: asArray(heart.beats).slice(-4),
-      canonPartnerReaction: heart.canonPartnerReaction
+      canonPartnerReaction: heart.canonPartnerReaction,
+      arcStage: arcNow.id, arcStageLabel: arcNow.label,
+      nextArcStage: arcNext ? { label: arcNext.label, bondNeeded: arcNext.min } : null,
+      arcHistory: asArray(heart.arcHistory).slice(-6)
     };
   } else {
     digest.heartline = { enabled: false };
@@ -4970,7 +5229,7 @@ function buildTurnRequest(ctx) {
     '- confrontation: active true only if the chapter ends in a direct face-to-face confrontation or high-stakes standoff; name the enemy (must exist in roster or be a canonical figure), stakes, context. Otherwise false with empty strings.',
     '- pov: available true if this chapter is a major turning point (fight, death, betrayal, reveal, climax); targets 1-2 REAL canon figures from "' + w.name + '" who appear in this chapter, with role exactly "Original Protagonist" or "Main Antagonist" (labels are enum values — the subject name must be the canon name, e.g. Hobin Yoo / Taehoon Seong for Viral Hit) and a one-sentence hook. Otherwise false and empty targets.',
     heart
-      ? '- romance: HEARTLINE ACTIVE with ' + heart.character + '. Advance her pull toward the lead this chapter (bond absolute 0-100; move at most +8 or -10 from the digest value; current ' + heart.bond + '). romance.beat = one sentence naming the concrete scene/gesture that moved it. status from Not Met/Intrigued/Torn/Courting/Lovers/Devoted/Broken. canonPartnerReaction = one sentence on how ' + (heart.canonPartner || 'the man she loved in canon') + ' reacts to being displaced. If the chapter reaches an intimate beat and maturity allows, write it explicit and true; the romance must grow out of the plot, never replace it.'
+      ? '- romance: HEARTLINE ACTIVE with ' + heart.character + ' (adult partner in every host world). Advance her pull toward the lead this chapter (bond absolute 0-100; move at most +8 or -10 from the digest value; current ' + heart.bond + '). romance.beat = one sentence naming the concrete scene/gesture that moved it. status from Not Met/Intrigued/Torn/Courting/Lovers/Devoted/Broken. canonPartnerReaction = one sentence on how ' + (heart.canonPartner || 'the man she loved in canon') + ' reacts to being displaced. The romance is a chapter-spanning arc, not a one-scene event: read digest.heartline.arcStage / nextArcStage and let every chapter escalate through the stages (First Spark → Tension → Turning Point → First Night → No Distance Left → The Vow) in step with bond; at Lovers and beyond (or any chapter the bond earns it) write the intimate beat explicit and complete, with evolving positions, contact and arousal, then carry its emotional consequences into the plot. The romance must grow out of the plot, never replace it.'
       : '- romance: HEARTLINE DISABLED. Return beat "", bond 0, status "None", canonPartnerReaction "".',
     '- SHOWRUNNER MATURITY DIRECTIVE: ' + maturityDirective,
     '- SKILLS - INFINITE AND STORY-DRIVEN (state.skills is live): the lead\'s kit never stops growing. Every chapter that creates pressure or opportunity MUST grow, fuse, upgrade, lose or gain at least ONE skill that fits what actually happened in this scene (no generic repeats of existing names). Use the digest.skills as the current kit, return the FULL updated kit in state.skills (name, kind: Signature/Evolved/Latent/Borrowed/Story, tier: S/A/B/C, effect one sharp sentence, note origin/history, chapter = chapter number it became available), and return skillChanges: 1-3 entries {chapter, change: Gained/Evolved/Fused/Lost, skill, detail}. Kinds: Evolved (upgraded form of an existing skill), Latent (innate dormant power surfacing under pressure), Borrowed (absorbed from a defeated/ally/artefact source), Story (granted by a pivotal event), Signature (the core identity kit, kept). Tiers climb S > A > B > C as power grows. New skills must respect the host world\'s power system rules and remain truly story-triggered.',
@@ -5590,11 +5849,14 @@ function initStateFromLore(lore) {
   const scaling = deepClone(lore.nativeIntegration.powerScaling || []);
   const rom = lore.romance && lore.romance.enabled ? lore.romance : null;
   const li = rom ? asArray(lore.startingRoster).find(m => normName(m.name) === normName(rom.loveInterest)) : null;
+  const seedBond = rom ? clamp(Math.round(asNumber(li && li.affinity, 10)), 5, 35) : 0;
+  const seedStage = (typeof romanceArcStage === 'function') ? romanceArcStage(seedBond) : { index: 0, id: 'spark', label: 'First Spark', ar: 'أول شرارة' };
   const heartline = rom ? {
     enabled: true, character: rom.loveInterest, role: rom.loveInterestRole, canonAttachment: rom.canonAttachment,
     canonPartner: rom.canonPartner, whyTheyFall: rom.whyTheyFall, firstSpark: rom.firstSpark,
-    bond: clamp(Math.round(asNumber(li && li.affinity, 10)), 5, 35), status: 'Not Met', beats: [], canonPartnerReaction: ''
-  } : { enabled: false, character: '', role: '', canonAttachment: '', canonPartner: '', whyTheyFall: '', firstSpark: '', bond: 0, status: 'None', beats: [], canonPartnerReaction: '' };
+    bond: seedBond, status: 'Not Met', beats: [], canonPartnerReaction: '',
+    stage: seedStage.index, arcStage: seedStage.id, arcStageLabel: seedStage.label, arcHistory: []
+  } : { enabled: false, character: '', role: '', canonAttachment: '', canonPartner: '', whyTheyFall: '', firstSpark: '', bond: 0, status: 'None', beats: [], canonPartnerReaction: '', stage: 0, arcStage: 'spark', arcStageLabel: 'First Spark', arcHistory: [] };
   return {
     divergence: 0, reputation: 0, status: 'Unscarred', condition: 'Stable',
     powerScaling: scaling,
@@ -5979,9 +6241,24 @@ function applyTurnResult(room, raw, opts) {
     const reaction = truncate(asText(rawR.canonPartnerReaction, '').trim(), 220);
     const beats = asArray(prevHeart.beats).slice(-(HEARTLINE_BEAT_KEEP - 1));
     if (beat && !beats.some(b => b.chapter === ch && normName(b.text) === normName(beat))) beats.push({ chapter: ch, text: beat });
-    heartline = Object.assign({}, deepClone(prevHeart), { bond, status, beats, canonPartnerReaction: reaction || prevHeart.canonPartnerReaction || '' });
+    // 1d: the arc stage only ever climbs, so a bad chapter can cost bond but not erase what was already lived.
+    const stagesRef = (typeof ROMANCE_ARC_STAGES !== 'undefined' && Array.isArray(ROMANCE_ARC_STAGES)) ? ROMANCE_ARC_STAGES : [{ id: 'spark', label: 'First Spark' }];
+    const prevStageIdx = Number.isFinite(Number(prevHeart.stage)) ? Math.max(0, Math.min(stagesRef.length - 1, Math.round(Number(prevHeart.stage)))) : ((typeof romanceArcStage === 'function') ? romanceArcStage(prevBond).index : 0);
+    const stageIdx = Math.max(prevStageIdx, (typeof romanceArcStage === 'function') ? romanceArcStage(bond).index : 0);
+    const arcStage = stagesRef[stageIdx] || { id: 'spark', label: 'First Spark' };
+    const stageId = arcStage.id;
+    heartline = Object.assign({}, deepClone(prevHeart), {
+      bond, status, beats, canonPartnerReaction: reaction || prevHeart.canonPartnerReaction || '',
+      stage: stageIdx, arcStage: stageId, arcStageLabel: arcStage.label,
+      arcHistory: asArray(prevHeart.arcHistory).concat(beat && prevStageIdx !== stageIdx ? [{ chapter: ch, stage: stageId, label: arcStage.label, beat }] : []).slice(-12)
+    });
     if (delta !== 0 || beat) {
-      romanceRec = { beat, bondDelta: delta, bond, status, canonPartnerReaction: reaction };
+      romanceRec = {
+        beat, bondDelta: delta, bond, status, canonPartnerReaction: reaction,
+        romanceArc: stageId, arcStage: stageId, arcStageIndex: stageIdx, arcStageLabel: arcStage.label,
+        arcExplicit: !!rawR.arcExplicit,
+        arcHistory: heartline.arcHistory
+      };
     }
   }
 
@@ -7428,13 +7705,19 @@ function demoTurn(ctx) {
     let status = prevHeart.status && prevHeart.status !== 'None' ? prevHeart.status : 'Not Met';
     if (!liAlive) status = 'Broken';
     else if (bond >= 88) status = 'Devoted'; else if (bond >= 68) status = 'Lovers'; else if (bond >= 48) status = 'Courting'; else if (bond >= 30) status = 'Torn'; else if (bond >= 12) status = 'Intrigued';
+    // 1d: the arc stage only ever climbs, so a bad chapter can cost bond but not erase what was already lived.
+    const pron = (typeof romancePronouns === 'function') ? romancePronouns(prevHeart.character) : { s: 'she', o: 'her', p: 'her' };
+    const prevStageIdx = Number.isFinite(Number(prevHeart.stage)) ? Math.max(0, Math.min(ROMANCE_ARC_STAGES.length - 1, Math.round(Number(prevHeart.stage)))) : romanceArcStage(prevBond).index;
+    const stageIdx = Math.max(prevStageIdx, (typeof romanceArcStage === 'function') ? romanceArcStage(bond).index : 0);
+    const arcStage = (typeof ROMANCE_ARC_STAGES !== 'undefined' && ROMANCE_ARC_STAGES[stageIdx]) || { id: 'spark', label: 'First Spark' };
+    const stageId = arcStage.id;
     const beat = ch === 1
-      ? `${prevHeart.character} reaches for ${protagName}'s sleeve out of habit, then finds ${leadName}'s eyes instead and lets her hand fall before it lands.`
-      : pickRng([
+      ? `${prevHeart.character} reaches for ${protagName}'s sleeve out of habit, then finds ${leadName}'s eyes instead and lets ${pron.p} hand fall before it lands.`
+      : ((typeof romanceArcBeat === 'function') ? romanceArcBeat(stageId, { li: prevHeart.character, lead: leadName, P: protagName, A: antagNow.name, loc, ch, ar: false }) : pickRng([
         `${prevHeart.character} finds an excuse to be where ${leadName} is, and neither of them pretends it was an accident.`,
-        `${prevHeart.character} patches ${leadName} up in a doorway, hands steadier than her voice.`,
-        `${prevHeart.character} says ${protagName}'s name — then corrects herself, quieter, to ${leadName}.`
-      ], rng);
+        `${prevHeart.character} patches ${leadName} up in a doorway, hands steadier than ${pron.p} voice.`,
+        `${prevHeart.character} says ${protagName}'s name — then corrects ${pron.o}self, quieter, to ${leadName}.`
+      ], rng));
     const reaction = ch === 1
       ? `${protagName} notices the look that passes between them and files it away like evidence.`
       : pickRng([
@@ -7449,19 +7732,24 @@ function demoTurn(ctx) {
       li.encounterNote = beat;
     }
     let heartProse = ch === 1
-      ? `At the edge of the lamplight, ${prevHeart.character} comes looking for ${protagName} and stops when she sees ${leadName}. It is only a second — the space between a breath drawn and a name forgotten — but ${protagName} sees it too. She asks ${leadName} something ordinary, and her voice makes it sound like a confession.`
-      : `${prevHeart.character} stays a moment longer than the scene needs. ${beat} Neither of them says what it costs. When ${leadName} looks back, she is still there — and that is answer enough for tonight.`;
-    // Maturity: Match source / Adult +18 open the curtain on intimacy; the bond gates how far the scene goes. Both are adults, always.
+      ? `At the edge of the lamplight, ${prevHeart.character} comes looking for ${protagName} and stops when ${pron.s} sees ${leadName}. It is only a second — the space between a breath drawn and a name forgotten — but ${protagName} sees it too. ${prevHeart.character} asks ${leadName} something ordinary, and ${pron.p} voice makes it sound like a confession.`
+      : `${prevHeart.character} stays a moment longer than the scene needs. ${beat} Neither of them says what it costs. When ${leadName} looks back, ${prevHeart.character} is still there — and that is answer enough for tonight.`;
+    // 1d — same rule in every world: explicit intimacy opens when the partner is an adult
+    // (isAdultLoveInterest) and maturity is not 'clean'. Bond gates how far the scene goes.
+    // Old contract kept: at bond >= 30 the scene is charged; with a mature rating the full
+    // scene is written; at bond >= 68 the locked-door scene; at bond >= 88 the vow.
     const demoMat = normalizeMaturity((store.settings || {}).maturity);
-    const demoHay = [room.seed && room.seed.world, room.seed && room.seed.twist, room.seed && room.seed.loveInterest, room.directorNote].filter(Boolean).join(' ');
-    const demoAdult = (demoMat === 'mature' || (demoMat === 'canon' && (sourceIsAdult(room.seed, lore) || /\+ ?18|nsfw|adult|hentai|ecchi|smut|18\+|روايتي|للبالغين/i.test(demoHay)))) && isAdultLoveInterest(prevHeart.character);
-    if (demoAdult && bond >= 30 && ch > 1) {
-      heartProse += bond >= 68
-        ? `\n\nLater, behind a locked door, ${prevHeart.character} kisses him like she is making up her mind and losing the argument. He backs her against the wall and she pulls him closer by the collar, one thigh sliding up over his hip, the heat of her coming through the cloth. Her mouth finds his throat, then his jaw, then his, and the small sound she makes against his lips goes straight down his spine. She smells of rain and warm skin; when his hand slips under her shirt her breath catches and her nails dig into his shoulders. "Don't stop," she says. He doesn't. He lays her out on the narrow bed and learns her without hurry — the taste of her neck, the arch of her back, the exact touch that lifts her hips and breaks her voice. She pulls him down into her with a gasp and wraps around him like a promise finally kept; they find a rhythm that turns desperate, and the room is nothing but breath and heat and her name in his mouth. Afterward she stays tangled against him, cheek on his chest, and for once the rain outside sounds like something ending instead of beginning.`
-        : `\n\nOn the stairwell landing, ${prevHeart.character} stops walking and turns. "You keep doing that," she says, her voice low and close. "Looking at me like I'm already yours." He does not step back. She closes the distance first, a hand flat on his chest, and the kiss is not gentle and not for anyone watching. Her lips are warm, her teeth catch his lower lip for a heartbeat, and when she breaks away she is breathing hard with her thumb still hooked in his collar. "Not yet," she says, and smiles like a dare. "But soon."`;
-    }
+    const demoExplicit = (typeof romanceExplicitAllowed === 'function') ? romanceExplicitAllowed(prevHeart.character, demoMat) : (isAdultLoveInterest(prevHeart.character) && demoMat !== 'clean');
+    const arcScene = (ch > 1 && typeof romanceArcScene === 'function')
+      ? romanceArcScene({ li: prevHeart.character, lead: leadName, P: protagName, A: antagNow.name, loc, ch, bond, stageId, ar: false }, { explicit: demoExplicit && bond >= 30 })
+      : '';
+    if (arcScene) heartProse += arcScene;
     narrativeOut = narrative + '\n\n' + heartProse;
-    romanceOut = { beat, bond, status, canonPartnerReaction: reaction };
+    romanceOut = {
+      beat, bond, status, canonPartnerReaction: reaction,
+      arcStage: stageId, arcStageIndex: stageIdx, arcStageLabel: arcStage.label,
+      arcExplicit: !!(demoExplicit && bond >= 30 && ch > 1)
+    };
   }
 
   if (ch > 1 && typeof retrieveChronicleMemories === 'function') {
@@ -7826,10 +8114,13 @@ function arDemoLore(lore, seed) {
   if (lore.romance && lore.romance.enabled) {
     const li = lore.startingRoster.find(m => m.name === lore.romance.loveInterest);
     const liName = (li && li.name) || lore.romance.loveInterest;
-    lore.romance.canonAttachment = cw ? `في الرواية الأصلية (${cw.name})، كان قلب ${liName} مرتبطًا بـ ${(cw.love && cw.love.partner) || 'بطل العمل'} — أحد الثوابت التي لا تتغير.` : `في الرواية الأصلية، كان قلب ${liName} ملكًا لرجلٍ آخر — بطل ${world} نفسه.`;
-    lore.romance.canonPartner = cw ? `${(cw.love && cw.love.partner) || 'بطل العمل'} — الشخصية الأصلية التي كُتب لـ ${liName} أن تحبها.` : `بطل ${world} الأصلي — الرجل الذي كُتب لها أن تحبه.`;
-    lore.romance.whyTheyFall = `${char} هو النسخة المحلية التي لم يخطط لها النص: شخصٌ يقرأ ${liName} دون أن يحتاج منها أن تكون «المرأة التي خلف البطل»، ويختارها بينما يواصل الآخر اختيار المهمة.`;
-    lore.romance.firstSpark = `في أول لقاء، تمتد يد ${liName} نحو كتف رفيقها القديم كعادتها — فتلتقي عيناها بعيني ${char}، ويتبدد الاسم على شفتيها.`;
+    // 1d: when the canon heart is not an adult, the adult canon pick is the Heartline default.
+    const pickLove = cw ? ((cw.love && cw.love.adult === true) ? cw.love : ((typeof romanceAdultPick === 'function' ? romanceAdultPick(cw.name) : null) || cw.love)) : null;
+    const heartPartner = (pickLove && pickLove.partner) || (cw && cw.protag && cw.protag.name) || 'بطل العمل';
+    lore.romance.canonAttachment = cw ? `في الرواية الأصلية (${cw.name})، كان قلب ${liName} مرتبطًا بـ ${heartPartner} — أحد الثوابت التي لا تتغير.` : `في الرواية الأصلية، كان قلب ${liName} مرتبطًا بشخصٍ آخر — بطل ${world} نفسه.`;
+    lore.romance.canonPartner = cw ? `${heartPartner} — الشخصية الأصلية التي ارتبط بها ${liName} في الرواية.` : `بطل ${world} الأصلي — الشخصية التي ارتبط بها ${liName} في الرواية.`;
+    lore.romance.whyTheyFall = `${char} هو النسخة المحلية التي لم يخطط لها النص: شخصٌ يقرأ ${liName} إنسانًا أولًا، لا مجرّدَ طرفٍ في حكاية ${heartPartner} — ويختار ${liName} بينما يواصل النص اختيار المهمة.`;
+    lore.romance.firstSpark = `في أول لقاء، تتجه نظرة ${liName} إلى ما بعد ${heartPartner} لأول مرة، فتلتقي العينان بعيني ${char}، ويتبدد الاسم على الشفتين.`;
   }
   lore.syncSummary = fitAr
     ? `${char} لم يُستدعَ إلى ${world}؛ بل وُلد فيه ونشأ بين تفاصيله: ${fitAr.role}. والآن، ${vibAr ? vibAr.omen + ' — ' : ''}والمشهد الأصلي صار يحمل اسمًا زائدًا لم تحسب له الرواية حسابًا.`
@@ -8068,18 +8359,31 @@ function arDemoTurn(res, ctx) {
   if (res.recap) res.recap.casualties = (res.recap.casualties || []);
   if (res.romance) {
     const hName = (st.heartline && st.heartline.character) || '';
-    res.romance.beat = ch === 1 ? `${hName} تمتد يدها نحو كتف ${protag} كعادتها، ثم تجد عينيها عيني ${lead} فتُسقط يدها قبل أن تصل.` : `${hName} تختلق عذرًا لتكون حيث ${lead}، ولا يتظاهر أيٌّ منهما أن الأمر كان مصادفة.`;
-    res.romance.canonPartnerReaction = ch === 1 ? `${protag} يلاحظ النظرة التي تمرّ بينهما ويحفظها كدليل.` : `${protag} يراقبهما من الجهة الأخرى، وفكّه مشدودٌ على شيءٍ لم يسمّه بعد.`;
-    // Maturity — Arabic demo mirrors the online rating: Match source / Adult +18 open the scene; the bond gates how far it goes.
+    const arPrevBond = clamp(Math.round(asNumber(st.heartline && st.heartline.bond, 0)), 0, 100);
+    const arBond = clamp(Math.round(asNumber(res.romance.bond, clamp(arPrevBond + 4, 0, 100))), 0, 100);
+    // 1d: same chapter-spanning arc as English, mirrored in Arabic.
+    const arStages = (typeof ROMANCE_ARC_STAGES !== 'undefined' && Array.isArray(ROMANCE_ARC_STAGES)) ? ROMANCE_ARC_STAGES : [{ id: 'spark', label: 'First Spark' }];
+    const arStageFn = (typeof romanceArcStage === 'function') ? romanceArcStage(arBond) : { index: 0 };
+    const arPrevStage = Number.isFinite(Number(st.heartline && st.heartline.stage)) ? Math.max(0, Math.min(arStages.length - 1, Math.round(Number(st.heartline.stage)))) : 0;
+    const arStageIdx = Math.max(arPrevStage, arStageFn.index || 0);
+    const arStageId = (arStages[arStageIdx] && arStages[arStageIdx].id) || 'spark';
+    const arStageLabel = (arStages[arStageIdx] && arStages[arStageIdx].ar) || (arStages[arStageIdx] && arStages[arStageIdx].label) || 'أول شرارة';
+    const arVars = { li: hName, lead: lead, P: protag, A: antag, loc: loc, ch: ch, ar: true };
+    res.romance.beat = (typeof romanceArcBeat === 'function') ? romanceArcBeat(ch === 1 ? 'spark' : arStageId, arVars) : `${hName} تقف على مسافةٍ أقصر مما يسمح به النص، ولا يعترف أيٌّ منهما أن الهواء تغيّر.`;
+    res.romance.canonPartnerReaction = ch === 1
+      ? `${protag} يلاحظ النظرة التي تمرّ بينهما ويحفظها كدليل.`
+      : `${protag} يراقبهما من الجهة الأخرى، وفكّه مشدودٌ على شيءٍ لم يسمّه بعد.`;
+    // Maturity — Arabic demo mirrors the online rating: explicit when the partner is an
+    // adult and maturity is not clean; the bond gates how far the scene goes.
     const arMat = normalizeMaturity((store.settings || {}).maturity);
-    const arHay = [room.seed && room.seed.world, room.seed && room.seed.twist, room.seed && room.seed.loveInterest, room.directorNote].filter(Boolean).join(' ');
-    const arAdult = (arMat === 'mature' || (arMat === 'canon' && (sourceIsAdult(room.seed, lore) || /\+ ?18|nsfw|adult|hentai|ecchi|smut|18\+|للبالغين/i.test(arHay)))) && isAdultLoveInterest(hName);
-    const arBond = clamp(Math.round(asNumber(st.heartline && st.heartline.bond, 0)) + 4, 0, 100);
-    if (arAdult && arBond >= 30 && ch > 1) {
-      res.narrative += arBond >= 68
-        ? '\n\n' + `لاحقًا، خلف بابٍ موصد، قبّلته ${hName} كمن تتردّد ثم تخسر الجدال. ألصقه الحائط بظهرها فشدّته من ياقته، وفخذها يرتفع على وركه والدفء يصل عبر القماش. فمها على عنقه، ثم على فكّه، ثم على فمه، والصوت الصغير الذي فرّ من شفتيها سار في عموده الفقري كالشرارة. رائحتها مطرٌ وجلدٌ دافئ؛ وحين انزلقت يده تحت قميصها حبست نفسها وغاصت أظافرها في كتفيه. «لا تتوقّف»، قالت. ولم يتوقّف. أرقدها على السرير الضيّق وتعلّمها بلا عجلة — طعم عنقها، تقوّس ظهرها، اللمسة التي ترفع وركيها وتكسر صوتها. سحبته إليها بشهقة والتفّت حوله كوعدٍ أُوفي أخيرًا؛ ثم صار الإيقاع متلهّفًا ولم يبقَ في الغرفة إلا الأنفاس والحرارة واسمها في فمه. بعدها بقيت ملتفّةً عليه وخدّها على صدره، وللمرة الأولى بدا المطر في الخارج كشيءٍ ينتهي لا شيءٍ يبدأ.`
-        : '\n\n' + `على بسطة الدرج توقّفت ${hName} واستدارت. «أنت لا تكفّ عن فعل ذلك»، قالت بصوتٍ خفيضٍ قريب. «تنظر إليّ كأنني لك بالفعل». لم يتراجع ${lead}. قطعت هي المسافة أولًا، وكفّها مستوية على صدره، وكانت القبلة حادّة لا تُمنح لأعين الناس. شفتاها دافئتان، وثغرها يشدّ شفته السفلى لنبضة، وحين انفصلت كانت تلتقط أنفاسها وبصمتها لا تزال معلّقةً في ياقته. «ليس بعد»، قالت وابتسمت ابتسامة رهان. «لكن قريبًا».`;
-    }
+    const arExplicit = (typeof romanceExplicitAllowed === 'function') ? romanceExplicitAllowed(hName, arMat) : (arMat !== 'clean' && isAdultLoveInterest(hName));
+    const arWantExplicit = !!(arExplicit && arBond >= 30 && ch > 1);
+    const arScene = (typeof romanceArcScene === 'function') ? romanceArcScene({ li: hName, lead: lead, P: protag, A: antag, loc: loc, ch: ch, bond: arBond, stageId: arStageId, ar: true }, { explicit: arWantExplicit }) : '';
+    if (arScene) res.narrative += arScene;
+    res.romance.arcStage = arStageId;
+    res.romance.arcStageIndex = arStageIdx;
+    res.romance.arcStageLabel = arStageLabel;
+    res.romance.arcExplicit = arWantExplicit;
   }
   if (res.memory) {
     res.memory.chapterSummary = res.recap.keyOutcome;
@@ -9050,13 +9354,29 @@ function buildCanonLore(seed, work) {
     syncSummary: `${name} was not summoned into ${work.name}; ${name} was born there, raised on its streets and its rules. Now the canon timeline has one more variable in it: ${name}, carrying ${epithet}'s luck and ${A.name}'s attention.${twist ? ' Creator directive locked in: ' + twist : ''}`
   };
   if (seed && seed.romance) {
-    const love = work.love || { name: P.name, role: P.role || 'Heartline', look: P.look, emotion: 'guarded', partner: P.name };
-    const liName = String(seed.loveInterest || '').trim() || love.name;
+    // 1d: the heartline partner is always an adult. When the canon heart is not
+    // flagged adult, the work's adult canon pick becomes the default; a custom
+    // name the user typed still wins.
+    const autoLove = (typeof romanceCanonHeart === 'function') ? romanceCanonHeart(work) : null;
+    let love = autoLove || work.love || { name: P.name, role: P.role || 'Heartline', look: P.look, emotion: 'guarded', partner: P.name };
+    // A typed canon name wins only when that figure is an adult in the registry; a
+    // minor-coded canon heart is never promoted into a mature route.
+    const typedName = String(seed.loveInterest || '').trim();
+    const customAllowed = typedName && (typeof isAdultLoveInterest !== 'function' || isAdultLoveInterest(typedName));
+    if (customAllowed && normName(typedName) !== normName(love.name)) {
+      const castRows = [work.protag, work.antag, work.ally].concat(asArray(work.extras)).filter(Boolean);
+      const hit = castRows.find(x => x && normName(x.name) === normName(typedName));
+      love = hit
+        ? { name: typedName, role: hit.role || 'Canon figure', look: hit.desc || hit.look || ('a canon figure of ' + work.name), emotion: hit.emotion || 'guarded', partner: hit.partner || P.name }
+        : Object.assign({}, love, { name: typedName, role: 'Canon figure', look: 'a canon figure of ' + work.name });
+    }
+    const liName = love.name;
     const partner = love.partner || P.name;
+    const pron = (typeof romancePronouns === 'function') ? romancePronouns(liName) : { s: 'she', o: 'her', p: 'her' };
     const li = {
       name: liName, role: love.role + ' — Heartline', faction: f2.name, relation: 'Cautious', affinity: 14, threat: 4, status: 'Active', emotion: love.emotion || 'guarded',
-      description: `${liName} — ${love.look}. In canon, her heart was tied to ${partner}; in this timeline the old thread is fraying the first time she looks at ${name}.`,
-      fightingStyle: 'Knows how to survive her world; talks first, keeps a blade or a plan where it counts.', weaknesses: ['Still loyal to ' + partner + ' in canon - and hates that she hesitates', 'Cannot walk past someone bleeding'],
+      description: `${liName} — ${love.look}. In canon, ${pron.p} heart was tied to ${partner}; in this timeline the old thread is fraying the first time ${pron.s} looks at ${name}.`,
+      fightingStyle: 'Knows how to survive the host world; talks first, keeps a blade or a plan where it counts.', weaknesses: ['Still loyal to ' + partner + ' in canon - and hates that the hesitation shows', 'Cannot walk past someone bleeding'],
       portraitPrompt: `${liName}, ${love.look}, ${artStyle}, no text, no watermark`,
       encounterNote: `Crosses ${name}'s path while looking for ${partner} - and stays for the lead instead.`
     };
@@ -9065,8 +9385,8 @@ function buildCanonLore(seed, work) {
       enabled: true, loveInterest: liName, loveInterestRole: love.role,
       canonAttachment: `In canon, ${liName} was tied to ${partner} - one of the fixed points of ${work.name}.`,
       canonPartner: `${partner} - the canon figure ${liName} was written to love`,
-      whyTheyFall: `${name} reads ${liName} as a person first, not as ${partner}'s love interest - and keeps choosing her when the canon plot keeps choosing the mission.`,
-      firstSpark: `At ${loc}, ${liName} looks past ${partner} for the first time, and her eyes find ${name}.`
+      whyTheyFall: `${name} reads ${liName} as a person first, not as ${partner}'s love interest - and keeps choosing ${liName} when the canon plot keeps choosing the mission.`,
+      firstSpark: `At ${loc}, ${liName} looks past ${partner} for the first time, and their eyes find ${name}.`
     };
   } else {
     result.romance = { enabled: false, loveInterest: '', loveInterestRole: '', canonAttachment: '', canonPartner: '', whyTheyFall: '', firstSpark: '' };
@@ -12101,6 +12421,7 @@ function renderLeftSidebar(room) {
           </div>
           <div class="fh-dots" aria-hidden="true">${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(n => `<i class="${n === fr.momentum ? 'on' : (n < 0 ? 'neg' : 'pos')}${n === fr.momentum ? (n < 0 ? ' on-neg' : ' on-pos') : ''}"></i>`).join('')}</div>
           ${fr.fateLast && !['dead','victorious'].includes(fr.fateOutcome) ? `<div class="fh-last">${icon('dices')} ${esc(uiText('Last move:', 'آخر خطوة:'))} ${esc(fateTierText(fr.fateLast.tier, isAr()))} · ${esc(uiText('Vitality', 'الحيوية'))} ${fr.fateLast.vitalityDelta >= 0 ? '+' : ''}${fr.fateLast.vitalityDelta}</div>` : ''}
+          ${(typeof fateDoomLabel === 'function' && (vit <= 55 || (st.fateFlags && st.fateFlags.secondWindUsed))) ? `<div class="fh-doom">${icon('skull')} ${esc(uiText('Doom', 'المصير'))}: ${esc(fateDoomLabel(st, isAr()))}</div>` : ''}
         </div>`;
       })()}
       <div class="stat-grid">
@@ -12149,6 +12470,14 @@ function renderHeartlinePanel(room) {
   const beats = asArray(h.beats);
   const lastBeat = beats.length ? beats[beats.length - 1] : null;
   const statusCls = h.status === 'Broken' ? 'tag-red' : (h.status === 'Lovers' || h.status === 'Devoted') ? 'tag-rose' : (h.status === 'Courting' || h.status === 'Torn' || h.status === 'Intrigued') ? 'tag-amber' : '';
+  // 1d: chapter-spanning romance arc stage + progress to the next milestone.
+  const stages = (typeof ROMANCE_ARC_STAGES !== 'undefined' && Array.isArray(ROMANCE_ARC_STAGES)) ? ROMANCE_ARC_STAGES : [];
+  const stageFx = (typeof romanceArcStage === 'function') ? romanceArcStage(bond) : { index: 0 };
+  const stageIdx = Number.isFinite(Number(h.stage)) ? Math.max(Number(h.stage), stageFx.index || 0) : (stageFx.index || 0);
+  const stageRow = stages.length ? stages[Math.min(stages.length - 1, stageIdx)] : null;
+  const nextRow = stages.length ? stages[Math.min(stages.length - 1, stageIdx + 1)] : null;
+  const stageName = stageRow ? (isAr() ? stageRow.ar : stageRow.label) : '';
+  const nextGap = nextRow && nextRow !== stageRow ? Math.max(0, nextRow.min - bond) : 0;
   return `<div class="panel heartline-panel">
       <div class="panel-head"><span class="eyebrow">${icon('heart')} HEARTLINE ROMANCE</span><span class="tag ${statusCls}">${esc(h.status || 'Not Met')}</span></div>
       <div class="hl-card">
@@ -12157,7 +12486,8 @@ function renderHeartlinePanel(room) {
           <strong class="ar-keep">${esc(h.character)}</strong>
           <span>${esc(h.role || 'Canon love interest')}</span>
           <div class="hl-bond-row"><div class="hl-bar"><i style="width:${bond}%"></i></div><b>${bond}</b></div>
-          <small>Bond ${bond}/100</small>
+          <small>${esc(uiText('Bond', 'الرابطة'))} ${bond}/100${stageRow ? ' · ' + esc(uiText('Arc', 'المسار')) + ': ' + esc(stageName) : ''}</small>
+          ${nextGap > 0 && nextRow ? `<small class="hl-next-stage">${esc(uiText('Next beat in ', 'المنعطف التالي بعد '))}${nextGap} ${esc(uiText('bond', 'نقطة'))}</small>` : ''}
         </div>
       </div>
       <div class="hl-lore">
@@ -12505,7 +12835,7 @@ function renderStage(room) {
       ${romBeat ? `<div class="heartline-beat">
         <div class="hb-top">
           <span class="hb-title">${icon('heart')} HEARTLINE${heartName ? ' · ' + esc(heartName) : ''}</span>
-          <span class="hb-delta ${romBeat.bondDelta < 0 ? 'down' : ''}">${romBeat.bondDelta > 0 ? '+' : ''}${romBeat.bondDelta} bond → ${romBeat.bond}/100 · ${esc(romBeat.status || '')}</span>
+          <span class="hb-delta ${romBeat.bondDelta < 0 ? 'down' : ''}">${romBeat.bondDelta > 0 ? '+' : ''}${romBeat.bondDelta} bond → ${romBeat.bond}/100 · ${esc(romBeat.status || '')}${romBeat.arcStageLabel ? ' · ' + esc(romBeat.arcStageLabel) : ''}</span>
         </div>
         ${romBeat.beat ? `<p>${esc(romBeat.beat)}</p>` : ''}
         ${romBeat.canonPartnerReaction ? `<small>${icon('heart-crack')} ${esc(romBeat.canonPartnerReaction)}</small>` : ''}
@@ -13899,7 +14229,7 @@ function renderRecapModal() {
   const romBeat = cur.romance && (cur.romance.beat || cur.romance.bondDelta) ? cur.romance : null;
   const heartName = st.heartline && st.heartline.character ? st.heartline.character : '';
   const heartBox = romBeat ? `<div class="recap-box heartline-recap" style="margin-top:12px">
-    <h4>${icon('heart')} Heartline${heartName ? ' · ' + esc(heartName) : ''}</h4>
+    <h4>${icon('heart')} Heartline${heartName ? ' · ' + esc(heartName) : ''}${romBeat.arcStageLabel ? ' · ' + esc(romBeat.arcStageLabel) : ''}</h4>
     <div class="rep-shift"><span class="rs-val ${romBeat.bondDelta < 0 ? 'neg' : ''}">${romBeat.bondDelta > 0 ? '+' : ''}${romBeat.bondDelta}</span><div class="rs-body"><strong>Bond ${romBeat.bond}/100 · ${esc(romBeat.status || '')}</strong><span>${esc(romBeat.beat || 'The thread between them shifted.')}</span></div></div>
     ${romBeat.canonPartnerReaction ? `<div class="recap-empty" style="margin-top:8px">${icon('heart-crack')} ${esc(romBeat.canonPartnerReaction)}</div>` : ''}
   </div>` : '';
