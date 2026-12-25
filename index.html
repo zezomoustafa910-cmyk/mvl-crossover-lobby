@@ -11914,6 +11914,7 @@ function validPin(url) {
   if (/^https:\/\/static\.wikia\.nocookie\.net\/[a-z0-9_-]+\/images\/(?:thumb\/)?[a-f0-9]\/[a-f0-9]{2}\/[^?#\s]+\.(?:jpe?g|png|webp)(?:\/[^?#\s]*)?(?:\?[^#\s]*)?$/i.test(url)) return true;
   if (/^https:\/\/s4\.anilist\.co\/file\/anilistcdn\/character\/(?:large|medium)\/[a-z0-9-]+\.(?:jpe?g|png|webp)$/i.test(url)) return true;
   if (/^https:\/\/upload\.wikimedia\.org\/wikipedia\/[a-z-]+\/(?:thumb\/)?[a-f0-9]\/[a-f0-9]{2}\/[^?#\s]+\.(?:jpe?g|png|webp|svg\.png)(?:\/[^?#\s]*)?$/i.test(url)) return true;
+  if (/^https:\/\/cdn\.myanimelist\.net\/images\/characters\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:jpe?g|png|webp)(?:\?[^#\s]*)?$/i.test(url)) return true;
   return false;
 }
 function readPin(key) {
@@ -12052,6 +12053,49 @@ async function pfpAniList(job) {
   for (const c of chars) if (ok(c) && workHit(c)) return c.image.large;
   return '';
 }
+/* Resolve any anime / manga character through MyAnimeList (Jikan). Covers names Fandom and AniList miss. */
+async function pfpJikan(job) {
+  const name = String((job && job.name) || '').trim();
+  const t = pfpCompact(name), toks = pfpTokens(name);
+  if (!t) return '';
+  const j = await pfpJson('https://api.jikan.moe/v4/characters?q=' + encodeURIComponent(name) + '&limit=8&order_by=favorites&sort=desc', null, 10000);
+  const rows = (j && Array.isArray(j.data)) ? j.data : [];
+  if (!rows.length) return '';
+  const workKeys = [];
+  for (const c of (job.candidates || [])) {
+    const canon = findCanonWork(c);
+    for (const w of [c, canon ? canon.name : '', ...(canon ? canon.names || [] : [])].filter(Boolean)) {
+      const k = pfpCompact(w);
+      if (k.length >= 4 && workKeys.indexOf(k) < 0) workKeys.push(k);
+    }
+  }
+  const imageOf = r => {
+    const im = (r && r.images) || {};
+    for (const u of [im.jpg && im.jpg.image_url, im.webp && im.webp.image_url]) if (validPin(u)) return u;
+    return '';
+  };
+  const namesOf = r => [r.name, r.name_kanji, ...(r.nicknames || [])].filter(Boolean);
+  const exact = r => namesOf(r).some(v => { const c = pfpCompact(v); return c && (c === t || (toks && pfpTokens(v) === toks)); });
+  const prefix = r => t.length >= 4 && namesOf(r).some(v => { const c = pfpCompact(v); return c && (c.indexOf(t) === 0 || (c.length >= 4 && t.indexOf(c) === 0)); });
+  const workHit = r => {
+    if (!workKeys.length) return false;
+    for (const a of [...(r.anime || []), ...(r.manga || [])]) {
+      const title = (a && (a.anime || a.manga || a)) || {};
+      const k = pfpCompact(title.title || '');
+      if (!k) continue;
+      for (const wk of workKeys) if (k === wk || (wk.length >= 8 && k.length >= 4 && (k.indexOf(wk) >= 0 || wk.indexOf(k) >= 0))) return true;
+    }
+    return false;
+  };
+  const pick = () => {
+    for (const r of rows) if (imageOf(r) && exact(r) && workHit(r)) return imageOf(r);
+    for (const r of rows) if (imageOf(r) && exact(r)) return imageOf(r);
+    for (const r of rows) if (imageOf(r) && prefix(r) && workHit(r)) return imageOf(r);
+    for (const r of rows) if (imageOf(r) && prefix(r)) return imageOf(r);
+    return '';
+  };
+  return pick();
+}
 /* Resolve through Wikipedia page images (live-action, film, novels, famous characters). */
 async function pfpWikipedia(job) {
   const name = String(job.name || '').trim();
@@ -12086,7 +12130,11 @@ async function resolveRealPortrait(job) {
 }
 async function lookupPin(job) {
   if (!job || job.custom || readPin(job.key) || !store.settings.imageEnabled) return;
-  const url = await resolveRealPortrait(job);
+  let url = await resolveRealPortrait(job);
+  if (!url && store.settings.imageEnabled && !readPin(job.key)) {
+    try { url = await pfpJikan(job); } catch (e) { url = ''; }
+    if (url && !validPin(url)) url = '';
+  }
   if (!url || !store.settings.imageEnabled || readPin(job.key)) return;
   if (await checkPin(url, true)) {
     if (store.settings.imageEnabled && !readPin(job.key)) savePin(job.key, url);
