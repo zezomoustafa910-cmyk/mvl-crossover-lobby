@@ -1450,6 +1450,20 @@ html[dir="rtl"] .lead-fit-card .lf-grid>div{flex-direction:row}
 .user-ref figcaption svg{width:11px;height:11px}
 .staged-thumbs{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
 .staged-thumbs img{width:26px;height:26px;object-fit:cover;border-radius:6px;border:1px solid rgba(245,165,36,.4)}
+/* 4y: best-settings preset bar, live create portrait preview, drawer photo upload */
+.best-settings-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:11px 13px;border-radius:12px;border:1px solid rgba(245,165,36,.4);background:linear-gradient(135deg,rgba(245,165,36,.12),rgba(56,189,248,.08))}
+.best-settings-bar>div{display:flex;flex-direction:column;gap:3px;min-width:220px;flex:1}
+.best-settings-bar strong{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#fde68a}
+.best-settings-bar strong svg{width:15px;height:15px}
+.best-settings-bar span{font-size:11.5px;line-height:1.5;color:#cbd5e1}
+.create-portrait{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,163,184,.22);background:rgba(8,12,22,.55)}
+.create-portrait .create-portrait-frame{width:58px;height:58px;flex:0 0 58px;border-radius:50%;overflow:hidden;position:relative;border:2px solid rgba(245,165,36,.55);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.create-portrait .cp-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.create-portrait .cp-meta strong{font-size:13px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.create-portrait .cp-meta span{font-size:10.5px;line-height:1.45;color:#94a3b8}
+.create-portrait .pin-frame .art-fallback b{font-size:16px}
+.pin-tools .img-attach-btn{padding:3px 8px;font-size:11.5px;border-radius:8px}
+.pin-tools .img-file-hidden{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;font-size:16px!important}
 </style>
 </head>
 <body>
@@ -2044,8 +2058,8 @@ const DEFAULT_SETTINGS = {
   fxTransitions: true,
   fxTypeGlow: true,
   fxCombatBurst: true,
-  temperature: 0.85,
-  chapterLength: 'standard',
+  temperature: 0.9,
+  chapterLength: 'long',
   intensity: 'source',
   artPreset: 'auto',
   maturity: 'canon',
@@ -2053,6 +2067,19 @@ const DEFAULT_SETTINGS = {
   typeSpeed: 'normal',
   readerSize:'auto', readerTone:'auto', readerAir:false, quietMotion:false,
   lang: 'ar'
+};
+/* Equip-best-settings preset: richest story quality, full visuals, complete audio/FX mix. */
+const BEST_SETTINGS = {
+  provider: 'auto', model: 'gemini-3.5-flash-lite', temperature: 0.9,
+  chapterLength: 'long', intensity: 'source', artPreset: 'auto', maturity: 'canon',
+  typewriter: true, typeSpeed: 'normal',
+  imageEnabled: true, imageModel: 'flux',
+  soundEnabled: true, sfxEnabled: true, musicEnabled: true, uiSoundsEnabled: true,
+  masterVolume: 0.9, sfxVolume: 0.55, ambienceVolume: 0.28, musicVolume: 0.85,
+  echoMix: 0.18, muffle: false, musicTempo: 'normal', ambientLayer: 'auto',
+  fxEnabled: true, fxIntensity: 'cinematic', fxParticles: true, fxGlow: true,
+  fxShake: true, fxFlash: true, fxScanlines: false, fxCursor: true,
+  fxTransitions: true, fxTypeGlow: true, fxCombatBurst: true
 };
 const TYPE_SPEEDS = {
   normal: { label: '1x', cps: 46, factor: 1 },
@@ -2559,6 +2586,7 @@ function sanitizeRoom(raw) {
   room.directorNote = typeof room.directorNote === 'string' ? room.directorNote.slice(0, 600) : '';
   // 1e: reference image store (lead look + chapter @IMAGE attachments), bounded and validated.
   room.images = (typeof imgSanitizeMap === 'function') ? imgSanitizeMap(room.images) : (room.images && typeof room.images === 'object' ? room.images : {});
+  room.portraits = (typeof pinSanitizePortraits === 'function') ? pinSanitizePortraits(room.portraits) : {};
   if (room.seed && typeof room.seed === 'object' && room.seed.characterImage && !(typeof imgValidDataUrl === 'function' && imgValidDataUrl(room.seed.characterImage))) delete room.seed.characterImage;
   if (room.stagedAction && Array.isArray(room.stagedAction.images)) room.stagedAction.images = room.stagedAction.images.filter(x => x && room.images[x.id]).slice(0, 4);
   const st = room.state && typeof room.state === 'object' ? room.state : {};
@@ -11823,18 +11851,56 @@ const PFP_WIKI_TITLES = {
   }
 };
 const PFP_GENERIC_WORK = /^(original|original world|original character|oc|custom|crossover|multiverse|the multiverse|infinite crossroads|unknown|none|n\/a|new world|home|earth|real world)$/i;
+function pinPhotoUrl(u) {
+  if (typeof u !== 'string' || !u || u.length > 1600000) return '';
+  if (typeof imgValidDataUrl === 'function' && imgValidDataUrl(u)) return u;
+  return validPin(u) ? u : '';
+}
+function pinSanitizePortraits(map) {
+  const out = {};
+  if (!map || typeof map !== 'object') return out;
+  Object.keys(map).slice(0, 60).forEach(k => {
+    const u = pinPhotoUrl(map[k]);
+    if (u) out[String(k).slice(0, 120)] = u;
+  });
+  return out;
+}
+function pinUserPhoto(room, name) {
+  if (!room || !name) return '';
+  const key = normName(name);
+  if (!key) return '';
+  const lead = (room.lore && room.lore.character) || {};
+  const leadName = lead.name || (room.seed && room.seed.character) || '';
+  if ((!leadName || key === normName(leadName)) && room.seed) {
+    const leadPic = pinPhotoUrl(room.seed.characterImage);
+    if (leadPic) return leadPic;
+  }
+  return (room.portraits && pinPhotoUrl(room.portraits[key])) || '';
+}
+function pinSetPortrait(room, name, url) {
+  if (!room || !name) return false;
+  const clean = pinPhotoUrl(url);
+  const key = normName(name);
+  if (!key) return false;
+  room.portraits = room.portraits && typeof room.portraits === 'object' ? room.portraits : {};
+  if (clean) room.portraits[key] = clean;
+  else delete room.portraits[key];
+  return true;
+}
 function pinIdentity(room, raw) {
   const lore = (room && room.lore) || {}, lead = lore.character || {};
   const fallbackName = lead.name || (room && (room.character || (room.seed && room.seed.character))) || 'Unknown';
   const name = String(raw || fallbackName).trim().slice(0,100);
   const isLead = !lead.name || normName(name) === normName(lead.name);
-  const known = isLead && CANON_WORKS.find(w => [w.protag,w.antag,w.ally,...(w.extras||[])].some(p => p && normName(p.name) === normName(name)));
+  const matchCanon = w => [w.protag,w.antag,w.ally,...(w.extras||[])].some(p => p && normName(p.name) === normName(name));
+  const known = isLead ? CANON_WORKS.find(matchCanon) : null;
+  const knownAny = known || CANON_WORKS.find(matchCanon);
   const source = String(lead.source || '').trim();
   const worldName = (lore.world && lore.world.name) || (room && (room.world || (room.seed && room.seed.world))) || '';
   const worldSource = String((lore.world && lore.world.source) || '').trim();
   const work = isLead ? (known ? known.name : /^(anime|manga|manhwa|comic|western comic|video game|game|novel|unknown|webtoon)/i.test(source) ? '' : source) : worldName;
   const candidates = [];
-  for (const c of [work, source, worldName, worldSource].filter(Boolean)) {
+  for (const c of [knownAny ? knownAny.name : '', work, source, worldName, worldSource].filter(Boolean)) {
     const k = String(c).trim();
     if (k && !candidates.some(x => normName(x) === normName(k))) candidates.push(k);
   }
@@ -12019,7 +12085,7 @@ async function resolveRealPortrait(job) {
   return '';
 }
 async function lookupPin(job) {
-  if (readPin(job.key) || !store.settings.imageEnabled) return;
+  if (!job || job.custom || readPin(job.key) || !store.settings.imageEnabled) return;
   const url = await resolveRealPortrait(job);
   if (!url || !store.settings.imageEnabled || readPin(job.key)) return;
   if (await checkPin(url, true)) {
@@ -12129,19 +12195,21 @@ function pinFrame(room,name,opts) {
   opts = opts || {};
   const job = pinIdentity(room,name), key = job.key, pal = paletteFor(key);
   const enabled = store.settings.imageEnabled;
-  const pin = enabled && readPin(key);
-  // Every character gets a pfp: real canon artwork (Fandom / AniList / Wikipedia) -> local SVG portrait.
+  const userPin = pinUserPhoto(room, job.name);
+  const pin = userPin || (enabled && readPin(key));
+  if (userPin) job.custom = true;
+  // Every character gets a pfp: user-uploaded photo -> real canon artwork (Fandom / AniList / Wikipedia) -> local SVG portrait.
   // No AI-generated faces for PFPs; Pollinations stays on scenes and banners only.
   const svg = portraitSvg(job.name, key);
   pfpSources.set(key, { svg });
   const src = pin || svg;
-  if (enabled && !pin && !pinPending.has(key) && !(pinRetry.get(key)>Date.now()) && navigator.onLine !== false && !/jsdom/i.test(navigator.userAgent)) {
+  if (enabled && !userPin && !pin && !pinPending.has(key) && !(pinRetry.get(key)>Date.now()) && navigator.onLine !== false && !/jsdom/i.test(navigator.userAgent)) {
     pinPending.add(key); pinQueue.push(job); queueMicrotask(drainPins);
   }
   const letters = job.name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase();
   return `<div class="art-frame pin-frame ${esc(opts.className)}" style="--g1:${pal.a};--g2:${pal.b};--g3:${pal.c}">
     <div class="art-fallback"><b class="ar-keep" aria-hidden="true">${esc(letters)}</b></div>
-    <img class="pfp-img" data-pin-key="${escapeAttr(key)}" data-pfp-src="${pin ? 'real' : 'svg'}" alt="${escapeAttr(job.name)} portrait" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded')" onerror="pfpFallback(this)" src="${escapeAttr(src)}">
+    <img class="pfp-img" data-pin-key="${escapeAttr(key)}" data-pfp-src="${userPin ? 'user' : pin ? 'real' : 'svg'}" alt="${escapeAttr(job.name)} portrait" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded')" onerror="pfpFallback(this)" src="${escapeAttr(src)}">
   </div>`;
 }
 async function choosePin(el) {
@@ -13923,6 +13991,11 @@ function renderSettingsModal() {
   }
 
   const body = `${settingsNav()}<div class="modal-body settings-body">
+    <div class="best-settings-bar">
+      <div><strong>${icon('sparkles')} ${uiText('Best settings preset', 'إعدادات مثالية جاهزة')}</strong>
+      <span>${uiText('One click: long rich chapters, full visuals (Flux art + real portraits), cinematic FX, full audio mix, source intensity and auto engine. Keeps your keys and language.', 'نقرة واحدة: فصول طويلة وغنية، صور كاملة (فن Flux + صور شخصيات حقيقية)، مؤثرات سينمائية، مزيج صوتي كامل، شدة مطابقة للمصدر ومحرك تلقائي. يحتفظ بمفاتيحك ولغتك.')}</span></div>
+      <button type="button" class="btn btn-primary btn-sm" data-action="apply-best-settings">${icon('zap')} ${uiText('Equip best settings', 'فعّل أفضل الإعدادات')}</button>
+    </div>
     <div class="settings-section" tabindex="-1" id="set-lang">
       <h4>${icon('languages')} Language / اللغة</h4>
       <div class="field">
@@ -14069,6 +14142,28 @@ function renderLeadSuggest(d) {
   const inner = leadSuggestInner(d);
   return `<div class="lead-suggest" data-lead-suggest${inner ? '' : ' hidden'}>${inner}</div>`;
 }
+/* 1e: live portrait preview for the typed lead — uploaded photo or canon lookup for any name. */
+function createPreviewRoom(d) {
+  const name = String((d && d.character) || '').trim();
+  const world = String((d && d.world) || '').trim();
+  return {
+    id: 'create-preview',
+    seed: { character: name, world, characterImage: (d && d.image && d.image.dataUrl) || '' },
+    lore: { world: { name: world, source: '' }, character: { name, source: '' } }
+  };
+}
+function renderCreatePortraitCard(d) {
+  const name = String((d && d.character) || '').trim();
+  if (!name) return '';
+  const room = createPreviewRoom(d);
+  return `<div class="create-portrait">
+    ${pinFrame(room, name, { className: 'create-portrait-frame', alt: name + ' portrait' })}
+    <div class="cp-meta">
+      <strong class="ar-keep">${esc(name)}</strong>
+      <span>${esc(uiText('Photo preview — upload your own look below, or the portrait resolver fetches one for the lead and every cast member.', 'معاينة الصورة — ارفع هيئتك أدناه، أو يجلب محدّد الصور صورة للبطل وكل أفراد الطاقم.'))}</span>
+    </div>
+  </div>`;
+}
 /* 1e: optional character reference picture in the create form. */
 function renderCreateImageField(d) {
   const im = d && d.image;
@@ -14121,6 +14216,8 @@ function refreshLeadFitDom() {
   }
   const fit = root.querySelector('[data-lead-fit]');
   if (fit) fit.innerHTML = renderLeadFitPreview(ui.createDraft);
+  const cpw = root.querySelector('[data-create-portrait-wrap]');
+  if (cpw) cpw.innerHTML = renderCreatePortraitCard(ui.createDraft);
   const cEl = root.querySelector('#cr-character');
   if (cEl) cEl.setAttribute('placeholder', leadPlaceholder(ui.createDraft.world));
 }
@@ -14181,6 +14278,7 @@ function renderCreateModal() {
         <label for="cr-character">${uiText('Character name','اسم الشخصية')} <small>${uiText('real canon character only - no OC','شخصية أصلية من عمل منشور فقط - بلا OC')}</small></label>
         <input id="cr-character" class="input" type="text" data-cdraft="character" value="${escapeAttr(d.character)}" placeholder="${escapeAttr(leadPlaceholder(d.world))}" maxlength="80" required autofocus>
         ${renderLeadSuggest(d)}
+        <div data-create-portrait-wrap>${renderCreatePortraitCard(d)}</div>
         ${renderCreateImageField(d)}
       </div>
       <div class="x-vs"><span></span><b>×</b><span></span></div>
@@ -14782,7 +14880,7 @@ function renderCharacterDossier(room) {
       <div class="member-info">
         <div class="eyebrow" style="margin-bottom:4px">${icon('user-round')} ${esc(m.role || 'Figure')}</div>
         <h3 class="ar-keep">${esc(m.name)}</h3>
-        ${store.settings.imageEnabled ? `<div class="pin-tools"><a href="${escapeAttr(pinSearch(pinIdentity(room,m.name).query))}" target="_blank" rel="noopener noreferrer">${isAr()?'بحث في بنترست':'Search Pinterest'}</a><button type="button" data-action="pin-change" data-key="${escapeAttr(pinIdentity(room,m.name).key)}">${isAr()?'تغيير الصورة':'Change portrait'}</button></div>` : ''}
+        ${store.settings.imageEnabled ? `<div class="pin-tools"><a href="${escapeAttr(pinSearch(pinIdentity(room,m.name).query))}" target="_blank" rel="noopener noreferrer">${isAr()?'بحث في بنترست':'Search Pinterest'}</a><button type="button" data-action="pin-change" data-key="${escapeAttr(pinIdentity(room,m.name).key)}">${isAr()?'تغيير الصورة':'Change portrait'}</button><input id="member-pic-input" class="img-file-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-img-input="portrait" data-name="${escapeAttr(m.name)}"><label class="img-attach-btn" for="member-pic-input">${icon('image')} ${esc(uiText('Upload photo', 'ارفع صورة'))}</label></div>` : ''}
         <div class="mi-role">${esc(m.description || 'No description yet.')}</div>
         <div class="mi-faction">${icon('landmark')} ${esc(m.faction || 'Unaffiliated')} · ${esc(m.emotion || 'guarded')}</div>
         <div class="mi-badges">
@@ -15015,7 +15113,7 @@ function createRoom(seed, lore) {
     ending: null,
     chronicle: (typeof emptyChronicle === 'function' ? emptyChronicle() : null),
     history: [], timeline: { nodes: [], currentId: null, rootId: null }, currentNodeId: null,
-    povCache: {}, stagedAction: null, images: {}, createdAt: now, updatedAt: now
+    povCache: {}, stagedAction: null, images: {}, portraits: {}, createdAt: now, updatedAt: now
   };
   if (room.lore && typeof room.lore === 'object') room.lore.startPoint = room.startPoint;
   return room;
@@ -15598,6 +15696,44 @@ function saveSettingsFromModal() {
   renderAll();
 }
 
+function equipBestSettings() {
+  if (typeof captureSettingsFromDom === 'function') captureSettingsFromDom();
+  const d = ui.settingsDraft || {};
+  const keep = { apiKey: d.apiKey, localUrl: d.localUrl, localModel: d.localModel, localKey: d.localKey, localConfigured: d.localConfigured, lang: d.lang };
+  const next = Object.assign({}, DEFAULT_SETTINGS, store.settings, keep, typeof BEST_SETTINGS === 'object' ? BEST_SETTINGS : {});
+  next.provider = normalizeProvider(next.provider);
+  next.apiKey = asText(next.apiKey).trim();
+  next.model = asText(next.model, DEFAULT_SETTINGS.model).trim() || DEFAULT_SETTINGS.model;
+  next.localUrl = asText(next.localUrl, DEFAULT_SETTINGS.localUrl).trim() || DEFAULT_SETTINGS.localUrl;
+  next.localModel = asText(next.localModel, 'local-model').trim() || 'local-model';
+  next.localKey = asText(next.localKey).trim();
+  next.imageEnabled = true;
+  next.imageModel = 'flux';
+  next.temperature = clamp(next.temperature, 0.2, 1.3);
+  next.chapterLength = normalizeChapterLength(next.chapterLength);
+  next.intensity = normalizeIntensity(next.intensity);
+  next.artPreset = normalizeArtPreset(next.artPreset);
+  next.maturity = normalizeMaturity(next.maturity);
+  next.typewriter = next.typewriter !== false;
+  next.typeSpeed = normalizeTypeSpeed(next.typeSpeed);
+  next.lang = normalizeLang(keep.lang || store.settings.lang || 'ar');
+  normalizeAudioFxSettings(next);
+  store.settings = next;
+  applyReader();
+  persistSettings();
+  try { audio.configure(next); if (next.soundEnabled) audio.unlock(); } catch (e) { /* audio optional */ }
+  try {
+    const ar = activeRoomFromRoute();
+    audio.setScene(ar ? roomMusicVibe(ar) : 'noir', ar && ar.current ? ar.current.mood || 'Tension' : 'Calm');
+  } catch (e) { /* audio optional */ }
+  try { if (typeof fx !== 'undefined' && fx.configure) fx.configure(next); } catch (e) { /* visual fx optional */ }
+  try { audio.playSfx('save'); } catch (e) { /* audio optional */ }
+  ui.settingsDraft = deepClone(store.settings);
+  ui.settingsShowKey = false;
+  renderModalKeepScroll();
+  showToast(uiText('Best settings equipped: richer long chapters, full visuals, cinematic FX, complete audio mix. Saved instantly.', 'فُعّلت أفضل الإعدادات: فصول أطول وأغنى، صور كاملة، مؤثرات سينمائية، ومزيج صوتي كامل. حُفظت فورًا.'), 'success');
+}
+
 function stageAction(room, action) {
   if (!room || !room.current) return;
   room.stagedAction = action;
@@ -15891,6 +16027,7 @@ function onDocClick(ev) {
       captureSettingsFromDom(); ui.settingsShowKey = !ui.settingsShowKey;
       renderModalKeepScroll(); break;
     }
+    case 'apply-best-settings': equipBestSettings(); break;
     case 'save-settings': saveSettingsFromModal(); break;
     case 'close-modal': closeModal(); break;
 
@@ -16136,6 +16273,28 @@ function onDocChange(ev) {
       audio.playSfx('select');
       showToast(uiText('Lead reference attached — the AI will match this look.', 'أُرفقت صورة البطل — سيطابق المحرّك هذه الهيئة.'), 'success');
       if (ui.modal && ui.modal.type === 'create') { renderModalKeepScroll(); refreshIcons(); }
+    }).catch(err => showToast((err && err.message) || 'Could not attach that image.', 'error'));
+    return;
+  }
+  if (t.dataset.imgInput === 'portrait') {
+    const file = t.files && t.files[0]; t.value = '';
+    if (!file) return;
+    const room = activeRoomFromRoute();
+    const name = String(t.dataset.name || '').trim();
+    if (!room || !name) return;
+    imgFileToPayload(file).then(p => {
+      const lead = (room.lore && room.lore.character) || {};
+      const isLead = !lead.name || normName(name) === normName(lead.name);
+      if (isLead) {
+        room.seed = room.seed && typeof room.seed === 'object' ? room.seed : {};
+        room.seed.characterImage = p.dataUrl;
+      } else {
+        pinSetPortrait(room, name, p.dataUrl);
+      }
+      saveRoom(room);
+      audio.playSfx('select');
+      showToast(uiText('Photo set for ' + name + '.', 'ضُبطت صورة ' + name + '.'), 'success');
+      renderAll(); refreshIcons();
     }).catch(err => showToast((err && err.message) || 'Could not attach that image.', 'error'));
     return;
   }
