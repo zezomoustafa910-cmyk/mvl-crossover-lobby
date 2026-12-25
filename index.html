@@ -5580,6 +5580,40 @@ function geminiHttpMessage(status, apiMsg, model) {
   return 'Gemini request failed (HTTP ' + status + ')' + (m ? ': ' + truncate(m, 180) : '.');
 }
 
+/* Free-tier resilience: accept one or several API keys (comma / semicolon / newline separated)
+   and rotate through models on HTTP 429 so a per-key or per-model quota never stops a chapter. */
+function geminiApiKeys() {
+  const raw = String((store.settings && store.settings.apiKey) || '');
+  const out = [];
+  raw.split(/[\s,;]+/).forEach(k => { const s = k.trim(); if (s && out.indexOf(s) < 0) out.push(s); });
+  return out;
+}
+const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.7-flash'];
+function geminiModelChain(primary) {
+  const out = [];
+  [primary, ...GEMINI_FALLBACK_MODELS].forEach(m => {
+    const v = String(m || '').trim().replace(/^models\//, '');
+    if (v && /^[A-Za-z0-9._-]+$/.test(v) && out.indexOf(v) < 0) out.push(v);
+  });
+  return out.length ? out : [DEFAULT_SETTINGS.model];
+}
+function geminiRetryDelayMs(msg, detailsJson) {
+  const texts = [String(msg || ''), String(detailsJson || '')];
+  for (const t of texts) {
+    let m = /"?retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s/i.exec(t);
+    if (m) return Math.round(Number(m[1]) * 1000);
+    m = /retry\s+(?:in|after)\s+(\d+(?:\.\d+)?)\s*(?:s|sec|seconds?)\b/i.exec(t);
+    if (m) return Math.round(Number(m[1]) * 1000);
+  }
+  return 0;
+}
+function geminiBodyFor(model, baseBody) {
+  const b = JSON.parse(JSON.stringify(baseBody));
+  if (/^gemini-2\.5-flash/.test(model)) b.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  else delete b.generationConfig.thinkingConfig;
+  return b;
+}
+
 async function geminiFetchOnce(url, key, body, model) {
   let res;
   try {
@@ -5593,10 +5627,21 @@ async function geminiFetchOnce(url, key, body, model) {
     throw new AIError('Could not reach Gemini. Check your internet connection (or ad-blocker) and try again.', 'NETWORK');
   }
   if (!res.ok) {
-    let msg = '';
-    try { const j = await res.json(); msg = j && j.error && j.error.message || ''; } catch (e) { try { msg = await res.text(); } catch (e2) { /* ignore */ } }
+    let msg = '', details = '', headerDelay = 0;
+    try {
+      const ra = res.headers && typeof res.headers.get === 'function' ? res.headers.get('retry-after') : '';
+      if (ra) {
+        if (/^\d+(?:\.\d+)?$/.test(String(ra).trim())) headerDelay = Math.round(Number(ra) * 1000);
+        else { const dt = Date.parse(ra); if (Number.isFinite(dt)) headerDelay = Math.max(0, dt - Date.now()); }
+      }
+    } catch (e) { /* headers optional */ }
+    try {
+      const j = await res.json(); msg = j && j.error && j.error.message || '';
+      if (j && j.error && j.error.details) details = JSON.stringify(j.error.details);
+    } catch (e) { try { msg = await res.text(); } catch (e2) { /* ignore */ } }
     const err = new AIError(geminiHttpMessage(res.status, msg, model), 'HTTP_' + res.status);
-    err.httpStatus = res.status; err.apiMessage = msg;
+    err.httpStatus = res.status; err.apiMessage = msg; err.model = model;
+    err.retryAfterMs = headerDelay || geminiRetryDelayMs(msg, details);
     throw err;
   }
   let data;
@@ -5622,66 +5667,101 @@ function geminiSourcesFromData(data) {
 }
 
 async function callGemini(req) {
-  const key = String(store.settings.apiKey || '').trim();
-  if (!key) throw new AIError('No Gemini API key is set. Open Settings to paste your free key, switch to your Local LLM, or choose the Demo Engine.', 'NO_KEY');
+  const keys = geminiApiKeys();
+  if (!keys.length) throw new AIError('No Gemini API key is set. Open Settings to paste your free key, switch to your Local LLM, or choose the Demo Engine.', 'NO_KEY');
   const model = String(store.settings.model || DEFAULT_SETTINGS.model).trim().replace(/^models\//, '');
   if (!/^[A-Za-z0-9._-]+$/.test(model)) throw new AIError('The Gemini model name contains invalid characters. Use "' + DEFAULT_SETTINGS.model + '" in Settings.', 'MODEL');
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-  // Generation tuning: temperature pinned to 0.85, Google Search grounding on so
+  const models = geminiModelChain(model);
+  const urlFor = m => 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent';
+  // Generation tuning: 0.9 temperature, Google Search grounding on so
   // obscure or newly published characters/worlds resolve from the live web.
   // 1e: attached reference images ride as inlineData parts right after the prompt text.
   const userParts = [{ text: req.user }];
   asArray(req.images).forEach(u => { const part = (typeof imgGeminiPart === 'function') ? imgGeminiPart(u) : null; if (part) userParts.push(part); });
-  const body = {
+  const baseBody = {
     systemInstruction: { parts: [{ text: req.system }] },
     contents: [{ role: 'user', parts: userParts }],
     tools: [{ google_search: {} }],
     generationConfig: {
-      temperature: 0.85,
+      temperature: clamp(Number(store.settings.temperature) || 0.9, 0.2, 1.3),
       topP: 0.95,
       maxOutputTokens: 8192,
       responseMimeType: 'application/json',
       responseSchema: req.schema
     }
   };
-  if (/^gemini-2\.5-flash/.test(model)) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-  // Free-tier capacity blips (HTTP 500/502/503/504) and dropped sockets are routine on
-  // shared Gemini flash pools; ride them out with backoff before surfacing an error.
-  const retryDelays = [0, 1000, 2500, 5000, 8000];
-  let out = null, lastErr = null;
-  for (let attempt = 0; attempt < retryDelays.length && !out; attempt++) {
-    if (retryDelays[attempt]) await sleep(retryDelays[attempt]);
-    try {
-      out = await geminiFetchOnce(url, key, body, model);
-    } catch (err) {
-      lastErr = err;
-      const hs = err && err.httpStatus;
-      const msg = String((err && err.apiMessage) || '');
-      const transient = hs === 500 || hs === 502 || hs === 503 || hs === 504 || (err && err.code === 'NETWORK');
-      // Progressive capability fallback on HTTP 400: drop fields the endpoint rejects,
-      // keeping schema and tools whenever possible.
-      if (hs === 400) {
-        let retried = null;
-        if (body.generationConfig.thinkingConfig && /thinking|thought/i.test(msg)) {
-          delete body.generationConfig.thinkingConfig;
-          retried = 'thinking';
-        } else if (body.tools && /google_?search|tools?|grounding|function/i.test(msg)) {
-          delete body.tools;
-          retried = 'tools';
-        } else if (body.generationConfig.responseSchema && /responseschema|schema/i.test(msg)) {
-          delete body.generationConfig.responseSchema;
-          retried = 'schema';
+  // Free-tier resilience: on HTTP 429 rotate every key/model pair before waiting, honour the
+  // server's retryDelay / Retry-After when present, then retry bounded rounds. 5xx and dropped
+  // sockets get exponential backoff on top. The friendly 429 text only surfaces if every pair
+  // and every retry round is still throttled (Auto then falls through to Local/Demo).
+  const isTransient = (hs, err) => hs === 500 || hs === 502 || hs === 503 || hs === 504 || (err && err.code === 'NETWORK');
+  const transientDelays = [1000, 2500, 5000, 8000];
+  const max429Rounds = 3;
+  let out = null, lastErr = null, round429 = 0, transientRound = 0, waited429 = 0;
+  while (!out) {
+    const pairs = keys.length * models.length;
+    for (let pi = 0; pi < pairs && !out; pi++) {
+      const key = keys[pi % keys.length];
+      const m = models[Math.floor(pi / keys.length) % models.length];
+      const url = urlFor(m);
+      const localBody = geminiBodyFor(m, baseBody);
+      try {
+        out = await geminiFetchOnce(url, key, localBody, m);
+        break;
+      } catch (err) {
+        lastErr = err;
+        const hs = err && err.httpStatus;
+        const msg = String((err && err.apiMessage) || '');
+        // Progressive capability fallback on HTTP 400: drop fields the endpoint rejects,
+        // keeping schema and tools whenever possible.
+        if (hs === 400) {
+          let retried = null;
+          if (localBody.generationConfig.thinkingConfig && /thinking|thought/i.test(msg)) {
+            delete localBody.generationConfig.thinkingConfig;
+            retried = 'thinking';
+          } else if (localBody.tools && /google_?search|tools?|grounding|function/i.test(msg)) {
+            delete localBody.tools;
+            retried = 'tools';
+          } else if (localBody.generationConfig.responseSchema && /responseschema|schema/i.test(msg)) {
+            delete localBody.generationConfig.responseSchema;
+            retried = 'schema';
+          }
+          if (retried) {
+            try {
+              out = await geminiFetchOnce(url, key, localBody, m);
+              break;
+            } catch (err2) {
+              lastErr = err2;
+              const h2 = err2 && err2.httpStatus;
+              if (h2 === 429 || isTransient(h2, err2)) continue;
+              throw err2;
+            }
+          }
+          throw err;
         }
-        if (retried) {
-          try { out = await geminiFetchOnce(url, key, body, model); }
-          catch (err2) { lastErr = err2; if (!(err2 && (err2.httpStatus === 500 || err2.httpStatus === 502 || err2.httpStatus === 503 || err2.httpStatus === 504))) throw err2; }
-          continue;
-        }
+        // 429 quota or transient capacity: try the next key/model pair immediately.
+        if (hs === 429 || isTransient(hs, err)) continue;
+        throw err;
       }
-      if (!transient) throw err;
     }
+    if (out) break;
+    const hs = lastErr && lastErr.httpStatus;
+    if (hs === 429) {
+      round429++;
+      if (round429 >= max429Rounds) throw lastErr;
+      const meta = Number(lastErr.retryAfterMs) || 0;
+      const waitMs = meta > 0 ? clamp(meta, 1000, 60000) : ([900, 2000][round429 - 1] || 2000);
+      if (waited429 + waitMs > 75000) throw lastErr;
+      waited429 += waitMs;
+      await sleep(waitMs);
+      continue;
+    }
+    if (isTransient(hs, lastErr) && transientRound < transientDelays.length) {
+      await sleep(transientDelays[transientRound++]);
+      continue;
+    }
+    throw lastErr || new AIError('Gemini did not return a response. Retry the request.', 'EMPTY');
   }
-  if (!out) throw lastErr || new AIError('Gemini did not return a response. Retry the request.', 'EMPTY');
   try {
     const parsed = parseJsonLoose(out.text);
     if (out.sources && out.sources.length) {
@@ -14001,19 +14081,19 @@ function renderSettingsModal() {
     activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM once you have pointed at it in Settings, then the offline Demo Engine. If one is unreachable it falls through automatically. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.</div>
       <div class="field"><label for="sd-apiKey">Google Gemini API key <small>optional for Auto</small></label>
         <div class="input-wrap">
-          <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false">
+          <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key (extra keys: comma-separated)" autocomplete="off" spellcheck="false">
           <button type="button" class="input-eye" data-action="toggle-key-visibility" aria-label="${showKey ? 'Hide key' : 'Show key'}">${icon(showKey ? 'eye-off' : 'eye')}</button>
         </div>
-        <div class="form-note">Add a key and Auto uses Gemini first; clear it and Auto still reaches your local server or the Demo Engine. Conversation, memory and saves stay identical whichever backend writes.</div>
+        <div class="form-note">Add a key and Auto uses Gemini first; clear it and Auto still reaches your local server or the Demo Engine. Optional: paste several free keys separated by commas — on HTTP 429 the engine rotates keys and free models, honours Retry-After, then retries with backoff before Auto falls through to Local/Demo. Conversation, memory and saves stay identical whichever backend writes.</div>
       </div>`;
   } else if (p === 'gemini') {
     activeFields = `<div class="field">
         <label for="sd-apiKey">Google Gemini API key <small>free key at aistudio.google.com/apikey</small></label>
         <div class="input-wrap">
-          <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false">
+          <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="${isAr() ? 'الصق مفتاح جيميني (مفاتيح إضافية بفاصلة)' : 'Paste your Gemini API key (extra keys: comma-separated)'}" autocomplete="off" spellcheck="false">
           <button type="button" class="input-eye" data-action="toggle-key-visibility" aria-label="${showKey ? 'Hide key' : 'Show key'}">${icon(showKey ? 'eye-off' : 'eye')}</button>
         </div>
-        <div class="form-note">${isAr() ? 'يُحفظ المفتاح في هذا المتصفح ويُرسل مباشرة إلى خدمة جيميني.' : 'Your saved key stays in this browser and is sent directly to Gemini.'}</div>
+        <div class="form-note">${isAr() ? 'يُحفظ المفتاح في هذا المتصفح ويُرسل مباشرة إلى خدمة جيميني. يمكنك لصق عدة مفاتيح مفصولة بفواصل — عند حد المعدل (HTTP 429) يبدّل المحرك المفاتيح والنماذج المجانية، يحترم Retry-After، ثم يعيد المحاولة تدريجيًا قبل الانتقال إلى المحلي أو التجريبي.' : 'Your saved key stays in this browser and is sent directly to Gemini. Optional: paste several free keys separated by commas — on HTTP 429 the engine rotates keys and free models, honours Retry-After, then retries with backoff before Auto falls through to Local/Demo.'}</div>
       </div>
       <div class="field">
         <label for="sd-model">Gemini model <small>default: ${esc(DEFAULT_SETTINGS.model)}</small></label>
