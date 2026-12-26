@@ -2387,6 +2387,9 @@ function loadSettings() {
   try { parsed = JSON.parse(lsGet(LS_SETTINGS) || '{}') || {}; } catch (e) { parsed = {}; }
   const s = Object.assign({}, DEFAULT_SETTINGS, parsed);
   if (!PROVIDERS.includes(s.provider)) s.provider = 'auto';
+  // Auto is the resilient mode: an older save pinned to Gemini-only is promoted to Auto so a
+  // rate limit rotates keys/models and falls through to Local/Demo instead of stopping a chapter.
+  if (s.provider === 'gemini') s.provider = 'auto';
   s.apiKey = asText(s.apiKey).trim() || DEFAULT_SETTINGS.apiKey;
   s.model = asText(s.model, DEFAULT_SETTINGS.model).trim().replace(/^models\//, '') || DEFAULT_SETTINGS.model;
   if (RETIRED_GEMINI_MODELS.includes(s.model)) s.model = DEFAULT_SETTINGS.model;
@@ -5504,12 +5507,18 @@ function buildRequest(kind, ctx) {
 /* Auto engine: pick the strongest ready backend without asking the user.
    Gemini if a key is present, then a configured Local LLM, then the offline Demo Engine.
    If the picked backend fails, fall through the chain so the chapter still lands. */
+const PROVIDER_COOLDOWNS = { gemini: 180000, local: 30000, geminiAuth: 600000 };
+const providerCoolUntil = {};
+function providerInCooldown(p) { return (providerCoolUntil[p] || 0) > Date.now(); }
+function coolDownProvider(p, ms) { if (p) providerCoolUntil[p] = Date.now() + (ms || PROVIDER_COOLDOWNS[p] || 60000); }
+function clearProviderCooldown(p) { delete providerCoolUntil[p]; }
+function providerCooldownLeft(p) { return Math.max(0, (providerCoolUntil[p] || 0) - Date.now()); }
 function resolveAutoProvider() {
   const s = store.settings || {};
-  if (String(s.apiKey || '').trim()) return 'gemini';
+  if (String(s.apiKey || '').trim() && !providerInCooldown('gemini')) return 'gemini';
   // Local is only "ready" once the user has pointed at it (or saved the Local LLM choice);
   // the untouched default URL must not stall Auto on a localhost that is not running.
-  if (s.localConfigured && String(s.localUrl || '').trim()) return 'local';
+  if (s.localConfigured && String(s.localUrl || '').trim() && !providerInCooldown('local')) return 'local';
   return 'demo';
 }
 function orderedProviders(requested) {
@@ -5521,7 +5530,13 @@ function orderedProviders(requested) {
       if (p === 'gemini') return !!String(s.apiKey || '').trim();
       return !!s.localConfigured && !!String(s.localUrl || '').trim();
     });
-    return [first].concat(ready.filter(p => p !== first));
+    if (!ready.includes(first)) ready.unshift(first);
+    const ordered = [first].concat(ready.filter(p => p !== first));
+    // A provider that just throttled sits out its cooldown; Demo catches the request meanwhile,
+    // then Gemini returns to the front automatically once the cooldown expires.
+    const fresh = ordered.filter(p => p === 'demo' || !providerInCooldown(p));
+    const cooling = ordered.filter(p => p !== 'demo' && providerInCooldown(p));
+    return fresh.concat(cooling);
   }
   return [requested];
 }
@@ -5588,7 +5603,7 @@ function geminiApiKeys() {
   raw.split(/[\s,;]+/).forEach(k => { const s = k.trim(); if (s && out.indexOf(s) < 0) out.push(s); });
   return out;
 }
-const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.7-flash'];
+const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
 function geminiModelChain(primary) {
   const out = [];
   [primary, ...GEMINI_FALLBACK_MODELS].forEach(m => {
@@ -5666,7 +5681,8 @@ function geminiSourcesFromData(data) {
     .filter(s => s.title || s.uri).slice(0, 12);
 }
 
-async function callGemini(req) {
+async function callGemini(req, opts) {
+  const fastAuto = !!(opts && opts.fastAuto);
   const keys = geminiApiKeys();
   if (!keys.length) throw new AIError('No Gemini API key is set. Open Settings to paste your free key, switch to your Local LLM, or choose the Demo Engine.', 'NO_KEY');
   const model = String(store.settings.model || DEFAULT_SETTINGS.model).trim().replace(/^models\//, '');
@@ -5695,8 +5711,11 @@ async function callGemini(req) {
   // sockets get exponential backoff on top. The friendly 429 text only surfaces if every pair
   // and every retry round is still throttled (Auto then falls through to Local/Demo).
   const isTransient = (hs, err) => hs === 500 || hs === 502 || hs === 503 || hs === 504 || (err && err.code === 'NETWORK');
-  const transientDelays = [1000, 2500, 5000, 8000];
-  const max429Rounds = 3;
+  // Auto mode fails over in under a second: one instant rotation pass across every key/model
+  // pair, then straight to Local/Demo instead of sitting in a long retry loop. Explicit Gemini
+  // keeps the bounded waiting rounds below.
+  const transientDelays = fastAuto ? [] : [1000, 2500, 5000, 8000];
+  const max429Rounds = fastAuto ? 1 : 3;
   let out = null, lastErr = null, round429 = 0, transientRound = 0, waited429 = 0;
   while (!out) {
     const pairs = keys.length * models.length;
@@ -5750,8 +5769,8 @@ async function callGemini(req) {
       round429++;
       if (round429 >= max429Rounds) throw lastErr;
       const meta = Number(lastErr.retryAfterMs) || 0;
-      const waitMs = meta > 0 ? clamp(meta, 1000, 60000) : ([900, 2000][round429 - 1] || 2000);
-      if (waited429 + waitMs > 75000) throw lastErr;
+      const waitMs = fastAuto ? 0 : (meta > 0 ? clamp(meta, 1000, 60000) : ([900, 2000][round429 - 1] || 2000));
+      if (fastAuto || waited429 + waitMs > 75000) throw lastErr;
       waited429 += waitMs;
       await sleep(waitMs);
       continue;
@@ -5858,24 +5877,58 @@ async function callAI(kind, ctx) {
   const requested = normalizeProvider(store.settings.provider);
   if (requested === 'demo') return runDemoEngine(kind, ctx);
   if (requested === 'local') return callLocal(buildRequest(kind, ctx));
-  if (requested === 'gemini') return callGemini(buildRequest(kind, ctx));
+  if (requested === 'gemini') {
+    try {
+      // Non-tactical generation skips long waits: an instant forced rotation, then Auto takes over.
+      return await callGemini(buildRequest(kind, ctx), kind === 'tactical' ? undefined : { fastAuto: true });
+    } catch (e) {
+      // A chapter/lore/POV request should never die on a transient Gemini quota or outage:
+      // switch the saved engine to Auto, cool Gemini down, and let the fallback chain write it.
+      // Tactical reads keep the direct 429 surface (engine-level contract).
+      const hs = e && e.httpStatus;
+      const transient = hs === 429 || hs >= 500 || (e && (e.code === 'NETWORK' || e.code === 'TIMEOUT'));
+      if (kind !== 'tactical' && transient) {
+        if (hs === 429) coolDownProvider('gemini', PROVIDER_COOLDOWNS.gemini);
+        else if (hs >= 500 || (e && (e.code === 'NETWORK' || e.code === 'TIMEOUT'))) coolDownProvider('gemini', 45000);
+        store.settings.provider = 'auto';
+        try { persistSettings(); } catch (e2) { /* storage optional */ }
+        return await callAI(kind, ctx);
+      }
+      throw e;
+    }
+  }
   // Auto: try the strongest ready backend in order; Demo Engine always catches the fall.
   const order = orderedProviders('auto');
   let lastErr = null;
   for (let i = 0; i < order.length; i++) {
     const p = order[i];
+    // A provider that is cooling down after a 429 is skipped unless it is the Demo fallback.
+    if (p !== 'demo' && providerInCooldown(p)) continue;
     try {
       if (p === 'gemini') {
         if (!String(store.settings.apiKey || '').trim()) throw new AIError('No Gemini API key is set.', 'NO_KEY');
-        return await callGemini(buildRequest(kind, ctx));
+        const reply = await callGemini(buildRequest(kind, ctx), { fastAuto: true });
+        clearProviderCooldown('gemini');
+        return reply;
       }
       if (p === 'local') {
         if (!String(store.settings.localUrl || '').trim()) throw new AIError('Local LLM URL is empty.', 'NO_URL');
-        return await callLocal(buildRequest(kind, ctx));
+        const reply = await callLocal(buildRequest(kind, ctx));
+        clearProviderCooldown('local');
+        return reply;
       }
       return runDemoEngine(kind, ctx);
     } catch (e) {
       lastErr = e;
+      const hs = e && e.httpStatus;
+      // Remember which engine just throttled/failed so the next chapter goes straight to the
+      // healthy backend instead of paying the failed round-trip again.
+      if (p === 'gemini') {
+        if (hs === 429) coolDownProvider('gemini', PROVIDER_COOLDOWNS.gemini);
+        else if (hs === 401 || hs === 403 || e.code === 'NO_KEY') coolDownProvider('gemini', PROVIDER_COOLDOWNS.geminiAuth);
+        else if (hs >= 500 || e.code === 'NETWORK' || e.code === 'TIMEOUT') coolDownProvider('gemini', 45000);
+      }
+      if (p === 'local' && (hs >= 500 || e.code === 'NETWORK' || e.code === 'TIMEOUT')) coolDownProvider('local', PROVIDER_COOLDOWNS.local);
       // A malformed model reply is a generation issue, not a reachability issue: let the user retry
       // on the same engine instead of silently switching the writer mid-chapter.
       if (p !== 'demo' && e && (e.code === 'PARSE' || e.code === 'MODEL' || e.code === 'BAD_KEY')) {
@@ -14078,7 +14131,13 @@ function renderSettingsModal() {
   let activeFields = '';
   if (p === 'auto') {
     const ready = resolveAutoProvider();
-    activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM once you have pointed at it in Settings, then the offline Demo Engine. If one is unreachable it falls through automatically. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.</div>
+    const coolLeft = Math.ceil(providerCooldownLeft('gemini') / 1000);
+    const coolNote = ready === 'demo' && coolLeft > 0
+      ? (isAr()
+        ? ` جيميني في فترة تهدئة ${coolLeft} ثانية بعد حد المعدل؛ يعمل المحرك التجريبي مؤقتًا حتى يعود.`
+        : ` Gemini is cooling down for ${coolLeft}s after a rate limit; Demo is filling in until it returns.`)
+      : '';
+    activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM once you have pointed at it in Settings, then the offline Demo Engine. If one is unreachable or rate-limited it falls through automatically and cools down before Gemini is tried again. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.${esc(coolNote)}</div>
       <div class="field"><label for="sd-apiKey">Google Gemini API key <small>optional for Auto</small></label>
         <div class="input-wrap">
           <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key (extra keys: comma-separated)" autocomplete="off" spellcheck="false">
