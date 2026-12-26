@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="mvl-build" content="reader-20261221-v2">
+<meta name="mvl-build" content="studio-20261226-v3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07090f">
@@ -1464,6 +1464,56 @@ html[dir="rtl"] .lead-fit-card .lf-grid>div{flex-direction:row}
 .create-portrait .pin-frame .art-fallback b{font-size:16px}
 .pin-tools .img-attach-btn{padding:3px 8px;font-size:11.5px;border-radius:8px}
 .pin-tools .img-file-hidden{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;font-size:16px!important}
+/* AI Studio */
+.studio-bar,.studio-title,.studio-filters,.studio-pick,.run-row,.catalog-row,.studio-link,.director-panel summary{display:flex;align-items:center;gap:10px}
+.studio-bar{width:min(100%,540px);text-align:start;margin:18px 0 0;padding:12px 14px;border:1px solid #3c4557;border-radius:14px;background:linear-gradient(105deg,#1c2639,#101521);color:#eef2fa;cursor:pointer;transition:border-color .2s}
+.studio-bar:hover{border-color:#e7ab54}
+.studio-mark{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:11px;background:#ffbd4916;color:#ffbe58}
+.studio-bar>span:nth-child(2){display:grid;min-width:0;gap:3px}
+.studio-bar small,.studio-title small,.catalog small{font:11px var(--font-mono);color:#a9b8cb}
+.studio-bar bdi,.run-row bdi{font-size:14px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.studio-link{margin-inline-start:auto;font-size:13px;flex:none;color:#ffd38d;gap:4px}
+.studio-link svg,.director-panel svg{width:16px;height:16px}
+html[dir=rtl] .studio-link svg{transform:rotate(180deg)}
+.studio{margin-block:16px;padding:14px;border-radius:14px;border:1px solid #37515e;background:linear-gradient(150deg,#11242f,#101623 45%)}
+.studio-title{margin-bottom:12px;font-size:17px;color:#f3f7fc}
+.studio-title svg{color:#54dfcc;width:20px}
+.studio-title small{margin-inline-start:auto}
+.studio-filters,.studio-pick{margin:12px 0;flex-wrap:wrap}
+.studio-filters input{flex:1 1 180px;min-width:0}
+.studio-filters select,.studio-pick select{width:auto;max-width:100%;flex:1 1 125px}
+.studio-filters button{min-height:40px}
+.studio-pick label,.task-cell,.studio-style label,.director-panel p{font-size:13px;color:#c1cddd}
+.studio-style{margin-top:14px}.studio-style select,.task-cell input{margin-top:6px}
+.catalog{max-height:232px;overflow:auto;overscroll-behavior:contain;border-radius:10px;padding:8px;background:#080e19;margin-top:9px;scrollbar-width:thin}
+.catalog>small{display:block;padding:3px 8px 7px}
+.catalog-row{padding:10px 9px;width:100%;min-height:44px;text-align:start;color:#dde5f0;font-size:13px;border:1px solid transparent;border-radius:7px;background:none;cursor:pointer}
+.catalog-row span,#studio-status{overflow-wrap:anywhere}
+.catalog-row small{margin-inline-start:auto;text-align:end;flex-shrink:0;max-width:44%}
+.catalog-row:hover,.catalog-row:focus-visible{background:#1a273e}
+.catalog-row[aria-pressed=true]{background:#123333;border-color:#2e8078;color:#83f7e0}
+.task-details,.director-panel{margin-block:12px;border:1px solid #ffffff19;border-radius:10px;padding:10px 12px;background:#101824}
+.task-details summary,.director-panel summary{cursor:pointer;font-size:14px;color:#f5c374;font-weight:600}
+.task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.run-row{justify-content:space-between;padding-block:8px;font-size:12px;color:#ced9eb}
+.run-row span{flex:none}
+.director-panel textarea{height:auto;min-height:86px;resize:vertical;margin-block:10px}
+.director-panel p{margin:8px 0 0}
+.settings-body .provider-grid{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+.settings-body .provider-card.active{background:linear-gradient(120deg,#352711,#1d2027)}
+@media(max-width:580px){
+.studio{padding:10px}.task-grid{grid-template-columns:1fr}
+.studio-filters input{flex-basis:100%}.catalog-row{display:grid;gap:3px;grid-template-columns:minmax(0,1fr)}
+.catalog-row small{max-width:none;text-align:start;margin:0}
+.studio-link{font-size:11px}.studio-bar{padding:10px;gap:7px}
+.studio-bar bdi{font-size:12px}.studio-mark{width:31px;height:33px}
+.settings-body .provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings-body .provider-card{min-width:0;padding:10px;overflow-wrap:anywhere}
+.settings-body .provider-card>div{min-width:0}
+}
+@media(max-width:760px){.settings-body .studio-style select,.studio input,.studio select,.director-panel textarea{font-size:16px!important}}
+.writer-name{overflow-wrap:anywhere;max-width:100%;color:#8fdbcd}
+
 </style>
 </head>
 <body>
@@ -2026,6 +2076,7 @@ const MOODS = ['Calm', 'Investigation', 'Tension', 'Combat', 'Climax'];
 const INTENTS = ['Aggressive', 'Calculated', 'Diplomatic', 'Stealth', 'Investigation', 'Deceptive', 'Tactical', 'Environmental'];
 const RISKS = ['Low', 'Medium', 'High', 'Extreme'];
 const DEFAULT_SETTINGS = {
+  routerKey:'', routerModel:'openrouter/free', writingMode:'source',
   provider: 'auto',
   apiKey: '',
   model: 'gemini-3.5-flash-lite',
@@ -2088,7 +2139,8 @@ const TYPE_SPEEDS = {
 };
 function normalizeTypeSpeed(v) { return TYPE_SPEEDS[v] ? v : 'normal'; }
 const PROVIDERS = ['auto', 'gemini', 'local', 'demo'];
-function normalizeProvider(v) { return PROVIDERS.includes(v) ? v : 'auto'; }
+const STUDIO_PROVIDERS=[...PROVIDERS,'router'];
+function normalizeProvider(v) { return STUDIO_PROVIDERS.includes(v) ? v : 'auto'; }
 // Showrunner's Cut — narrative directives applied to every chapter prompt.
 const CHAPTER_LENGTHS = {
   short: { label: 'Short', words: '220-300', paras: '3-4', hint: 'Quick hits — a scene, a turn, a choice.' },
@@ -2386,13 +2438,13 @@ function loadSettings() {
   let parsed = {};
   try { parsed = JSON.parse(lsGet(LS_SETTINGS) || '{}') || {}; } catch (e) { parsed = {}; }
   const s = Object.assign({}, DEFAULT_SETTINGS, parsed);
-  if (!PROVIDERS.includes(s.provider)) s.provider = 'auto';
+  if (!STUDIO_PROVIDERS.includes(s.provider)) s.provider = 'auto';
   // Auto is the resilient mode: an older save pinned to Gemini-only is promoted to Auto so a
   // rate limit rotates keys/models and falls through to Local/Demo instead of stopping a chapter.
   if (s.provider === 'gemini') s.provider = 'auto';
   s.apiKey = asText(s.apiKey).trim() || DEFAULT_SETTINGS.apiKey;
   s.model = asText(s.model, DEFAULT_SETTINGS.model).trim().replace(/^models\//, '') || DEFAULT_SETTINGS.model;
-  if (RETIRED_GEMINI_MODELS.includes(s.model)) s.model = DEFAULT_SETTINGS.model;
+  if (RETIRED_GEMINI_MODELS.includes(s.model) && !s.explicitModel) s.model = DEFAULT_SETTINGS.model;
   s.localUrl = asText(s.localUrl, DEFAULT_SETTINGS.localUrl) || DEFAULT_SETTINGS.localUrl;
   s.localModel = asText(s.localModel, 'local-model') || 'local-model';
   s.localKey = asText(s.localKey);
@@ -5502,7 +5554,7 @@ function buildRequest(kind, ctx) {
   else if (kind === 'pov') req = buildPovRequest(ctx);
   else throw new AIError('Unknown generation request.');
   req.system = String(req.system || '') + '\n' + ENGINE_PARITY;
-  return req;
+  return studioDirection(req,kind,ctx);
 }
 /* Auto engine: pick the strongest ready backend without asking the user.
    Gemini if a key is present, then a configured Local LLM, then the offline Demo Engine.
@@ -5681,11 +5733,17 @@ function geminiSourcesFromData(data) {
     .filter(s => s.title || s.uri).slice(0, 12);
 }
 
-async function callGemini(req, opts) {
+async function callGemini(req,opts){
+  const start=Date.now();
+  try{return await executeGemini(req,opts)}
+  catch(e){studioLog(req.kind,'gemini',studioModel('gemini',req.kind),start,false);throw e}
+}
+async function executeGemini(req, opts) {
+  const studioStart=Date.now();
   const fastAuto = !!(opts && opts.fastAuto);
   const keys = geminiApiKeys();
   if (!keys.length) throw new AIError('No Gemini API key is set. Open Settings to paste your free key, switch to your Local LLM, or choose the Demo Engine.', 'NO_KEY');
-  const model = String(store.settings.model || DEFAULT_SETTINGS.model).trim().replace(/^models\//, '');
+  const model = String(studioModel('gemini',req.kind)||DEFAULT_SETTINGS.model).trim().replace(/^models\//, '');
   if (!/^[A-Za-z0-9._-]+$/.test(model)) throw new AIError('The Gemini model name contains invalid characters. Use "' + DEFAULT_SETTINGS.model + '" in Settings.', 'MODEL');
   const models = geminiModelChain(model);
   const urlFor = m => 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent';
@@ -5725,7 +5783,7 @@ async function callGemini(req, opts) {
       const url = urlFor(m);
       const localBody = geminiBodyFor(m, baseBody);
       try {
-        out = await geminiFetchOnce(url, key, localBody, m);
+        out = await geminiFetchOnce(url, key, localBody, m); req.usedModel=m;
         break;
       } catch (err) {
         lastErr = err;
@@ -5747,7 +5805,7 @@ async function callGemini(req, opts) {
           }
           if (retried) {
             try {
-              out = await geminiFetchOnce(url, key, localBody, m);
+              out = await geminiFetchOnce(url, key, localBody, m); req.usedModel=m;
               break;
             } catch (err2) {
               lastErr = err2;
@@ -5783,6 +5841,7 @@ async function callGemini(req, opts) {
   }
   try {
     const parsed = parseJsonLoose(out.text);
+    studioLog(req.kind,'gemini',req.usedModel||model,studioStart);
     if (out.sources && out.sources.length) {
       try { lastGeminiSources = out.sources; } catch (e) { /* diagnostics only */ }
     }
@@ -5812,13 +5871,13 @@ function localErrorText(status, text) {
   if (status >= 500) return 'Local LLM crashed or ran out of memory (HTTP ' + status + '). Check LM Studio and retry.';
   return 'Local LLM request failed (HTTP ' + status + ')' + (t ? ': ' + t : '.');
 }
-async function localFetch(messages, withFormat) {
+async function localFetch(messages, withFormat, chosenModel) {
   const url = resolveLocalEndpoint(store.settings.localUrl);
   const headers = { 'Content-Type': 'application/json' };
   const lk = String(store.settings.localKey || '').trim();
   if (lk) headers.Authorization = 'Bearer ' + lk;
   const body = {
-    model: String(store.settings.localModel || 'local-model').trim() || 'local-model',
+    model: String(chosenModel || store.settings.localModel || 'local-model').trim() || 'local-model',
     messages: messages,
     temperature: clamp(store.settings.temperature, 0.2, 1.3),
     max_tokens: 4096,
@@ -5835,6 +5894,11 @@ async function localFetch(messages, withFormat) {
   return res;
 }
 async function callLocal(req) {
+  const model=studioModel('local',req.kind),start=Date.now();
+  try{const value=await executeLocal(req,model); studioLog(req.kind,'local',model,start);return value}
+  catch(e){studioLog(req.kind,'local',model,start,false);throw e}
+}
+async function executeLocal(req,model) {
   const fullSystem = req.system + '\n\nReturn ONLY a single JSON object (no markdown fences) that validates against this JSON Schema:\n' + JSON.stringify(req.schema);
   // 1e: vision-capable local models get the reference images as OpenAI-style image_url parts.
   const localAtt = asArray(req.images).filter(u => typeof imgValidDataUrl !== 'function' || imgValidDataUrl(u));
@@ -5842,10 +5906,10 @@ async function callLocal(req) {
     ? [{ type: 'text', text: req.user }].concat(localAtt.map(u => (typeof imgOpenAiPart === 'function') ? imgOpenAiPart(u) : { type: 'image_url', image_url: { url: u } }))
     : req.user;
   const messages = [{ role: 'system', content: fullSystem }, { role: 'user', content: localUser }];
-  let res = await localFetch(messages, true);
+  let res = await localFetch(messages, true,model);
   if (!res.ok && res.status === 400) {
     const t = await res.text().catch(() => '');
-    if (/response_format|json_object/i.test(t)) res = await localFetch(messages, false);
+    if (/response_format|json_object/i.test(t)) res = await localFetch(messages, false,model);
     else throw new AIError(localErrorText(res.status, t), 'HTTP_' + res.status);
   }
   if (!res.ok) { const t = await res.text().catch(() => ''); throw new AIError(localErrorText(res.status, t), 'HTTP_' + res.status); }
@@ -5860,7 +5924,7 @@ async function callLocal(req) {
   catch (e) {
     // One repair attempt: ask the model to resend only valid JSON.
     const repair = messages.concat([{ role: 'assistant', content: truncate(content, 2500) }, { role: 'user', content: 'That reply was not valid JSON. Resend ONLY the corrected raw JSON object matching the schema. No prose, no markdown.' }]);
-    const res2 = await localFetch(repair, false);
+    const res2 = await localFetch(repair, false,model);
     if (!res2.ok) { const t = await res2.text().catch(() => ''); throw new AIError(localErrorText(res2.status, t), 'HTTP_' + res2.status); }
     const j2 = await res2.json().catch(() => null);
     const c2 = j2 && j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content;
@@ -5871,10 +5935,12 @@ async function callLocal(req) {
 
 /* ── Unified dispatcher (demo implementation lives in part 04) ── */
 function runDemoEngine(kind, ctx) {
+  studioLog(kind,'demo',uiText('Offline Demo','المحرك التجريبي'),Date.now());
   return isAr() && typeof demoCallArabic === 'function' ? demoCallArabic(kind, ctx) : demoCall(kind, ctx);
 }
 async function callAI(kind, ctx) {
   const requested = normalizeProvider(store.settings.provider);
+  if (requested === 'router')return callRouter(buildRequest(kind,ctx));
   if (requested === 'demo') return runDemoEngine(kind, ctx);
   if (requested === 'local') return callLocal(buildRequest(kind, ctx));
   if (requested === 'gemini') {
@@ -5939,6 +6005,113 @@ async function callAI(kind, ctx) {
   }
   throw lastErr || new AIError('No narrative engine is available.', 'EMPTY');
 }
+
+/* AI Studio. Separate credentials and task assignments for each transport. */
+const studioTasks=[['lore','World & cast','العالم والشخصيات'],['turn','Chapters','الفصول'],['tactical','Tactics','التكتيك'],['pov','Viewpoints','وجهات النظر']];
+const studioCatalog={gemini:[...new Set([...GEMINI_MODELS.filter(id=>!RETIRED_GEMINI_MODELS.includes(id)),'gemini-flash-lite-latest','gemini-pro-latest','gemini-3-flash-preview','gemini-3.1-pro-preview','gemini-3.1-flash-lite','gemini-3.1-flash-lite-preview'])].map(id=>({id})),local:[],router:[{"id":"~recursive/flint-latest:free","ctx":256,"vision":false,"json":true,"free":true},{"id":"~z-ai/glm-latest:free","ctx":1024,"vision":false,"json":true,"free":true},{"id":"google/gemma-4-26b-a4b-it:free","ctx":256,"vision":true,"json":true,"free":true},{"id":"google/gemma-4-31b-it:free","ctx":256,"vision":true,"json":true,"free":true},{"id":"liquid/lfm-3-1.7b:free","ctx":256,"vision":false,"json":true,"free":true},{"id":"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free","ctx":250,"vision":true,"json":false,"free":true},{"id":"nvidia/nemotron-3-ultra-550b-a55b:free","ctx":976,"vision":false,"json":false,"free":true},{"id":"nvidia/nemotron-3.5-lightning:free","ctx":976,"vision":false,"json":false,"free":true},{"id":"nvidia/nemotron-3.5-super-vl:free","ctx":976,"vision":true,"json":true,"free":true},{"id":"openrouter/free","ctx":195,"vision":true,"json":true,"free":true},{"id":"particle-ai/particle-1:free","ctx":1024,"vision":true,"json":true,"free":true},{"id":"prime-intellect/intellect-4:free","ctx":1024,"vision":false,"json":true,"free":true},{"id":"recursive/flint-v1.1:free","ctx":256,"vision":false,"json":true,"free":true},{"id":"z-ai/glm-5.3:free","ctx":1024,"vision":false,"json":true,"free":true},{"id":"~anthropic/claude-fable-latest","ctx":976,"vision":true,"json":true,"free":false},{"id":"~anthropic/claude-haiku-latest","ctx":976,"vision":true,"json":true,"free":false},{"id":"~anthropic/claude-opus-latest","ctx":976,"vision":true,"json":true,"free":false},{"id":"~anthropic/claude-sonnet-latest","ctx":976,"vision":true,"json":true,"free":false},{"id":"~deepseek/deepseek-flash-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~deepseek/deepseek-flash-latest:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~deepseek/deepseek-pro-latest","ctx":1024,"vision":false,"json":true,"free":false},{"id":"~deepseek/deepseek-v4-flash-latest","ctx":1024,"vision":false,"json":true,"free":false},{"id":"~google/gemini-carbon-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~google/gemini-flash-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~google/gemini-helium-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~google/gemini-neon-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~google/gemini-pro-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~moonshotai/kimi-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~moonshotai/kimi-latest:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~moonshotai/kimi-pro-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~moonshotai/kimi-pro-latest:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~openai/gpt-astra-latest","ctx":1025,"vision":true,"json":true,"free":false},{"id":"~openai/gpt-luna-latest","ctx":1025,"vision":true,"json":true,"free":false},{"id":"~openai/gpt-mini-latest","ctx":390,"vision":true,"json":true,"free":false},{"id":"~openai/gpt-sol-latest","ctx":1025,"vision":true,"json":true,"free":false},{"id":"~openai/gpt-terra-latest","ctx":1025,"vision":true,"json":true,"free":false},{"id":"~unbiased/pareto-latest","ctx":256,"vision":true,"json":false,"free":false},{"id":"~x-ai/grok-latest","ctx":488,"vision":true,"json":true,"free":false},{"id":"~z-ai/glm-flash-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~z-ai/glm-flash-latest:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~z-ai/glm-latest","ctx":1024,"vision":true,"json":true,"free":false},{"id":"~z-ai/glm-latest:tee","ctx":1024,"vision":false,"json":true,"free":false},{"id":"aion-labs/aion-2.0","ctx":128,"vision":false,"json":true,"free":false},{"id":"aion-labs/aion-3.0","ctx":128,"vision":false,"json":true,"free":false},{"id":"aion-labs/aion-3.0-mini","ctx":128,"vision":false,"json":true,"free":false},{"id":"aion-labs/aion-3.5","ctx":256,"vision":false,"json":true,"free":false},{"id":"aion-labs/aion-3.5-mini","ctx":256,"vision":false,"json":true,"free":false},{"id":"aion-labs/aion-rp-llama-3.1-8b","ctx":32,"vision":false,"json":false,"free":false},{"id":"amazon/ergo-1.0","ctx":1024,"vision":false,"json":true,"free":false},{"id":"amazon/ergo-1.0:batch","ctx":1024,"vision":false,"json":true,"free":false},{"id":"amazon/ergo-1.0:tee","ctx":1024,"vision":false,"json":true,"free":false},{"id":"amazon/nova-2-lite-v1","ctx":976,"vision":true,"json":false,"free":false},{"id":"amazon/nova-lite-v1","ctx":292,"vision":true,"json":false,"free":false},{"id":"amazon/nova-micro-v1","ctx":125,"vision":false,"json":false,"free":false},{"id":"amazon/nova-pro-v1","ctx":292,"vision":true,"json":false,"free":false},{"id":"anthropic/claude-fable-5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-fable-5:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-fable-5.1","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-fable-5.1:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-fable-5.2","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-fable-5.2:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-haiku-4.5","ctx":195,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-haiku-4.5:batch","ctx":195,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-haiku-5.5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-haiku-5.5:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-mythos-5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-mythos-5.1","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-mythos-5.2","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.1","ctx":195,"vision":true,"json":false,"free":false},{"id":"anthropic/claude-opus-4.1:batch","ctx":195,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.5","ctx":195,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.5:batch","ctx":195,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.6","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.6:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.7","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.7:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.8","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-4.8:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-5:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-5.5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-5.5:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-5.6","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-opus-5.6:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-4.5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-4.6","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-4.6:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-5:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-5.5","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-5.5:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-5.6","ctx":976,"vision":true,"json":true,"free":false},{"id":"anthropic/claude-sonnet-5.6:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"baidu/ernie-5.5-flash-preview","ctx":1000,"vision":false,"json":true,"free":false},{"id":"baidu/ernie-light-dt-1.0-intl","ctx":1000,"vision":false,"json":true,"free":false},{"id":"bytedance-seed/seed-2-1-turbo","ctx":256,"vision":true,"json":true,"free":false},{"id":"bytedance-seed/seed-2.0-lite","ctx":256,"vision":true,"json":true,"free":false},{"id":"bytedance-seed/seed-2.0-mini","ctx":256,"vision":true,"json":true,"free":false},{"id":"bytedance/ui-tars-1.5-7b","ctx":125,"vision":true,"json":false,"free":false},{"id":"cognitivecomputations/dolphin-mistral-24b-venice-edition","ctx":125,"vision":false,"json":true,"free":false},{"id":"cohere/command-a","ctx":250,"vision":false,"json":true,"free":false},{"id":"cohere/command-a-plus","ctx":187,"vision":true,"json":true,"free":false},{"id":"cohere/command-r-08-2024","ctx":125,"vision":false,"json":true,"free":false},{"id":"cohere/command-r-plus-08-2024","ctx":125,"vision":false,"json":true,"free":false},{"id":"cohere/command-r7b-12-2024","ctx":125,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-chat","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-chat-v3-0324","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-chat-v3.1","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-r1-0528","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v3.1-terminus","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v3.2","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v3.2-exp","ctx":160,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v4-flash","ctx":1024,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v4-flash-0731","ctx":1024,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v4-flash-0731:batch","ctx":1024,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v4-flash-vision-exp","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4-pro","ctx":1024,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v4-pro-0813","ctx":1024,"vision":false,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash-1017","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash-1017:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash-1017:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash-1214","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash-1214:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash-1214:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"deepseek/deepseek-v4.1-flash:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"elorian/glimpse","ctx":256,"vision":true,"json":true,"free":false},{"id":"fireworks/ember-1","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-2.5-flash-image","ctx":32,"vision":true,"json":true,"free":false},{"id":"google/gemini-2.5-flash-lite","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-2.5-pro-preview","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3-flash-preview","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3-flash-preview:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3-pro-image","ctx":128,"vision":true,"json":true,"free":false},{"id":"google/gemini-3-pro-image-preview","ctx":64,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-image","ctx":128,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-image-preview","ctx":64,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-lite","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-lite-image","ctx":64,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-lite-image:batch","ctx":64,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-lite-preview","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-flash-lite:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-pro-preview","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-pro-preview-customtools","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.1-pro-preview:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.5-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.5-flash-lite","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.5-flash-lite:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.5-flash:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.6-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.6-flash:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.7-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.7-flash:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.8-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-3.8-flash:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-argon","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-argon:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-carbon","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-carbon:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-hydrogen","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-hydrogen:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-neon","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-4-neon:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-helium","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-helium:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/gemini-nano-banana-2.1","ctx":64,"vision":true,"json":true,"free":false},{"id":"google/gemini-nano-banana-2.1:batch","ctx":64,"vision":true,"json":true,"free":false},{"id":"google/gemini-nano-banana-3","ctx":128,"vision":true,"json":false,"free":false},{"id":"google/gemini-nano-banana-3:batch","ctx":128,"vision":true,"json":false,"free":false},{"id":"google/gemini-omni-1.1-flash","ctx":128,"vision":true,"json":false,"free":false},{"id":"google/gemini-omni-1.2-flash","ctx":128,"vision":true,"json":false,"free":false},{"id":"google/gemma-3-12b-it","ctx":128,"vision":true,"json":true,"free":false},{"id":"google/gemma-3-27b-it","ctx":128,"vision":true,"json":true,"free":false},{"id":"google/gemma-3-4b-it","ctx":128,"vision":true,"json":true,"free":false},{"id":"google/gemma-4-26b-a4b-it","ctx":256,"vision":true,"json":true,"free":false},{"id":"google/gemma-4-26b-a4b-it:tee","ctx":256,"vision":true,"json":true,"free":false},{"id":"google/gemma-4-31b-it","ctx":256,"vision":true,"json":true,"free":false},{"id":"google/gemma-4-31b-it:tee","ctx":256,"vision":true,"json":true,"free":false},{"id":"google/lyria-3-clip-preview","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/lyria-3-pro-preview","ctx":1024,"vision":true,"json":true,"free":false},{"id":"google/lyria-4","ctx":1024,"vision":false,"json":true,"free":false},{"id":"ibm-granite/granite-4.2-8b","ctx":128,"vision":false,"json":true,"free":false},{"id":"inclusionai/ling-3.1-flash","ctx":1024,"vision":false,"json":true,"free":false},{"id":"inclusionai/ling-3.2-air","ctx":256,"vision":true,"json":false,"free":false},{"id":"inclusionai/ling-3.2-flash","ctx":256,"vision":true,"json":true,"free":false},{"id":"inclusionai/lingsante-3.1-air-vl","ctx":128,"vision":true,"json":true,"free":false},{"id":"inference-net/schematron-v2-small","ctx":125,"vision":false,"json":true,"free":false},{"id":"inference-net/schematron-v2-turbo","ctx":125,"vision":false,"json":true,"free":false},{"id":"juice/juice-1","ctx":31,"vision":true,"json":false,"free":false},{"id":"kt/midm-k-3.0-pro","ctx":255,"vision":false,"json":true,"free":false},{"id":"liquid/lfm-2.5-24b-a2b","ctx":125,"vision":false,"json":true,"free":false},{"id":"liquid/lfm-3-1.7b","ctx":256,"vision":false,"json":true,"free":false},{"id":"meta-llama/llama-3.1-70b-instruct","ctx":128,"vision":false,"json":false,"free":false},{"id":"meta-llama/llama-3.1-8b-instruct","ctx":128,"vision":false,"json":true,"free":false},{"id":"meta-llama/llama-3.2-3b-instruct","ctx":128,"vision":false,"json":true,"free":false},{"id":"meta-llama/llama-3.3-70b-instruct","ctx":128,"vision":false,"json":true,"free":false},{"id":"meta-llama/llama-4-maverick","ctx":512,"vision":true,"json":true,"free":false},{"id":"meta-llama/llama-4-scout","ctx":1280,"vision":true,"json":true,"free":false},{"id":"meta-llama/llama-guard-4-12b","ctx":160,"vision":true,"json":false,"free":false},{"id":"meta/muse-ember","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-ember-1.1","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-glimmer-1.5","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-glimmer-30b","ctx":128,"vision":true,"json":true,"free":false},{"id":"meta/muse-glimmer-30b:batch","ctx":128,"vision":true,"json":true,"free":false},{"id":"meta/muse-spark-1.1","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-spark-1.2","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-spark-1.3","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-spark-open","ctx":1024,"vision":true,"json":true,"free":false},{"id":"meta/muse-wonder","ctx":1024,"vision":true,"json":true,"free":false},{"id":"microsoft/phi-4","ctx":16,"vision":false,"json":true,"free":false},{"id":"minimax/minimax-m2.5","ctx":64,"vision":false,"json":true,"free":false},{"id":"minimax/minimax-m2.7","ctx":192,"vision":false,"json":false,"free":false},{"id":"minimax/minimax-m3","ctx":1024,"vision":true,"json":true,"free":false},{"id":"minimax/minimax-m3:batch","ctx":512,"vision":true,"json":true,"free":false},{"id":"minimax/minimax-m3.1-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"minimax/minimax-m4","ctx":1024,"vision":true,"json":true,"free":false},{"id":"mistralai/codestral-2508","ctx":250,"vision":false,"json":true,"free":false},{"id":"mistralai/codestral-2508:batch","ctx":250,"vision":false,"json":true,"free":false},{"id":"mistralai/ministral-14b-2512","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/ministral-3b-2512","ctx":128,"vision":true,"json":true,"free":false},{"id":"mistralai/ministral-8b-2512","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/ministral-8b-2512:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-5-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-5-nano","ctx":1024,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-large-2512","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-large-2512:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-large-4-0","ctx":1024,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-medium-3-5","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-medium-3-5:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-nemo","ctx":128,"vision":false,"json":true,"free":false},{"id":"mistralai/mistral-small-24b-instruct-2501","ctx":32,"vision":false,"json":true,"free":false},{"id":"mistralai/mistral-small-2603","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-small-2603:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"mistralai/mistral-small-3.1-24b-instruct","ctx":125,"vision":true,"json":false,"free":false},{"id":"mistralai/mistral-small-3.2-24b-instruct","ctx":128,"vision":true,"json":true,"free":false},{"id":"mistralai/pixtral-large-2502","ctx":125,"vision":true,"json":false,"free":false},{"id":"mistralai/voxtral-small-24b-2507","ctx":32,"vision":false,"json":true,"free":false},{"id":"moonshotai/kimi-k2.5","ctx":256,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k2.6","ctx":256,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k2.7-code","ctx":256,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3","ctx":1024,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3.1-pro","ctx":1024,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3.1-pro:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3.1-pro:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"moonshotai/kimi-k3.2-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"morph/morph-v3-fast","ctx":256,"vision":false,"json":true,"free":false},{"id":"morph/morph-v3-large","ctx":256,"vision":false,"json":true,"free":false},{"id":"morph/morph-v3-large:batch","ctx":256,"vision":false,"json":true,"free":false},{"id":"motif-technologies/motif-3","ctx":256,"vision":false,"json":true,"free":false},{"id":"nex-agi/nex-ic","ctx":256,"vision":true,"json":true,"free":false},{"id":"nvidia/nemotron-3-super-120b-a12b","ctx":256,"vision":false,"json":true,"free":false},{"id":"nvidia/nemotron-3-ultra-550b-a55b","ctx":256,"vision":false,"json":true,"free":false},{"id":"nvidia/nemotron-3.5-lightning","ctx":256,"vision":false,"json":true,"free":false},{"id":"nvidia/nemotron-3.5-super-vl","ctx":1024,"vision":true,"json":true,"free":false},{"id":"nvidia/switchyard","ctx":976,"vision":false,"json":false,"free":false},{"id":"openai/gpt-4.1","ctx":1023,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4.1-mini","ctx":1023,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4.1-mini:batch","ctx":1023,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4.1-nano","ctx":1023,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4.1:batch","ctx":1023,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o-2024-05-13","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o-2024-08-06","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o-2024-11-20","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o-mini","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o-mini-2024-07-18","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o-mini:batch","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-4o:batch","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5-mini","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5-nano","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.1","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.1-codex","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.1-codex-max","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.1-codex-mini","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.1:batch","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.2","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.2-chat","ctx":125,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.2-codex","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.2-pro","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.2-pro:batch","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.2:batch","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.3-codex","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-image-2","ctx":265,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-mini","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-mini:batch","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-nano","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-nano:batch","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.4:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.5","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.5-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.5-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.5:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-cyber","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-luna","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-luna-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-luna-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-luna:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-sol","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-sol-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-sol-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-sol:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-terra","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-terra-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-terra-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-5.6-terra:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-astra","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-astra-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-astra-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-astra:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-luna","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-luna-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-luna-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-luna:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-sol","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-sol-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-sol-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6-sol:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-sol","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-sol-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-sol-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-sol:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-terra","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-terra-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-terra-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.1-terra:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-astra","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-astra-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-astra-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-astra:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-cyber","ctx":1025,"vision":false,"json":true,"free":false},{"id":"openai/gpt-6.2-sol","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-sol-pro","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-sol-pro:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.2-sol:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.3-astra","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-6.3-astra:batch","ctx":1025,"vision":true,"json":true,"free":false},{"id":"openai/gpt-audio","ctx":125,"vision":false,"json":true,"free":false},{"id":"openai/gpt-audio-mini","ctx":125,"vision":false,"json":true,"free":false},{"id":"openai/gpt-chat-latest","ctx":390,"vision":true,"json":true,"free":false},{"id":"openai/gpt-oss-120b","ctx":128,"vision":false,"json":true,"free":false},{"id":"openai/gpt-oss-120b:batch","ctx":128,"vision":false,"json":true,"free":false},{"id":"openai/gpt-oss-20b","ctx":128,"vision":false,"json":true,"free":false},{"id":"openai/gpt-oss-20b:batch","ctx":128,"vision":false,"json":true,"free":false},{"id":"openai/gpt-oss-safeguard-20b","ctx":128,"vision":false,"json":true,"free":false},{"id":"openrouter/auto","ctx":1953,"vision":true,"json":true,"free":false},{"id":"openrouter/auto-beta","ctx":1953,"vision":true,"json":true,"free":false},{"id":"openrouter/auto-code","ctx":1953,"vision":true,"json":true,"free":false},{"id":"openrouter/bodybuilder","ctx":125,"vision":false,"json":false,"free":false},{"id":"openrouter/fusion","ctx":976,"vision":false,"json":false,"free":false},{"id":"openrouter/pareto-code","ctx":1953,"vision":false,"json":true,"free":false},{"id":"particle-ai/particle-1","ctx":1024,"vision":true,"json":true,"free":false},{"id":"perceptron/perceptron-mk1","ctx":32,"vision":true,"json":false,"free":false},{"id":"perceptron/perceptron-mk1.5","ctx":36,"vision":true,"json":false,"free":false},{"id":"perplexity/sonar","ctx":124,"vision":true,"json":false,"free":false},{"id":"perplexity/sonar-deep-research","ctx":125,"vision":false,"json":false,"free":false},{"id":"perplexity/sonar-pro","ctx":195,"vision":true,"json":false,"free":false},{"id":"perplexity/sonar-pro-search","ctx":195,"vision":true,"json":false,"free":false},{"id":"perplexity/sonar-reasoning-pro","ctx":125,"vision":true,"json":false,"free":false},{"id":"prime-intellect/intellect-4","ctx":1024,"vision":false,"json":true,"free":false},{"id":"prism-ml/ternary-bonsai-2-27b","ctx":256,"vision":true,"json":true,"free":false},{"id":"prism-ml/ternary-bonsai-2-9b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen-2.5-72b-instruct","ctx":32,"vision":false,"json":true,"free":false},{"id":"qwen/qwen-2.5-coder-32b-instruct","ctx":32,"vision":false,"json":true,"free":false},{"id":"qwen/qwen-plus","ctx":976,"vision":false,"json":true,"free":false},{"id":"qwen/qwen2.5-vl-72b-instruct","ctx":125,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3-14b","ctx":40,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-235b-a22b-2507","ctx":256,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-30b-a3b","ctx":40,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-30b-a3b-instruct-2507","ctx":256,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-32b","ctx":128,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-coder","ctx":256,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-coder-30b-a3b-instruct","ctx":256,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-coder-flash","ctx":976,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-coder-next","ctx":256,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-next-80b-a3b-instruct","ctx":256,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3-vl-235b-a22b-instruct","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3-vl-30b-a3b-instruct","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3-vl-8b-instruct","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-122b-a10b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-27b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-27b:tee","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-35b-a3b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-397b-a17b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-9b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-flash-02-23","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-plus-02-15","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.5-plus-20260420","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.6-27b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.6-27b:tee","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.6-35b-a3b","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.6-flash","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.6-plus","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.7-flash","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.7-max","ctx":976,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3.7-plus","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.7-plus:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-2.4t-a95b","ctx":976,"vision":false,"json":true,"free":false},{"id":"qwen/qwen3.8-27b","ctx":1000,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-27b:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-27b:tee","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-flash","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-max-0902","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-max-0902:batch","ctx":256,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-max-prime","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen3.8-omni-flash","ctx":976,"vision":true,"json":true,"free":false},{"id":"qwen/qwen4-35b-a3b","ctx":1024,"vision":true,"json":true,"free":false},{"id":"qwen/qwen4-35b-a3b:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"qwen/qwen4-35b-a3b:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"qwen/qwen4-max","ctx":976,"vision":true,"json":true,"free":false},{"id":"radixark/daisyrose-27b","ctx":256,"vision":true,"json":true,"free":false},{"id":"reflection/beam-1.0-501b-a23b","ctx":1024,"vision":false,"json":true,"free":false},{"id":"rekaai/reka-edge","ctx":16,"vision":true,"json":false,"free":false},{"id":"rekaai/reka-flash-3","ctx":64,"vision":false,"json":false,"free":false},{"id":"relace/relace-apply-3","ctx":250,"vision":false,"json":false,"free":false},{"id":"relace/relace-search","ctx":250,"vision":false,"json":true,"free":false},{"id":"ricursiveai/ripple-65b-preview","ctx":128,"vision":false,"json":true,"free":false},{"id":"sakana/fugu-max","ctx":976,"vision":true,"json":false,"free":false},{"id":"sakana/fugu-ultra","ctx":976,"vision":true,"json":false,"free":false},{"id":"sakana/fugu-ultra-v2","ctx":976,"vision":true,"json":false,"free":false},{"id":"sakana/sakana-namazu","ctx":256,"vision":true,"json":false,"free":false},{"id":"scaledown/extract","ctx":976,"vision":true,"json":false,"free":false},{"id":"scaledown/summarize","ctx":976,"vision":true,"json":false,"free":false},{"id":"stepfun/step-3.7-flash","ctx":250,"vision":true,"json":true,"free":false},{"id":"stepfun/step-5","ctx":1024,"vision":true,"json":true,"free":false},{"id":"subquadratic/subq-savant-1.5","ctx":4096,"vision":true,"json":true,"free":false},{"id":"tencent/hy4","ctx":1024,"vision":true,"json":true,"free":false},{"id":"tencent/hy4-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"tencent/hy4.1-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"thedrummer/cydonia-24b-v4.1","ctx":128,"vision":false,"json":true,"free":false},{"id":"thedrummer/skyfall-36b-v2","ctx":32,"vision":false,"json":true,"free":false},{"id":"thedrummer/unslopnemo-12b","ctx":1000,"vision":false,"json":false,"free":false},{"id":"thinkingmachines/inkling","ctx":1024,"vision":true,"json":false,"free":false},{"id":"thinkingmachines/inkling-2-mini","ctx":1024,"vision":true,"json":true,"free":false},{"id":"thinkingmachines/inkling-2-mini:tee","ctx":256,"vision":true,"json":true,"free":false},{"id":"thinkingmachines/inkling-2-small","ctx":1024,"vision":true,"json":true,"free":false},{"id":"thinkingmachines/inkling-2-small:tee","ctx":512,"vision":true,"json":true,"free":false},{"id":"thinkingmachines/inkling-small:batch","ctx":512,"vision":true,"json":false,"free":false},{"id":"tngtech/deepseek-r1t2-chimera","ctx":128,"vision":false,"json":true,"free":false},{"id":"typesafe/jev-router","ctx":976,"vision":true,"json":true,"free":false},{"id":"upstage/solar-mini-4-5","ctx":512,"vision":false,"json":true,"free":false},{"id":"upstage/solar-pro-4-contributor","ctx":512,"vision":false,"json":true,"free":false},{"id":"upstage/solar-pro4","ctx":512,"vision":false,"json":true,"free":false},{"id":"writer/palmyra-x5","ctx":1015,"vision":false,"json":false,"free":false},{"id":"x-ai/grok-4.20","ctx":1953,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.20-multi-agent","ctx":1953,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.3","ctx":976,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.3:batch","ctx":976,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.5","ctx":488,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.6","ctx":488,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.6:batch","ctx":488,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.7","ctx":488,"vision":true,"json":true,"free":false},{"id":"x-ai/grok-4.7:batch","ctx":488,"vision":true,"json":true,"free":false},{"id":"xiaomi/mimo-v2.6-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"xiaomi/mimo-v2.6-flash-mopd","ctx":1024,"vision":true,"json":true,"free":false},{"id":"xiaomi/mimo-v2.6-pro","ctx":1024,"vision":true,"json":true,"free":false},{"id":"xiaomi/mimo-v2.6-pro-ultraspeed","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-4.5-air","ctx":128,"vision":false,"json":false,"free":false},{"id":"z-ai/glm-4.6","ctx":198,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-4.6v","ctx":128,"vision":true,"json":false,"free":false},{"id":"z-ai/glm-4.7","ctx":198,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-4.7-flash","ctx":128,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5","ctx":200,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.1","ctx":200,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.1:tee","ctx":198,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.2","ctx":1024,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.3","ctx":1024,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.3-flash","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-5.3-flash:batch","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-5.3-flash:tee","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-5.3-flashx","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-5.3-flashx-legal","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-5.3-prime","ctx":976,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.3:batch","ctx":1024,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.3:tee","ctx":1024,"vision":false,"json":true,"free":false},{"id":"z-ai/glm-5.4","ctx":1024,"vision":true,"json":true,"free":false},{"id":"z-ai/glm-5v-turbo","ctx":198,"vision":true,"json":true,"free":false}]};
+const studioRuns=[];
+function studioFamily(p){return p==='auto'?'gemini':p}
+function studioField(f){return f==='gemini'?'model':f+'Model'}
+function studioModel(f,kind,d=store.settings){
+  return String(d[f+'_'+kind]||d[studioField(f)]||DEFAULT_SETTINGS[studioField(f)]||'').trim();
+}
+function studioLog(kind,family,model,start,ok=true){
+  studioRuns.unshift({kind,family,model:String(model||'').slice(0,120),elapsed:((Date.now()-start)/1000).toFixed(1),ok});
+  studioRuns.length=Math.min(6,studioRuns.length);
+}
+function studioDirection(req,kind,ctx){
+  req.kind=kind;
+  const mode=store.settings.writingMode;
+  const style={
+    cinematic:'Use physical staging and concrete sensory detail. Let action carry emotion. Cut away on a decision.',
+    dialogue:'Write distinct voices. Build tension through interruptions, evasion and subtext. Keep dialogue grounded in physical actions.',
+    mystery:'Plant a fair clue in plain sight. Track what each witness actually knows. Pay off one older clue before opening a new question.',
+    intimate:'Anchor the scene in a private conflict. Show shifting trust through gestures and choices without forcing romance.',
+    strategy:'Track resources, range, leverage and tradeoffs. Make counterplay plausible and expose consequences before the next decision.'
+  }[mode];
+  const extra=['Respect canon, language, player agency, ending rules and the output schema above. Never claim to have searched a source or seen an image unless actually available.'];
+  if(style)extra.push(style);
+  if(kind==='turn'){
+    extra.push('Continuity pass before writing: verify who is present, living, injured or absent, location, inventory, unresolved promises and what each speaker knows. Follow the player action with an observable consequence. Avoid recycling the previous opening, metaphors or choices. For a non-final turn give four genuinely different playable decisions with distinct stakes. Reflect any state change in both the scene and structured fields. Do not output your checklist.');
+    const room=ctx.room||{};
+
+    const prior=String(room.current?.narrative||'').trim().slice(-550);
+    if(prior)req.user+='\nPrevious scene ending for continuity only. Continue from its consequences without repeating it: '+JSON.stringify(prior);
+  }else if(kind==='pov')extra.push('Use only information the viewpoint character could know. Keep chronology and outcomes fixed. Reveal a motive through new detail.');
+  else if(kind==='tactical')extra.push('Distinguish observations from guesses. Link each proposed move to a specific tell, counter and cost.');
+  else extra.push('Cross-check the time period and allegiance of each named figure. Avoid treating future identities or powers as common knowledge.');
+  req.system+='\n'+extra.join('\n');
+  return req;
+}
+function studioRows(data){
+  return asArray(data).filter(m=>m&&typeof m.id==='string'&&/^[~\w.\-:/]{1,150}$/.test(m.id)&&m.architecture?.input_modalities?.includes('text')&&m.architecture?.output_modalities?.includes('text')&&m.context_length>=16000&&!/toolcall|moderation|embed|rerank/i.test(m.id)).map(m=>({id:m.id,ctx:Math.floor(m.context_length/1024),vision:m.architecture.input_modalities.includes('image'),json:!!m.supported_parameters?.includes('response_format'),free:m.id.endsWith(':free')||m.id==='openrouter/free'})).sort((a,b)=>Number(b.free)-Number(a.free)||a.id.localeCompare(b.id));
+}
+async function refreshStudio(el){
+  captureSettingsFromDom();
+  const d=ui.settingsDraft,f=studioFamily(d.provider),status=document.getElementById('studio-status');
+  el.disabled=true;status.textContent=uiText('Checking catalog…','جارٍ التحقق من النماذج…');
+  try{
+    let url,headers={};
+    if(f==='router')url='https://openrouter.ai/api/v1/models';
+    else if(f==='gemini'){
+      const key=String(d.apiKey||'').split(/[\s,;]+/).find(Boolean);
+      if(!key){status.textContent=uiText('Enter a Gemini key above first.','أدخل مفتاح جيميني أولًا.');return}
+      headers['x-goog-api-key']=key;
+      url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000';
+    }else{
+      url=resolveLocalEndpoint(d.localUrl).replace(/chat\/completions$/,'models');
+      if(d.localKey)headers.Authorization='Bearer '+d.localKey;
+    }
+    const res=await fetchWithTimeout(url,{headers,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'},20000);
+    if(!res.ok)throw Error();
+    const raw=await res.json();
+    const rows=f==='router'?studioRows(raw.data):f==='local'?asArray(raw.data).filter(m=>typeof m?.id==='string').map(m=>({id:m.id.slice(0,150)})):
+      asArray(raw.models).filter(m=>m?.supportedGenerationMethods?.includes('generateContent')&&/^models\/gemini-[\w.-]+$/.test(m.name)&&!/image|audio|tts|robotics|live-|banana|transcribe|omni|customtools/i.test(m.name)).map(m=>({id:m.name.slice(7),ctx:Math.floor(m.inputTokenLimit/1024)}));
+    if(!rows.length)throw Error();
+    if(!el.isConnected)return;
+    studioCatalog[f]=rows;
+    paintCatalog();
+    status.textContent=uiText('Catalog updated','تم تحديث القائمة')+' · '+rows.length;
+  }catch{status.textContent=uiText('Catalog unavailable. Check the connection and credentials. Saved selections are unchanged.','تعذر تحديث القائمة. تحقق من الاتصال والمفتاح. لم تتغير اختياراتك.')}
+  finally{el.disabled=false}
+}
+function validStudioReply(kind,x){
+  if(!x||typeof x!=='object'||Array.isArray(x))return false;
+  const has=s=>typeof s==='string'&&s.trim().length;
+  if(kind==='lore')return has(x.character?.name)&&has(x.world?.name)&&Array.isArray(x.startingRoster)&&x.startingRoster.length>0;
+  if(kind==='tactical')return Array.isArray(x.tacticalChoices)&&x.tacticalChoices.length===4;
+  if(kind==='pov')return has(x.narrative)&&has(x.title);
+  return has(x.narrative)&&has(x.chapterTitle)&&(has(x.ending?.epilogue)||(Array.isArray(x.choices)&&x.choices.length===4&&new Set(x.choices.map(c=>normName(c?.label)).filter(Boolean)).size===4));
+}
+async function callRouter(req){
+  const d=store.settings,key=String(d.routerKey||'').trim(),model=studioModel('router',req.kind),start=Date.now();
+  if(!key)throw new AIError(uiText('Add your OpenRouter key in AI Studio.','أدخل مفتاح أوبن راوتر في إعدادات الذكاء.'),'NO_KEY');
+  const row=studioCatalog.router.find(m=>m.id===model);
+  const images=asArray(req.images).filter(u=>imgValidDataUrl(u));
+  if(images.length&&row&&!row.vision)throw new AIError(uiText('Choose a vision model for attached images.','اختر نموذجًا يدعم الصور للمرفقات.'),'MODEL');
+  const messages=[{role:'system',content:req.system+'\nReturn only one JSON object following this schema: '+JSON.stringify(req.schema)},{role:'user',content:images.length?[{type:'text',text:req.user},...images.map(u=>imgOpenAiPart(u))]:req.user}];
+  const body={model,messages,temperature:clamp(d.temperature,.2,1.3),max_tokens:req.kind==='turn'||req.kind==='lore'?8192:4096};
+  if(row?.json)body.response_format={type:'json_object'};
+  try{
+    const res=await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body)},180000);
+    if(!res.ok){
+      const hint=res.status===429?uiText('Rate limited. Try another model.','تجاوزت حد الطلبات. جرّب نموذجًا آخر.'):res.status===402?uiText('Check credits or select a free route.','تحقق من الرصيد أو اختر نموذجًا مجانيًا.'):uiText('Check the key and model availability.','تحقق من المفتاح وتوفر النموذج.');
+      throw new AIError('OpenRouter · '+res.status+' · '+hint,'HTTP_'+res.status);
+    }
+    const data=await res.json();
+    let output;
+    try{output=parseJsonLoose(data.choices?.[0]?.message?.content)}catch{}
+    if(!validStudioReply(req.kind,output))throw new AIError(uiText('Incomplete model response. Retry or choose another model.','رد النموذج غير مكتمل. أعد المحاولة أو اختر نموذجًا آخر.'),'PARSE');
+    studioLog(req.kind,'router',data.model||model,start);
+    return output;
+  }catch(e){
+    studioLog(req.kind,'router',model,start,false);
+    if(e instanceof AIError)throw e;
+    throw new AIError(uiText('OpenRouter did not respond. Check the connection and try again.','تعذر الاتصال بأوبن راوتر. تحقق من اتصالك وحاول مجددًا.'),'NETWORK');
+  }
+}
+
+
 
 /* ════════════════════════════════════════════════════════════════════
    3. Normalization — lore sync, roster/state merging, turn results
@@ -12434,6 +12607,7 @@ function providerInfo() {
   const p = normalizeProvider(store.settings.provider);
   if (p === 'auto') return { key: 'auto', name: 'AUTO ENGINE', desc: resolveAutoProvider() + ' · best ready' };
 
+  if(p==='router')return {key:'router',name:'OpenRouter',desc:studioModel('router','turn')};
   if (p === 'local') return { key: 'local', name: 'LOCAL LLM', desc: store.settings.localModel || 'local-model' };
   if (p === 'demo') return { key: 'demo', name: 'DEMO ENGINE', desc: 'offline generator' };
   return { key: 'gemini', name: 'GEMINI', desc: store.settings.model || DEFAULT_SETTINGS.model };
@@ -12576,7 +12750,7 @@ function renderHub() {
           ${rooms.length ? `<button type="button" class="btn btn-ghost btn-lg" data-action="export-all">${icon('download')} Export All</button>` : ''}
           <button type="button" class="btn btn-ghost btn-lg" data-action="import-file-trigger">${icon('upload')} Import Save</button>
         </div>
-        <div class="hero-stats">
+        ${studioBar(pi)}<div class="hero-stats">
           <div class="hero-stat"><strong>${rooms.length}</strong><span>Story Lobbies</span></div>
           <div class="hero-stat"><strong>${totalChapters}</strong><span>Chapters Written</span></div>
           <div class="hero-stat"><strong>${highest}%</strong><span>Highest Divergence</span></div>
@@ -13261,6 +13435,7 @@ function renderStage(room) {
         <div class="eyebrow">CHAPTER ${pad2(room.chapter)} ${via}</div>
         <h2>${esc(cur.chapterTitle)}</h2>
         <div class="chapter-meta">
+          ${cur.writerModel?'<span class="writer-name ar-keep">'+icon('cpu')+esc(cur.writerModel)+'</span>':''}
           <span>${icon('map-pin')} ${esc(cur.sceneLocation)}</span>
           <span>${icon('clock')} ${esc(cur.timeMarker)}</span>
           <span class="mood-badge mood-${esc(String(cur.mood || 'Tension').toLowerCase())}">${esc(cur.mood || 'Tension')}</span>
@@ -13269,7 +13444,7 @@ function renderStage(room) {
         </div>
       </div>
       ${renderWorldPulse(cur.worldPulse, room.chapter)}
-      ${readerTools(cur)}
+      ${readerTools(cur)}${directorPanel(room)}
       ${typewriterBar(room, typewriterPendingFor(room))}
       <article class="story-prose${typewriterPendingFor(room) ? ' is-typing' : ''}"${typewriterPendingFor(room) ? ' aria-busy="true"' : ''}>${typewriterPendingFor(room) ? renderProseTyped(cur.narrative) : renderProse(cur.narrative)}</article>
       ${romBeat ? `<div class="heartline-beat">
@@ -14122,6 +14297,7 @@ function renderSettingsModal() {
   const providerCards = [
     { id: 'auto', icon: 'sparkles', name: 'Auto — best ready', sub: 'Picks Gemini, Local LLM or Demo automatically' },
     { id: 'gemini', icon: 'sparkles', name: 'Google Gemini', sub: 'Free API key · direct browser fetch' },
+    { id:'router',name:uiText('OpenRouter','أوبن راوتر'),sub:uiText('Multi-model catalog · separate key','نماذج متعددة · مفتاح مستقل') },
     { id: 'local', icon: 'server', name: 'Local LLM', sub: 'LM Studio / OpenAI-compatible' },
     { id: 'demo', icon: 'cpu', name: 'Demo Engine', sub: 'Offline · no key, no network' }
   ].map(x => `<button type="button" class="provider-card ${p === x.id ? 'active' : ''}" data-action="set-provider" data-provider="${x.id}">
@@ -14137,7 +14313,7 @@ function renderSettingsModal() {
         ? ` جيميني في فترة تهدئة ${coolLeft} ثانية بعد حد المعدل؛ يعمل المحرك التجريبي مؤقتًا حتى يعود.`
         : ` Gemini is cooling down for ${coolLeft}s after a rate limit; Demo is filling in until it returns.`)
       : '';
-    activeFields = `<div class="form-note teal"><strong>Auto Engine is active — currently using ${esc(providerInfo().desc)}.</strong> The house routes to the strongest ready engine: Google Gemini when a key is set, then your Local LLM once you have pointed at it in Settings, then the offline Demo Engine. If one is unreachable or rate-limited it falls through automatically and cools down before Gemini is tried again. Every engine shares the same prompt laws, schema, memory and quality bar — same IQ, no weaker writer.${esc(coolNote)}</div>
+    activeFields = `<div class="form-note teal">${uiText('Auto uses Gemini first, then a configured local model, then offline Demo. Rate-limited providers cool down automatically.','يبدأ الوضع التلقائي بجيميني ثم ينتقل إلى النموذج المحلي المهيأ ثم المحرك التجريبي. تتوقف الخدمات التي بلغت حد الطلبات مؤقتًا.')}${esc(coolNote)}</div>
       <div class="field"><label for="sd-apiKey">Google Gemini API key <small>optional for Auto</small></label>
         <div class="input-wrap">
           <input id="sd-apiKey" class="input" type="${showKey ? 'text' : 'password'}" data-sdraft="apiKey" value="${escapeAttr(d.apiKey || '')}" placeholder="Paste your Gemini API key (extra keys: comma-separated)" autocomplete="off" spellcheck="false">
@@ -14160,6 +14336,11 @@ function renderSettingsModal() {
         <datalist id="gemini-models">${GEMINI_MODELS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
         <div class="form-note">Requests use <span class="mono">responseMimeType: application/json</span> + a strict response schema, so every chapter returns prose, stats, pulse events, prompts and choices as parseable JSON.</div>
       </div>`;
+  } else if (p==='router'){
+    activeFields=`<div class="field"><label for="sd-routerKey">${uiText('OpenRouter API key','مفتاح أوبن راوتر')}</label>
+      <input class="input" type="password" id="sd-routerKey" data-sdraft="routerKey" value="${escapeAttr(d.routerKey||'')}" autocomplete="off" spellcheck="false">
+      <div class="form-note">${uiText('Separate key saved in this browser. Sends story context and attached references to OpenRouter and the selected provider. Auto never uses this key.','مفتاح مستقل يُحفظ في هذا المتصفح. يُرسل سياق القصة والمرفقات إلى أوبن راوتر ومزوّد النموذج المختار. لا يستخدمه الوضع التلقائي.')}</div></div>`;
+
   } else if (p === 'local') {
     activeFields = `<div class="field">
         <label for="sd-localUrl">OpenAI-compatible endpoint <small>LM Studio default below</small></label>
@@ -14198,11 +14379,12 @@ function renderSettingsModal() {
       <h4>${icon('plug-zap')} Narrative Engine</h4>
       <div class="provider-grid">${providerCards}</div>
       ${activeFields}
+      ${p==='demo'?'':studioPanel(d)}${studioPreferences(d)}
     </div>
     <div class="settings-section" tabindex="-1" id="set-media">
       <h4>${icon('clapperboard')} Visuals — Zero-Key Pollinations</h4>
       <div class="switch-row">
-        <div class="sw-text"><strong>Dynamic artwork</strong><span>${isAr() ? 'تُجلب صور الشخصيات من مصادر الأعمال الرسمية (ويكي فاندوم وأنمي ليست وويكيبيديا) — صور حقيقية للشخصيات بلا توليد ذكاء اصطناعي. بولينيشنز ترسم المشاهد واللافتات فقط.' : 'Character PFPs resolve to real canon artwork from the works\' own wikis (Fandom, AniList, Wikipedia) — never AI-generated faces. Pollinations draws scenes and banners only.'}</span></div>
+        <div class="sw-text"><strong>${uiText('Dynamic artwork','الصور المتغيرة')}</strong><span>${isAr() ? 'تُجلب صور الشخصيات من مصادر الأعمال الرسمية (ويكي فاندوم وأنمي ليست وويكيبيديا) — صور حقيقية للشخصيات بلا توليد ذكاء اصطناعي. بولينيشنز ترسم المشاهد واللافتات فقط.' : 'Character PFPs resolve to real canon artwork from the works\' own wikis (Fandom, AniList, Wikipedia) — never AI-generated faces. Pollinations draws scenes and banners only.'}</span></div>
         <button type="button" class="switch ${d.imageEnabled ? 'on' : ''}" data-action="toggle-draft-bool" data-key="imageEnabled" role="switch" aria-checked="${d.imageEnabled ? 'true' : 'false'}" aria-label="Toggle dynamic AI artwork"></button>
       </div>
       <div class="field-row">
@@ -14668,6 +14850,56 @@ function jumpSettings(id){
   section.focus({preventScroll:true});
 }
 
+function studioPanel(d){
+  const f=studioFamily(d.provider),field=studioField(f),t=uiText;
+  const tasks=studioTasks.map(([k,en,ar])=>`<label class="task-cell">${t(en,ar)}<input class="input" dir="ltr" data-sdraft="${f}_${k}" value="${escapeAttr(d[f+'_'+k]||'')}" placeholder="${t('Use default','الافتراضي')}" autocomplete="off"></label>`).join('');
+  return `<div class="studio">
+    <div class="studio-title">${icon('cpu')}<strong>${t('AI Studio','استوديو الذكاء')}</strong><small>${f==='router'?'OpenRouter':f==='local'?t('Local','محلي'):t('Gemini','جيميني')}</small></div>
+    ${d.provider==='auto'||f==='router'?`<label class="field">${t('Default model','النموذج الافتراضي')}<input id="sd-${field}" dir="ltr" class="input mono" data-sdraft="${field}" value="${escapeAttr(d[field])}" autocomplete="off"></label>`:''}
+    ${f==='router'?`<div class="form-note">${t('Only routes labeled free are shown initially. Other models can incur charges. Check current pricing before use.','تظهر المسارات المجانية أولًا. قد تترتب رسوم على النماذج الأخرى. راجع الأسعار قبل الاستخدام.')}</div>`:''}
+    <div class="studio-filters"><input id="studio-query" type="search" class="input" placeholder="${t('Find a model…','ابحث عن نموذج…')}" aria-label="${t('Search models','بحث النماذج')}">
+      ${f==='router'?`<select class="select" id="studio-filter" aria-label="${t('Catalog filter','تصفية النماذج')}"><option value="free">${t('Free routes','مجانية')}</option><option value="all">${t('All models','جميع النماذج')}</option><option value="vision">${t('Vision','تدعم الصور')}</option><option value="json">${t('JSON mode','مخرجات منظّمة')}</option><option value="long">${t('128K+ context','سياق طويل')}</option></select>`:''}
+      <button class="btn btn-ghost btn-sm" data-action="studio-refresh" type="button">${icon('refresh-cw')}${t('Refresh','تحديث')}</button></div>
+    <div class="studio-pick"><label for="studio-target">${t('Assign selection to','تعيين النموذج إلى')}</label><select class="select" id="studio-target"><option value="${field}">${t('Default model','النموذج الافتراضي')}</option>${studioTasks.map(([k,en,ar])=>`<option value="${f}_${k}">${t(en,ar)}</option>`).join('')}</select></div>
+    <div id="studio-status" role="status" class="form-note">${t('Select a row to assign a model, then save settings.','اختر نموذجًا من القائمة ثم احفظ الإعدادات.')}</div>
+    <div class="catalog" id="studio-rows">${catalogHtml(f,'',f==='router'?'free':'',d[field])}</div>
+    <details class="task-details" ${studioTasks.some(([k])=>d[f+'_'+k])?'open':''}><summary>${t('Model per task','نموذج لكل مهمة')}</summary><div class="task-grid">${tasks}</div>
+      <button class="btn btn-ghost btn-sm" type="button" data-action="studio-clear">${t('Use default for all tasks','استخدام الافتراضي لكل المهام')}</button></details>
+  </div>`;
+}
+function catalogHtml(f,q,filter,selected){
+  const rows=studioCatalog[f].filter(m=>m.id.toLowerCase().includes(q.trim().toLowerCase())&&(!filter||filter==='all'||(filter==='long'?m.ctx>=125:m[filter])));
+  if(!rows.length)return `<p class="form-note">${uiText('No matches. Refresh the list or enter an ID manually.','لا نتائج. حدّث القائمة أو اكتب معرّف النموذج يدويًا.')}</p>`;
+  return `<small>${rows.length} ${uiText('models','نموذج')}</small>`+rows.map(m=>`<button type="button" class="catalog-row" aria-pressed="${m.id===selected}" data-action="studio-select" data-id="${escapeAttr(m.id)}"><span class="ar-keep" dir="ltr">${esc(m.id)}</span><small>${[m.free?uiText('Free','مجاني'):f==='router'?uiText('Check price','راجع السعر'):'',m.vision?uiText('Vision','صور'):'',m.ctx?m.ctx+'K':''].filter(Boolean).join(' · ')}</small></button>`).join('');
+}
+function paintCatalog(){
+  const target=document.getElementById('studio-target'),rows=document.getElementById('studio-rows');
+  if(!target||!rows)return;
+  rows.innerHTML=catalogHtml(studioFamily(ui.settingsDraft.provider),document.getElementById('studio-query').value,document.getElementById('studio-filter')?.value||'',ui.settingsDraft[target.value]);
+  rows.scrollTop=0;
+}
+function studioPreferences(d){
+  const t=uiText;
+  return `<div class="studio-style"><label for="sd-writing">${t('Writing style','أسلوب السرد')}</label><select class="select" id="sd-writing" data-sdraft="writingMode">
+    ${[['source','Match source','روح العمل الأصلي'],['cinematic','Cinematic','سينمائي'],['dialogue','Dialogue driven','حواري'],['mystery','Mystery','غموض'],['intimate','Character study','عمق نفسي'],['strategy','Strategy','استراتيجي']].map(([v,en,ar])=>`<option value="${v}" ${d.writingMode===v?'selected':''}>${t(en,ar)}</option>`).join('')}
+    </select><div class="form-note">${t('Applies to AI writing. Offline Demo keeps its built-in style.','ينطبق على نماذج الذكاء. يحتفظ المحرك التجريبي بأسلوبه المدمج.')}</div></div>
+    ${studioRuns.length?`<details class="task-details"><summary>${t('Recent requests','الطلبات الأخيرة')}</summary>${studioRuns.map(run=>{
+      const task=studioTasks.find(a=>a[0]===run.kind);
+      return `<div class="run-row"><span>${run.ok?'✓':'×'} ${task?t(task[1],task[2]):''}</span><bdi class="ar-keep">${esc(run.model||run.family)}</bdi><span>${run.elapsed} ${t('s','ث')}</span></div>`;
+    }).join('')}</details>`:''}`;
+}
+function directorPanel(room){
+  return `<details class="director-panel"><summary>${icon('clapperboard')}${uiText('Director’s note','ملاحظة المخرج')}${room.directorNote?' •':''}</summary>
+  <p>${uiText('Guide future AI chapters in this room. Saved with the room across branches. Demo ignores these notes.','وجّه الفصول القادمة في هذه الغرفة. تُحفظ الملاحظة عبر الفروع، ولا يقرأها المحرك التجريبي.')}</p>
+  <textarea id="director-note" dir="auto" maxlength="600" rows="3" class="input" aria-label="${uiText('Director’s note','ملاحظة المخرج')}" placeholder="${uiText('Let the rival offer a truce, but keep their motive hidden.','دع الخصم يعرض هدنة من دون أن يكشف دوافعه.')}">${esc(room.directorNote||'')}</textarea>
+  <button type="button" class="btn btn-primary btn-sm" data-action="save-direction">${uiText('Save note','حفظ الملاحظة')}</button></details>`;
+}
+function studioBar(pi){
+  const provider=pi.key==='auto'?resolveAutoProvider():pi.key;
+  const model=provider==='demo'?uiText('Offline Demo','تجريبي محلي'):studioModel(provider,'turn');
+  return `<button data-action="open-studio" type="button" class="studio-bar"><span class="studio-mark">${icon('cpu')}</span><span><small>${uiText('AI Studio','استوديو الذكاء')}</small><bdi class="ar-keep">${esc(model)}</bdi></span><span class="studio-link">${uiText('Choose model','اختيار النموذج')} ${icon('chevron-right')}</span></button>`;
+}
+
 /* ════════════════════════════════════════════════════════════════════
    8. Modal — End-of-Chapter Recap
    ════════════════════════════════════════════════════════════════════ */
@@ -14770,7 +15002,7 @@ function renderRecapModal() {
   </div>
   <div class="modal-foot">
     <div class="foot-left">${staged ? 'The world is waiting on your staged move.' : 'Pick a move on the stage to continue.'}</div>
-    <button type="button" class="btn btn-ghost" data-action="copy-recap">${icon('copy')} Copy Recap</button>
+    <button type="button" class="btn btn-ghost" data-action="copy-recap">${icon('copy')} ${uiText('Copy Recap','نسخ الملخص')}</button>
     <button type="button" class="btn btn-ghost" data-action="close-modal">${icon('x')} Close</button>
   </div>`;
   return modalShell(modalHead('scroll-text', '', 'Chapter ' + pad2(room.chapter || 0) + ' Recap', 'What this chapter changed in the host world — and what it costs next.', 'END-OF-CHAPTER DEBRIEF') + body, 'mw-lg');
@@ -15411,6 +15643,8 @@ async function runChapter(room) {
     const out = applyTurnResult(room, raw, { nextChapter, actionInfo: action });
     const current = out.current, state = out.state;
     room.chapter = nextChapter;
+    const writer=studioRuns.find(run=>run.kind==='turn'&&run.ok);
+    if(writer)current.writerModel=writer.model;
     room.current = current;
     room.state = state;
     room.status = 'active';
@@ -15704,7 +15938,7 @@ function exportAllRooms() {
   const rooms = store.index.map(x => getRoom(x.id)).filter(Boolean);
   if (!rooms.length) { showToast('No rooms to export yet.', 'warning'); return; }
   const safeSettings = deepClone(store.settings);
-  delete safeSettings.apiKey; delete safeSettings.localKey;
+  delete safeSettings.apiKey; delete safeSettings.localKey; delete safeSettings.routerKey;
   const ok = downloadJson('multiverse-lobbies-' + new Date().toISOString().slice(0, 10) + '.json', { app: APP_ID, version: SAVE_VERSION, kind: 'all', exportedAt: new Date().toISOString(), settings: safeSettings, rooms });
   if (ok) { showToast(rooms.length + ' room' + (rooms.length === 1 ? '' : 's') + ' exported (API keys omitted).', 'success'); try { audio.playSfx('save'); } catch (e) { /* audio optional */ } }
 }
@@ -15840,6 +16074,11 @@ function saveSettingsFromModal() {
   next.localUrl = asText(next.localUrl, DEFAULT_SETTINGS.localUrl).trim() || DEFAULT_SETTINGS.localUrl;
   next.localModel = asText(next.localModel, 'local-model').trim() || 'local-model';
   next.localKey = asText(next.localKey).trim();
+  next.routerKey=asText(next.routerKey).trim();
+  next.routerModel=asText(next.routerModel).trim()||'openrouter/free';
+  if(next.model!==store.settings.model)next.explicitModel=true;
+  if(next.apiKey!==store.settings.apiKey||next.model!==store.settings.model)clearProviderCooldown('gemini');
+  if(next.localUrl!==store.settings.localUrl||next.localModel!==store.settings.localModel)clearProviderCooldown('local');
   next.imageEnabled = !!next.imageEnabled;
   next.soundEnabled = !!next.soundEnabled;
   next.imageModel = next.imageModel === 'turbo' ? 'turbo' : 'flux';
@@ -15855,7 +16094,7 @@ function saveSettingsFromModal() {
   next.typeSpeed = normalizeTypeSpeed(next.typeSpeed);
   next.lang = normalizeLang(next.lang);
   next.provider = normalizeProvider(next.provider);
-  if (!['auto', 'gemini', 'local', 'demo'].includes(next.provider)) next.provider = 'auto';
+  if (!STUDIO_PROVIDERS.includes(next.provider)) next.provider = 'auto';
   if (next.provider === 'local' || next.localUrl !== DEFAULT_SETTINGS.localUrl || next.localKey) next.localConfigured = true;
   store.settings = next;
   applyReader();
@@ -15874,7 +16113,8 @@ function saveSettingsFromModal() {
   } catch (e) { /* audio optional */ }
   try { audio.playSfx('save'); } catch (e) { /* audio optional */ }
   const blocked = next.provider === 'gemini' && !next.apiKey;
-  if (blocked) showToast('Settings saved. Add a free Gemini API key before generating — or switch to Demo Engine.', 'warning');
+  if(next.provider==='router'&&!next.routerKey)showToast(uiText('Add an OpenRouter key before generating.','أضف مفتاح أوبن راوتر قبل التوليد.'),'warning');
+  else if (blocked) showToast('Settings saved. Add a free Gemini API key before generating — or switch to Demo Engine.', 'warning');
   else showToast('Settings saved. Engine: ' + providerInfo().name + '.', 'success');
   const backToCreate = ui.settingsFromCreate;
   ui.settingsFromCreate = false; ui.settingsDraft = null; ui.settingsShowKey = false;
@@ -16129,10 +16369,39 @@ function onDocClick(ev) {
     }
     case 'open-settings': openSettingsModal(false); audio.playSfx('open'); break;
     case 'open-settings-from-create': openSettingsModal(true); audio.playSfx('open'); break;
+    case 'open-studio': openSettingsModal(false);jumpSettings('engine');break;
+    case 'studio-refresh': refreshStudio(el);break;
+    case 'studio-select': {
+      const name=document.getElementById('studio-target').value;
+      const input=document.querySelector('#modal-root [data-sdraft="'+name+'"]');
+      if(!input)break;
+      input.value=el.dataset.id;
+      ui.settingsDraft[name]=input.value;
+      if(input.closest('details'))input.closest('details').open=true;
+      document.querySelectorAll('.catalog-row').forEach(row=>row.setAttribute('aria-pressed',String(row===el)));
+      document.getElementById('studio-status').textContent=uiText('Selected · ','تم الاختيار · ')+input.value;
+      break;
+    }
+    case 'studio-clear':
+      document.querySelectorAll('.task-cell input').forEach(node=>{node.value='';ui.settingsDraft[node.dataset.sdraft]=''});
+      paintCatalog();break;
+    case 'save-direction': {
+      if(!room)break;
+      const old=room.directorNote;
+      room.directorNote=document.getElementById('director-note').value.trim().slice(0,600);
+      if(saveRoom(room)){
+        const panel=el.closest('details');
+        panel.querySelector('summary').innerHTML=icon('clapperboard')+uiText('Director’s note','ملاحظة المخرج')+(room.directorNote?' •':'');
+        panel.open=false;refreshIcons();
+        showToast(uiText('Direction saved for future chapters.','حُفظ توجيه الفصول القادمة.'),'success');
+      }else room.directorNote=old;
+      break;
+    }
+
     case 'set-provider': {
       captureSettingsFromDom();
       const p = el.getAttribute('data-provider');
-      if (['auto', 'gemini', 'local', 'demo'].includes(p)) ui.settingsDraft.provider = p;
+      if (STUDIO_PROVIDERS.includes(p)) ui.settingsDraft.provider = p;
       audio.playSfx('select'); renderModalKeepScroll(); break;
     }
     case 'set-type-speed': {
@@ -16411,6 +16680,7 @@ function ensureDrawerIfRoom() {
 }
 
 function onDocInput(ev) {
+  if(ev.target.id==='studio-query'){paintCatalog();return}
   if(ev.target.id==='room-search'){filterLibrary();return}
   if(ev.target.id==='room-sort'){library.sort=ev.target.value;rememberLibrary();filterLibrary();return}
   const preview=document.getElementById('reader-preview');
@@ -16447,6 +16717,7 @@ function onDocInput(ev) {
 }
 
 function onDocChange(ev) {
+  if(['studio-filter','studio-target'].includes(ev.target.id)){paintCatalog();return}
   if(ev.target.id==='room-sort')return onDocInput(ev);
   const t = ev.target;
   if (!t || !t.dataset) return;
