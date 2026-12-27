@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="mvl-build" content="free-grounded-v5">
+<meta name="mvl-build" content="quick-masri-v6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07090f">
@@ -1523,6 +1523,14 @@ html[dir=rtl] .studio-link svg{transform:rotate(180deg)}
 .auto-cards bdi{color:#f8d494;font-size:13px;overflow-wrap:anywhere}
 [data-auto-progress]{overflow-wrap:anywhere}
 @media(max-width:620px){.auto-cards{grid-template-columns:1fr}.free-panel{padding:10px}.free-panel input{font-size:16px!important}}
+
+.masri-bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:12px 0}
+.masri-bar button{display:inline-flex;gap:7px;align-items:center;min-height:40px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:inherit;border:1px solid #d4ac5d77;background:#d4ac5d12;border-radius:12px;cursor:pointer}
+.masri-bar button svg{width:16px;height:16px}
+.masri-bar button:disabled{opacity:.6;cursor:wait}
+.masri-bar button:enabled:hover,.masri-bar button[aria-expanded=true]{background:#d4ac5d30}
+.masri-bar small{opacity:.8}
+#chapter-brief{flex:1 0 100%;box-sizing:border-box;min-width:0;background:#d4ac5d0e;border-inline-start:3px solid #d4ac5d;border-radius:10px;padding:12px 16px;font:500 1.05rem/2 Cairo,Tajawal,sans-serif;text-align:right;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -5098,6 +5106,7 @@ const choiceSchema = sObj({ label: S_STR, detail: S_STR, intent: S_intent, risk:
 const recapSchema = sObj({
   alliesGained: sArr(S_STR), casualties: sArr(S_STR),
   reputationShifts: sArr(sObj({ faction: S_STR, delta: S_STR, reason: S_STR })),
+  egyptianBrief: S_STR,
   keyOutcome: S_STR
 });
 
@@ -5498,6 +5507,8 @@ function buildTurnRequest(ctx) {
     '- choices: exactly 4 distinct, specific options rooted in this exact scene. Mix intents and risks — each pick is resolved against the FATE LEDGER (intent fit vs. the current mood, risk, vitality, momentum), so the four options must lead to genuinely different outcomes; no generic "attack" or "flee". Each label under 90 characters, detail one sentence, intent from the schema, risk Low/Medium/High/Extreme. If the lead is dead (FATE LEDGER RESOLUTION fatal), return an empty choices array.',
     '- recap: this chapter\'s report. keyOutcome one sentence. casualties only for characters who actually died (name + short note). alliesGained only if an alliance truly formed. reputationShifts signed strings like "+4", "-3" with faction and reason.',
     aiLanguageRule('turn'),
+    'Clarity in every world: open on the immediate situation, place, named actor and goal. Show what the chosen move causes, step by step. When location or time changes, orient us. Introduce an unfamiliar person by their role in this scene, explain a power through its visible effect, and connect only relevant past facts to the present action. Give each speaker a separate short paragraph and identify them. Avoid vague pronouns, lore dumps, repeated atmosphere and cryptic metaphors. For Arabic narration use فصحى سهلة ومباشرة، جمل قصيرة، وضّح مين بيتكلم وسبب كل تصرف ونتيجته من غير ما تشرح البديهيات.',
+    'Language exception ONLY for recap.egyptianBrief even in English mode: write two short natural Egyptian Arabic sentences, 20–38 words total. بالمصري البسيط زي ما بتحكي لصاحبك، مين عمل إيه وليه، وإيه اللي اتغيّر وقتها؟ Use ONLY ordinary visible actions in the opening and middle of this chapter. Use names exactly as in the prose. Never reveal the ending, twists, secrets, identities, losses, final outcomes, later canon, upcoming events, options, hints or predictions. No headings or commentary.',
     'Return only JSON matching the schema.'
   ].filter(Boolean).join('\n');
   return { system: [SYSTEM_TURN, aiLanguageRule('turn'), GROUNDED_LOOKUP_LAW].filter(Boolean).join('\n'), user, schema: turnSchema, images: turnImages };
@@ -6895,7 +6906,7 @@ function applyTurnResult(room, raw, opts) {
     repShifts = [{ faction: 'Overall standing', delta: formatDelta(rep - prevRep), deltaNum: rep - prevRep, reason: 'Your actions this chapter changed how the world reads you.' }];
   }
   const keyOutcome = truncate(asText(rc.keyOutcome, '').trim() || `${lore.character.name} forced a new crack into the canon of ${lore.world.name}.`, 360);
-  const recap = { alliesGained: allies, casualties, reputationShifts: repShifts, keyOutcome };
+  const recap = { alliesGained: allies, casualties, reputationShifts: repShifts, keyOutcome, egyptianBrief: cleanMasriBrief(rc.egyptianBrief) };
 
   // Cinematic
   const rawCin = r.cinematic && typeof r.cinematic === 'object' ? r.cinematic : {};
@@ -8587,7 +8598,7 @@ function demoTurn(ctx) {
     roster: rosterOut, newFactions, inventory: inventoryOut, cinematic, portrait, confrontation,
     pov: { available: povAvailable && povTargets.length > 0, targets: povTargets },
     romance: romanceOut, memory: demoMemory,
-    choices, recap: { alliesGained: allies, casualties, reputationShifts: repShifts, keyOutcome }
+    choices, recap: { alliesGained: allies, casualties, reputationShifts: repShifts, keyOutcome, egyptianBrief: englishDemoBrief(leadName, protagName, ch, intent, canonVib) }
   };
 }
 function enabledSpeaker(m) { return !!(m && m.status !== 'Dead'); }
@@ -8835,7 +8846,7 @@ function arDemoLore(lore, seed) {
   const leadRoleAr = arDemoRole(lead.role || 'Crossover Lead');
   ni.nativeIdentity = fitAr ? `${fitAr.role} — ابن ${world} الذي نشأ بين قوانينه` : `${leadRoleAr} — ابن ${world} الذي نشأ بين قوانينه`;
   ni.nativeOrigin = fitAr ? `وُلد ${char} في ${world} وتربّى على شوارعها وقوانينها وديونها؛ ${fitAr.look}` : `وُلد ${char} في ${world} وتربّى على شوارعها وقوانينها وديونها.`;
-  ni.startingPosition = fitAr ? `في ${world} حيث ${vibAr ? vibAr.anchor : 'تبدأ الحكاية الأصلية'} — ${char} محاصرٌ بين حليفٍ لا يعرفه وعدوٍّ يعرف اسمه سلفًا.` : `في قلب الأحياء السفلى، حيث تبدأ كل الأسرار الصغيرة.`;
+  ni.startingPosition = fitAr ? `في ${world} حيث ${vibAr ? vibAr.anchor.replace('ساحة بوابة سيول البوابة','ساحة بوابة سيول').replace('حلبة نيو تيوبر الحلبة','حلبة نيو تيوبر') : 'تبدأ الحكاية الأصلية'} — ${char} محاصرٌ بين حليفٍ لا يعرفه وعدوٍّ يعرف اسمه سلفًا.` : `في قلب الأحياء السفلى، حيث تبدأ كل الأسرار الصغيرة.`;
   ni.firstArc = `${cw ? cw.openTitle : 'أثر'} — أثرٌ يحمل اسم ${char} يظهر في يد رجلٍ يحتضر — والرقعة القديمة تتحرك قبل موعدها.`;
   ni.openingHook = fitAr ? `${vibAr ? vibAr.air + ' ' : ''}في ${cw.loc[0]}، يلتقي ${char} بطريق ${cw.protag.name} في منتصف قتالٍ من صميم ${cw.name} — ثم يمضي حاملًا شيئًا يريده ${cw.antag.name} بما يكفي ليكسر به الرواية.${vibAr ? ' ' + vibAr.omen : ''}` : `ليلةٌ ممطرة، حاملُ رأسٍ يهرب من ماضيه، وبطلُ ${world} الأصلي على بُعد عشرين خطوة من اعتقاله — ثم يلتفت الاثنان إلى ${char}.`;
   ni.powerScaling = fitAr ? fitAr.kit.map(k => ({
@@ -8969,10 +8980,10 @@ function arDemoTurn(res, ctx) {
   const fitArTurn = (cw && typeof leadFitFor === 'function') ? leadFitFor(cw.name, 'ar') : null;
   const locRaw = res.sceneLocation;
   const loc = cw
-    ? (vibAr ? vibAr.anchor : pick(['زقاقٌ ضيّق خلف الشارع الرئيسي', 'ساحةٌ مزدحمة قرب المدرسة', 'نادٍ رياضي قديم في الطابق السفلي', 'سطح مبنى يطل على المدينة', 'ممرٌ خلفي بجوار محطة القطار']))
+    ? (vibAr ? vibAr.anchor.replace('ساحة بوابة سيول البوابة','ساحة بوابة سيول').replace('حلبة نيو تيوبر الحلبة','حلبة نيو تيوبر') : pick(['زقاقٌ ضيّق خلف الشارع الرئيسي', 'ساحةٌ مزدحمة قرب المدرسة', 'نادٍ رياضي قديم في الطابق السفلي', 'سطح مبنى يطل على المدينة', 'ممرٌ خلفي بجوار محطة القطار']))
     : arDemoLoc(locRaw);
   const time = cw
-    ? pick(['بعد المدرسة، ٦:٤٠ مساءً', 'آخر الليل، ١١:٢٠ مساءً', 'قبل الجرس الأول، ٧:٠٥ صباحًا'])
+    ? (/صباح|شروق|فجر/.test(vibAr?.air || '') ? 'في الصباح' : /ليل|ظلام|عتمة/.test(vibAr?.air || '') ? 'في الليل' : /أمسية|مساء|غروب/.test(vibAr?.air || '') ? 'عند المساء' : pick(['بعد الظهر', 'عند الغروب', 'في الصباح']))
     : arDemoTime(res.timeMarker);
   const roster = res.roster || [];
   const protag = (roster.find(m => /Original Protagonist|بطل العالم الأصلي/.test(m.role + m.name)) || {}).name || 'بطل العالم';
@@ -8983,31 +8994,35 @@ function arDemoTurn(res, ctx) {
   res.sceneLocation = loc;
   res.timeMarker = time;
 
-  const p1 = `${time}، في ${loc}. ${cw && vibAr
-    ? `${vibAr.air} ${cw.protag && cw.antag ? `في ${cw.name}، ${lead} ليس ضيفًا غريبًا بل ابنٌ من نفس نسيج هذا العالم — ${fitArTurn ? fitArTurn.role + '؛ ' + fitArTurn.look : 'يعرف قوانينه كما يعرف نبضه'}.` : ''}`
-    : pick([
-      'المطر ينزل من أسلاك الترام. وفي آخر الشارع يظهر ضوء خفيف من تحت باب متجر مغلق منذ سنوات.',
-      'ضباب خفيف يحمل رائحة النهر، وهالة كل مصباح حمراء داكنة.',
-      'الريح تدفع أوراقًا ممزقة فوق الحجارة المبللة. ومضت لافتة النيون مرتين ثم انطفأت.'
-    ]) + ` ${lead} وُلد في هذا العالم، ويعرف كل كذبة تقولها أزقته بعد منتصف الليل.`}`;
-
-  const p2 = ch === 1
-    ? `على بعد عشرين خطوة، خرج ${protag} من الزحام رافعًا رأسه، وفي يده ورقة رسمية وصافرة. لكن الرجل الذي كان يتعثر نحو الموقف لم يكن ينظر إليه. كان ينظر إلى ${lead}. وفي ظل كشك مغلق وقف ${antag} — معطف جاف تحت المطر، وعينان تحسبان المخارج قبل الأصدقاء. «عالم صغير»، قال ${antag}، وابتسم ابتسامة باردة.`
-    : `${action.label ? '«' + action.label + '». ' : ''}وصلت الحركة إلى ${loc} قبل أن يستعد المكان لها. لثلاث لحظات لم يتنفس أحد. ثم تذكر الشارع كيف يصرخ.`;
-
-  const byIntent = {
-    Aggressive: `تحرّك ${lead} أولًا وبقوة. ضرب أول شفرة قبل أن يفكر، فدخل ${lead} من جانبها، وكسر المعصم على الرُّكبة، وترك الرجل مطويًّا حول سلاحه. هذا العالم يفهم لغة العنف، و${lead} يتعلمها بسرعة.`,
-    Stealth: `سكن ${lead} ثم اختفى. لم يكن سحرًا، بل حسابًا للظلال والوقت وانشغال المدينة بجراحها. حين تذكر أحدهم أن يحصي المخارج، كان ${lead} قد خرج من الباب الذي لم يحرسه أحد.`,
-    Diplomatic: `أبقى ${lead} يديه مكشوفتين، وترك الصمت يتكلم. معظم الناس يستعجلون الكلام، لكن الأذكى يسمعون الثمن وهو يُكتب. «${lead} لا يطلب»، قال ${protag} ببطء، «وهذا ما يقلقني».`,
-    Deceptive: `لم يكن على ${lead} إلا كذبة صغيرة. قالها بهدوء وراقب الوجوه ليرى من سيصدقها أولًا. بحلول الصباح سيُقسم ثلاثة أنها كانت حقيقة، واثنان منهم سيكذبان.`,
-    Investigation: `قرأ ${lead} المشهد كما يقرأ الآخرون العناوين: بسرعة وشك، وهو متأكد أن القصة الحقيقية تحت السطور. معطف نظيف بأكمام متسخة. باب بقي مفتوحًا ثانية أطول من اللازم. أخطاء صغيرة تشير إلى الجهة نفسها.`,
-    Tactical: `رسم ${lead} خريطة المكان قبل أن يتذكر أحد أن يتنفس. الثقل على القدم الخلفية يعني ردًّا قادمًا، والجهة اليسرى المكشوفة تعني أن للرد وجهة. فباع ${lead} الهجوم الواضح، وتركه يأتي، وكان في مكان آخر تمامًا حين وصل.`,
-    Environmental: `ترك ${lead} المكان يقاتل أولًا. كرسي مقهى مقلوب، مظلة ساقطة، عمود ترام حديدي — للمدينة قوانين فيزياء، و${lead} يعرف كيف يجعلها في صفه. أول رجل سقط قبل أن يفهم أن الأرض تغيّرت.`,
-    Calculated: `لا شيء في ${loc} حدث بالمصادفة. حسب ${lead} الثمن قبل أول خطوة، ودفعه دون أن يرمش، وشاهد الطرف الآخر يكتشف أنه يتفاوض مع سكين نصف مسلولة.`
+  const openingScene = ch === 1 || ctx.isOpening || !room.current;
+  const itemName = vibAr?.item?.name || 'رسالة مختومة';
+  const shortItem = itemName.replace(/[\u064b-\u0652]/g,'').split(/\s+/).slice(0,2).join(' ');
+  const p1 = `${time}، في ${loc}. ${vibAr?.air ? vibAr.air.replace(/[.。]?$/, ".") : 'خفّ الزحام، وأصبح من السهل تمييز وقع الخطوات.'}`;
+  const moveText = /[ء-ي]/.test(action.label || '') ? `اختيار ${lead} كان واضحًا: «${action.label}».\n\n` : '';
+  const p2 = openingScene
+    ? `وسط الزحام، سلّم رجل غريب طردًا إلى ${lead} ثم ابتعد مسرعًا. كان على الغلاف اسم ${lead}، وداخل الطرد شيء واحد: ${itemName}.\n\nشقّ ${protag} طريقه بين الناس وصاح: «انتظر! كنت أراقب من يحمل هذا الطرد. أين ذهب؟»`
+    : moveText + `كان ${antag} يراقب الممر الوحيد المؤدي داخل ${loc}. وكلما اقترب أحد من الممر، تحرّك ${antag} ليسدّ الطريق.`;
+  // Keep the short version paired with the action it describes.
+  const beats = {
+    Aggressive: ['اندفع نحو الحاجز ودفعه جانبًا. تراجع الواقفون خلفه خطوة، فانفتح ممر ضيّق بينهم.', 'زقّ الحاجز عشان يفتح طريق. الناس رجعت خطوة وبقى فيه مكان يعدّي منه.'],
+    Stealth: ['انتظر حتى انشغل الحراس بالزحام، ثم تسلّل خلفهم. من هناك، أصبح مدخل الممر مكشوفًا بالكامل.', 'استنى لحد ما الحراس اتشغلوا بالزحمة وعدّى من وراهم. من هناك قدر يشوف المدخل كله.'],
+    Diplomatic: ['رفع يديه وقال: «دع الناس يمرّون أولًا، وسأبقى هنا لنتكلّم». توقّف التدافع عندما سمع الناس العرض.', 'عرض يفضل مكانه ويتكلم عشان الناس تعدّي. أول ما سمعوا العرض، بطلوا يزقّوا بعض.'],
+    Deceptive: ['أشار إلى الخلف وصاح: «إنهم هناك!» التفت الحراس إلى الصوت، وتركوا المدخل بلا رقابة للحظات.', 'شاور ورا الحراس عشان يشتّت انتباههم. لما لفّوا، محدش كان بيراقب المدخل.'],
+    Investigation: ['لاحظ أثر خطوات ينتهي عند الجدار. انحنى ليتفحّص الأرض، فوجد خدشًا طويلًا يشبه أثر باب يُفتح فوقها.', 'لاحظ إن آثار الخطوات وقفت عند الحيطة. لما بصّ على الأرض، لقى علامة شبه أثر باب بيتفتح.'],
+    Tactical: ['تحرّك إلى اليمين ليرى من يتبعه. تحرّك الحراس معًا، فانكشف الجانب الأيسر من الممر.', 'اتحرّك يمين عشان يشوف مين هيتبعه. الحراس مشيوا وراه وسابوا الشمال مكشوف.'],
+    Environmental: ['سحب صندوقًا من قرب الجدار ووضعه وسط الطريق. اضطرّ الحراس إلى الالتفاف حوله، فتباطأت خطواتهم.', 'حطّ صندوق في وسط الطريق عشان يعطّل الحراس. اضطروا يلفّوا حواليه وده أخّرهم.'],
+    Calculated: ['راقب حركة الحراس قبل أن يقترب. لاحظ أن كل واحد منهم ينتظر إشارة من الآخر، فاختار لحظة تبديل الحراسة ليتقدّم.', 'راقب الحراس عشان يعرف أنسب وقت يتحرّك فيه. ولما بدأوا يبدّلوا أماكنهم، اتقدّم.']
   };
-  const p3 = byIntent[intent] || byIntent.Calculated;
-  const p4 = killName(res.choices) ? `كان ${antag} قد أخطأ في حساب الخصم. الضربة الأولى أدارت الكتف، والثانية أخذت الرُّكبة، والثالثة كانت شبه لطيفة. انطوى ${antag} على الحجارة المبللة، ووقف ${lead} فوقه ينتظر شعورًا لا يأتي.` : `في الجهة المقابلة من ${loc}، لم يتحرك ${antag} بعد. كان ذلك أسوأ ما في الأمر. يراقب الخراب بهدوء رجل يحسب الخسارة قبل الربح. «تظن أن هذا يغير الحساب»، قال ${antag} بهدوء. «إنه يغير فقط الصفحة التي تموت فيها».`;
-  const p5 = `حين انطلق أول إنذار من التلة، كان ${lead} قد ابتعد ثلاثة شوارع، حاملًا الشيء الذي سيخبر به الجميع في ${lore.world.name} أنهم لم يروه. في النص الأصلي انتهت هذه الليلة بشكل آخر. ولم تعد كذلك.`;
+  const beat = beats[intent] || beats.Calculated;
+  const p3 = openingScene ? `نظر ${lead} إلى المكان الذي جاء منه الطرد. اختفى صاحبه بين الناس، لكن ${antag} ظلّ واقفًا عند المخرج، وعيناه على الغلاف.` : `${lead} ${beat[0]}`;
+  const egyptianBrief = openingScene
+    ? `في ${loc}، ${lead} استلم طرد فيه ${shortItem}. ${protag} كان بيراقب اللي سلّم الطرد، بس الراجل اختفى وسط الزحمة.`
+    : `عند الممر، ${lead} ${beat[1]}`;
+  const p4 = openingScene ? `سأل ${lead}: «لماذا تلاحقه؟»\n\nأجاب ${protag}: «لأنني رأيت الطرد نفسه صباح اليوم، ولم يكن عليه اسمك».`
+    : killName(res.choices) ? `سقط ${antag} وسط الممر. توقّف الحراس، وابتعد الناس عن مكان المواجهة.`
+    : `نادى ${protag} من الطرف الآخر: «أنا هنا! هل تراني؟»`;
+  const p5 = openingScene ? `احتفظ ${lead} بالطرد. لفهم ما حدث، كان عليه أن يعرف متى تغيّر الاسم، ومن كان يحمل الطرد وقتها.`
+    : `تعرّف ${lead} إلى صوت ${protag} وسط الضجيج. كان ${protag} عند نهاية الممر، وعلى ${lead} أن يقرّر كيف يصل إليه.`;
 
   let narrative = [p1, p2, p3, p4, p5].join('\n\n');
   const S = store.settings || {};
@@ -9109,10 +9124,11 @@ function arDemoTurn(res, ctx) {
 
   const rc = res.recap || {};
   res.recap = {
+    egyptianBrief,
     alliesGained: (rc.alliesGained || []).map(a => a.replace(/existing lifeline \(still standing\)/, 'خط نجاةٍ قائم (لا يزال واقفًا)')),
     casualties: (rc.casualties || []).map(a => a.replace(/not killed/, 'لم يُقتل').replace(/killed at /, 'قُتل في ').replace(/ at .*$/, '')),
     reputationShifts: (rc.reputationShifts || []).map(r => ({ faction: r.faction, delta: r.delta, reason: /steady hand|Word gets around/.test(r.reason) ? 'الكلام ينتشر: التعامل مع الليلة بيدٍ ثابتة لم يمرّ دون أثر.' : (/noise|witnesses/.test(r.reason) ? 'ضجيجٌ أكثر من اللازم وشهودٌ أكثر من اللازم.' : 'القوى القديمة لا تحبّ أن تُقرأ نواياها بصوتٍ عالٍ.') })),
-    keyOutcome: ch === 1 ? `${lead} يلتقط الأثر الذي يحمل اسمه، فيُفسد مداهمة ${protag} ويحوّل افتتاحية ${antag} إلى استفزاز.` : (rc.keyOutcome ? `${lead} يثبّت موقفه في ${loc} ويُبعد النص الأصلي خطوةً أخرى عن مساره.` : '')
+    keyOutcome: openingScene ? `${lead} احتفظ بالطرد بينما حاول ${protag} العثور على من سلّمه.` : p3
   };
   if (res.recap) res.recap.casualties = (res.recap.casualties || []);
   if (res.romance) {
@@ -13338,11 +13354,67 @@ function timelinePathNodes(timeline) {
 }
 
 /* ── Center stage ─────────────────────────────────────── */
+function readerParagraphs(block) {
+  if(block.length<320) return [block];
+  const parts=[];
+  let line='', quoted=false;
+  for(const word of block.split(/\s+/)){
+    if(!quoted && line.length>=165 && /[.!?؟…][»”"]?$/.test(line)){
+      parts.push(line); line='';
+    }
+    line+=(line?' ':'')+word;
+    for(const c of word) {
+      if(c==='«'||c==='“') quoted=true;
+      if(c==='»'||c==='”') quoted=false;
+      if(c==='"') quoted=!quoted;
+    }
+  }
+  return parts.concat(line);
+}
+function englishDemoBrief(name, hero, ch, intent, vibe){
+  if(ch===1) return vibe ? `${name} استلم حاجة من شخص غريب وسط الزحمة. ${hero} اعترض وقال إن الحاجة دي مش بتاعته.` :
+    `${name} قابل واحد معاه تليفون وكان واضح إنه مصاب. ${hero} ظهر وسط الزحمة، بس الراجل كان باصص لـ${name}.`;
+  return name+' '+({
+    Aggressive:'اتحرّك الأول. ولما اتهاجم، قرب من خصمه وعطّل إيده.',
+    Stealth:'استغل انشغال الناس واتسلّل من غير ما يتشاف. كان فيه مخرج محدش بيراقبه.',
+    Diplomatic:'خلّى إيديه باينة وسكت. السكوت ده قلّق اللي قدامه.',
+    Deceptive:'قال كدبة صغيرة بهدوء. وبعدها راقب رد فعل اللي حواليه.',
+    Investigation:'لاحظ إن طرف الكم متّسخ مع إن الهدوم نضيفة. كمان الباب فضل مفتوح أطول من العادي.',
+    Tactical:'لاحظ إن خصمه مستعد يردّ الهجوم. فمثّل إنه هيهجم وغيّر مكانه.',
+    Environmental:'استغل الحاجات اللي حواليه عشان يعطّل خصمه. أول واحد اتلخبط ووقع.'
+  }[intent]||'حسب تمن الخطوة قبل ما يتحرّك. وده غيّر طريقة التفاوض مع الطرف التاني.');
+}
+function cleanMasriBrief(value){
+  if(typeof value!=='string')return '';
+  const s=value.replace(/\s+/g,' ').trim();
+  if(!/[ء-ي]{2}/.test(s)||s.length>310||s.split(' ').length>45||/[<>]|https?:|الفصل (الجاي|القادم|التالي)|النهاية|في الآخر|هيحصل|هيموت|مات |اتقتل|القاتل|الخائن|المفاجأة|الحقيقة إن|لاحقًا|سوف |يتضح أن|spoiler|next chapter/i.test(s))return '';
+  return s;
+}
+function chapterBrief(cur){
+  const saved=cleanMasriBrief(cur.recap?.egyptianBrief);
+  if(saved)return saved;
+  // Older saves: extract only complete sentences from the beginning, never the outcome.
+  const story=String(cur.narrative||'').trim();
+  const early=story.slice(0,Math.min(800,Math.floor(story.length*.55)));
+  const sentences=early.match(/[^.؟!…\n]+[.؟!…]/gu)||[];
+  const line=sentences.map(s=>cleanMasriBrief(s)).filter(s=>s && s.length<=188 && s.split(' ').length>=5 && !/[«»]/.test(s));
+  const action=line.find(s=>/خرج|دخل|شاف|وصل|حاول|توقّ?ف|نظر|سأل|بدأ|تحرّ?ك|لاحظ|رفع|أخذ|سمع|وجد|ظهر|اقترب/.test(s))||line[0];
+  if(action)return 'في أول المشهد، '+action.replace(/^في البداية،?\s*/,'').replace(/^شاهد /,'شاف ').replace(/^ذهب /,'راح ').replace(/^وجد /,'لقى ').replace(/^خرج /,'طلع ');
+  return cur.sceneLocation ? `المشهد هنا في ${cur.sceneLocation}. مفيش تفاصيل كفاية نقدر نلخّصها من غير حرق.` : 'مفيش تفاصيل كفاية نقدر نلخّصها من غير حرق.';
+}
+function quickBriefBar(typing){
+  return `<div class="masri-bar">
+    <button type="button" data-action="quick-brief" aria-expanded="false" aria-controls="chapter-brief"${typing?' disabled title="'+uiText('Available after the text appears','بعد ما يظهر النص بالكامل')+'"':''}>${icon('book-open')} ${uiText('Summarize chapter','لخّص الفصل')}</button>
+    <small>${uiText('Egyptian Arabic · Spoiler-free','بالمصري · من غير حرق')}</small>
+    <div id="chapter-brief" class="ar-keep" dir="rtl" lang="ar-EG" aria-live="polite" hidden></div>
+  </div>`;
+}
+
 function renderProse(text) {
   const raw = String(text || '').replace(/\r\n/g, '\n').trim();
   let blocks = raw.split(/\n\s*\n+/).map(x => x.trim()).filter(Boolean);
   if (blocks.length <= 1) blocks = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
-  return blocks.map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  return blocks.flatMap(readerParagraphs).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
 /* ── Typewriter reveal — letter/beat reveal, playback controls, choice gating ── */
 function typewriterKey(room) {
@@ -13380,7 +13452,7 @@ function renderProseTyped(text) {
   let blocks = raw.split(/\n\s*\n+/).map(x => x.trim()).filter(Boolean);
   if (blocks.length <= 1) blocks = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
   const wordMode = typewriterArabicUnits();
-  return blocks.map(p => {
+  return blocks.flatMap(readerParagraphs).map(p => {
     let out = '';
     if (wordMode) {
       String(p).split(/(\s+)/).forEach(tok => {
@@ -13443,6 +13515,8 @@ function cancelTypewriter() {
 }
 function finishTypewriterDom(prose, choices) {
   if (prose) {
+    const quick = document.querySelector('#view [data-action="quick-brief"]');
+    if (quick) { quick.disabled=false; quick.removeAttribute('title'); }
     prose.classList.remove('is-typing');
     prose.removeAttribute('aria-busy');
     prose.querySelectorAll('.tw-ch').forEach(s => s.classList.add('on'));
@@ -13608,6 +13682,7 @@ function renderStage(room) {
       ${renderWorldPulse(cur.worldPulse, room.chapter)}
       ${readerTools(cur)}${chapterRefs(cur)}${directorPanel(room)}
       ${typewriterBar(room, typewriterPendingFor(room))}
+      ${quickBriefBar(typewriterPendingFor(room))}
       <article class="story-prose${typewriterPendingFor(room) ? ' is-typing' : ''}"${typewriterPendingFor(room) ? ' aria-busy="true"' : ''}>${typewriterPendingFor(room) ? renderProseTyped(cur.narrative) : renderProse(cur.narrative)}</article>
       ${romBeat ? `<div class="heartline-beat">
         <div class="hb-top">
@@ -16473,6 +16548,15 @@ function onDocClick(ev) {
       filterLibrary();break;
 
     /* typewriter playback */
+    case 'quick-brief': {
+      const panel = document.getElementById('chapter-brief');
+      const active = activeRoomFromRoute();
+      if (!panel || !active?.current || document.querySelector('#view .story-prose.is-typing')) break;
+      panel.hidden = !panel.hidden;
+      panel.textContent = panel.hidden ? '' : chapterBrief(active.current);
+      el.setAttribute('aria-expanded', String(!panel.hidden));
+      break;
+    }
     case 'type-skip': if (ui.tw.active && !ui.tw.done) finishTypewriter(true); break;
     case 'type-speed': setTypewriterSpeed(el.getAttribute('data-speed')); break;
 
